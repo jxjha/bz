@@ -1,0 +1,58 @@
+{
+  "cleanUrls": true,
+  "headers": [
+    {
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        },
+        {
+          "key": "Service-Worker-Allowed",
+          "value": "/"
+        }
+      ],
+      "source": "/sw.js"
+    },
+    {
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/manifest+json"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ],
+      "source": "/manifest.webmanifest"
+    },
+    {
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ],
+      "source": "/(.*)"
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/icon-192.png",
+      "destination": "/api/icon?icon=192"
+    },
+    {
+      "source": "/icon-180.png",
+      "destination": "/api/icon?icon=180"
+    },
+    {
+      "source": "/icon-512.png",
+      "destination": "/api/icon?icon=512"
+    },
+    {
+      "source": "/icon-maskable-512.png",
+      "destination": "/api/icon?icon=maskable"
+    }
+  ]
+}
