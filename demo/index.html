@@ -141,7 +141,7 @@ button:active{transform:translateY(1px) scale(.99)}
 .sheet .card::-webkit-scrollbar{display:none}
 /* start menu sheet: drag / tap / arrow keys move it down (aerial peek),
    mid (core options) or up (full menu); height is set from JS stops */
-#homeSheet .card{height:424px;overflow:hidden;transition:height .52s cubic-bezier(.32,.72,.24,1)}
+#homeSheet .card{height:424px;max-height:68dvh;overflow-y:auto;transition:height .52s cubic-bezier(.32,.72,.24,1)}
 #homeSheet .card.dragging{transition:none}
 #homeSheet .card.sheet-up{overflow-y:auto}
 #sheetHandle{position:relative;display:flex;align-items:center;gap:10px;margin:-8px -4px 8px;padding-top:12px;touch-action:none}
@@ -184,7 +184,7 @@ button:active{transform:translateY(1px) scale(.99)}
   border:1px solid var(--line);font-weight:800;font-size:12.5px;color:var(--ink)}
 #missionCard .mc-foot{margin-top:7px;font-size:12px;font-weight:700;color:var(--muted)}
 #missionCard .mc-foot b{color:#fff}
-/* Category carousels (locations, scooters, modes, colours, sensitivity):
+/* Category carousels (locations, scooters, modes, sensitivity):
    up to 3 items fill the row; from the 4th item on, cards size to fit
    exactly 3.5 across so half of the next card peeks in and it is obvious
    the row scrolls. Adding more scooters/modes/locations needs no CSS:
@@ -202,8 +202,8 @@ button:active{transform:translateY(1px) scale(.99)}
 #locRow{--carousel-gap:6px;gap:6px;margin-top:10px;
   background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:16px;padding:5px;
   scroll-padding:0 5px}
-.loc-btn{height:50px;border-radius:12px;font-weight:900;letter-spacing:.01em;
-  font-size:clamp(11px,3.4vw,13.5px);color:var(--muted);padding:0 4px;white-space:nowrap}
+.loc-btn{height:56px;border-radius:12px;font-weight:900;letter-spacing:.01em;
+  font-size:clamp(12px,3.6vw,14.5px);color:var(--muted);padding:0 4px;white-space:nowrap}
 .loc-btn small{display:block;font-family:"Archivo Narrow",sans-serif;font-weight:700;
   letter-spacing:.18em;font-size:10px;margin-top:2px;opacity:.85}
 .loc-btn.sel{background:linear-gradient(180deg,#2ea8d8,#14749e);color:#fff;
@@ -222,7 +222,7 @@ button:active{transform:translateY(1px) scale(.99)}
 #modeRow{--carousel-gap:6px;gap:6px;margin-top:9px;
   background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:16px;padding:5px;
   scroll-padding:0 5px}
-.mode-btn{height:48px;border-radius:12px;font-weight:900;letter-spacing:.1em;font-size:13.5px;color:var(--muted)}
+.mode-btn{height:54px;border-radius:12px;font-weight:900;letter-spacing:.1em;font-size:14.5px;color:var(--muted)}
 .mode-btn small{display:block;font-family:"Archivo Narrow",sans-serif;font-weight:700;
   letter-spacing:.14em;font-size:10px;margin-top:1px;opacity:.85}
 .mode-btn.sel{background:linear-gradient(180deg,#ff8a2a,#f04e12);color:#fff;
@@ -232,22 +232,16 @@ button:active{transform:translateY(1px) scale(.99)}
 .row-label .hint{letter-spacing:.04em;font-size:11px;color:rgba(243,217,189,.75);text-transform:none}
 #modelRow{--carousel-gap:8px;gap:8px;margin-top:8px;padding:4px 2px;scroll-padding:0 2px}
 .model-btn{background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.14);border-radius:16px;
-  padding:10px 8px 9px;text-align:left;min-height:70px;transition:border-color .15s,background .15s;color:var(--ink)}
+  padding:10px 8px 9px;text-align:left;min-height:76px;transition:border-color .15s,background .15s;color:var(--ink)}
 .model-btn .swatch{width:100%;height:8px;border-radius:99px;margin-bottom:8px}
-.model-btn .mname{font-weight:900;font-size:14px;line-height:1.05}
+.model-btn .mname{font-weight:900;font-size:15px;line-height:1.05}
 .model-btn .mtrait{font-size:10.5px;color:var(--muted);line-height:1.28;margin-top:3px}
-.model-btn .mspeed{font-family:"Archivo Narrow",sans-serif;font-weight:700;font-size:11px;letter-spacing:.08em;color:#fff;margin-top:5px}
+.model-btn .mspeed{font-family:"Archivo Narrow",sans-serif;font-weight:700;font-size:12px;letter-spacing:.08em;color:#fff;margin-top:5px}
 .model-btn.sel{border-color:var(--orange);background:rgba(240,78,18,.16);box-shadow:0 0 0 1px var(--orange),0 8px 20px rgba(240,78,18,.25)}
 .personal{display:flex;gap:10px;align-items:center}
 #nameInput{flex:1;min-width:0;height:48px;border-radius:14px;border:1px solid var(--line);
   background:rgba(255,255,255,.08);color:#fff;font:700 16px Archivo,sans-serif;padding:0 14px}
 #nameInput::placeholder{color:rgba(255,225,195,.55)}
-/* colour row is capped at 3.5 swatches wide so the 4th always peeks */
-#colorRow{--carousel-gap:8px;gap:8px;flex:0 1 calc(3.5*38px + 3*8px + 10px);min-width:0;
-  padding:5px;scroll-padding:0 5px}
-.color-btn{width:38px;height:38px;border-radius:50%;border:3px solid rgba(255,255,255,.35);flex:none;padding:0}
-#colorRow .color-btn{width:auto;height:auto;aspect-ratio:1}
-.color-btn.sel{border-color:var(--orange2);transform:scale(1.12)}
 .control-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .toggle-btn{min-height:52px;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid var(--line);
   font-weight:800;font-size:13.5px;padding:8px 10px;text-align:left;line-height:1.25;color:var(--ink)}
@@ -271,9 +265,9 @@ button:active{transform:translateY(1px) scale(.99)}
 .home-meta b{color:#fff}
 #challengeRow{display:none;gap:8px;margin-top:9px}
 #challengeRow.show{display:flex}
-.home-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:11px}
-.mini-btn{height:38px;padding:0 14px;border-radius:12px;background:rgba(255,255,255,.08);
-  border:1px solid var(--line);font-weight:800;font-size:13px;color:var(--ink)}
+.home-row{display:flex;align-items:center;gap:8px;margin-top:9px}
+.mini-btn{flex:1;height:46px;padding:0 14px;border-radius:13px;background:rgba(255,255,255,.08);
+  border:1px solid var(--line);font-weight:800;font-size:14.5px;color:var(--ink)}
 /* PWA install bar: shown on phones until installed or dismissed;
    the button installs directly when the browser offers it, else it
    opens the simple both-OS instructions sheet */
@@ -377,15 +371,14 @@ button:active{transform:translateY(1px) scale(.99)}
   .model-btn{min-height:62px;padding:7px 7px;border-radius:14px}
   .model-btn .mname{font-size:13px}.model-btn .mtrait{font-size:10px}
   #nameInput{height:40px;font-size:15px;padding:0 12px}
-  .color-btn{width:31px;height:31px}
-  #colorRow{--carousel-gap:6px;gap:6px;flex-basis:calc(3.5*31px + 3*6px + 10px)}
   .toggle-btn{min-height:46px;font-size:12.5px;padding:6px 9px}
   #rideBtn,#briefRideBtn{margin-top:12px;height:56px;font-size:22px;border-radius:17px}
   .home-actions{margin-top:7px}.ghost-btn{height:40px;font-size:13px}
   #challengeRow{margin-top:7px}#challengeInput,#loadGhostBtn{height:40px}
   #loadGhostBtn{padding:0 12px;font-size:13.5px}
   .home-meta{margin-top:8px;font-size:11px;white-space:nowrap}
-  .mode-btn{height:44px}
+  .mode-btn{height:50px}
+  .loc-btn{height:54px}
   #minutesWon{font-size:52px}
   #stampGrid{grid-template-columns:1fr 1fr;gap:8px}
 }
@@ -502,19 +495,16 @@ document.getElementById('gl').style.backgroundImage='url('+(S[l]||S.sabarmati)+'
         <button class="mode-btn" data-mode="2">SPORT<small></small></button>
       </div>
       <button id="rideBtn">RIDE ▸</button>
-    </div>
-    <div id="homeExtras">
       <div class="home-row">
-        <div class="carousel" id="colorRow" role="group" aria-label="Scooter colour"></div>
-        <div style="display:flex;gap:8px">
-          <button class="mini-btn" id="passportBtn">Passport</button>
-          <button class="mini-btn" id="ghostBtn" aria-expanded="false">Ghost</button>
-        </div>
+        <button class="mini-btn" id="passportBtn">Passport</button>
+        <button class="mini-btn" id="ghostBtn" aria-expanded="false">Ghost</button>
       </div>
       <div id="challengeRow">
         <input id="challengeInput" placeholder="Ghost code" autocomplete="off" aria-label="Friend's challenge code">
         <button id="loadGhostBtn">Race</button>
       </div>
+    </div>
+    <div id="homeExtras">
       <div id="installBar">
         <img src="/icon-192.png" alt="">
         <div class="install-txt">Install BOOZ Ride<small>Full screen from your Home Screen</small></div>
@@ -581,7 +571,7 @@ document.getElementById('gl').style.backgroundImage='url('+(S[l]||S.sabarmati)+'
       <button class="big-btn act-btn blue" id="posterBtn">Story poster</button>
       <button class="big-btn act-btn" id="challengeBtn">Challenge a friend</button>
       <button class="big-btn act-btn" id="finishPassportBtn">Passport</button>
-      <button class="big-btn act-btn" id="homeBtn">Change ride</button>
+      <button class="big-btn act-btn" id="homeBtn">Main Menu</button>
     </div>
     <div id="finishNote"></div>
   </div>
@@ -597,7 +587,7 @@ document.getElementById('gl').style.backgroundImage='url('+(S[l]||S.sabarmati)+'
     <div class="crash-rule"><b>People end the ride</b> — sitting, standing, walking or riding. Cones, trees, poles and walls only slow you down and cost <b>150 pts</b> — ring the bell and give everyone room.</div>
     <div class="finish-actions">
       <button class="big-btn" id="crashAgainBtn">RIDE AGAIN ▸</button>
-      <button class="big-btn act-btn" id="crashHomeBtn" style="grid-column:1/-1">Change ride</button>
+      <button class="big-btn act-btn" id="crashHomeBtn" style="grid-column:1/-1">Main Menu</button>
     </div>
   </div>
 </div>
@@ -7186,6 +7176,14 @@ function setPlayerMesh(){
   playerMesh.userData.setRiderMode(fpv?'fpv':'full');
   scene.add(playerMesh);placePlayer(0);
 }
+/* colour is a surprise, not a setting: each ride start shuffles to a
+   random blue / orange / white (never the same as last ride, so the
+   shuffle is always visible) */
+function shuffleScooterColor(){
+  var others=COLORS.map(function(c,i){return i;}).filter(function(i){return i!==save.color;});
+  save.color=others[Math.floor(Math.random()*others.length)];
+  persist();setPlayerMesh();
+}
 function placePlayer(t,dtP){
   if(!playerMesh)return;
   var bob=state==='ride'?Math.sin(t*15)*0.014*Math.min(1,P.speed/14):Math.sin(t*1.6)*0.015;
@@ -7585,20 +7583,8 @@ document.querySelectorAll('.mode-btn').forEach(function(b){
 });
 syncModeUI();
 revealInRow($('modeRow'),document.querySelector('.mode-btn.sel'),false);
-var colorRow=$('colorRow');
-COLORS.forEach(function(c,i){
-  var b=document.createElement('button');
-  b.className='color-btn'+(i===save.color?' sel':'');
-  b.style.background=c.css;b.setAttribute('aria-label','Scooter colour '+c.name);
-  b.addEventListener('click',function(){
-    initAudio();save.color=i;persist();
-    colorRow.querySelectorAll('.color-btn').forEach(function(x){x.classList.remove('sel');});
-    b.classList.add('sel');setPlayerMesh();tone(880,.1,'triangle',.11);
-    revealInRow(colorRow,b,true);
-  });
-  colorRow.appendChild(b);
-});
-revealInRow(colorRow,colorRow.querySelector('.color-btn.sel'),false);
+/* no colour picker: the scooter colour (blue / orange / white)
+   shuffles by itself every time a ride starts — see startRide */
 $('nameInput').value=save.name||'';
 $('nameInput').addEventListener('input',function(e){
   save.name=e.target.value.trim();persist();
@@ -7609,16 +7595,21 @@ refreshHomeMeta();
 
 /* ================= start menu sheet: move down / up =================
    Three stops — down: peek bar + RIDE over the full aerial view,
-   mid: locations/rides/modes/RIDE, up: full menu incl. colour,
-   passport, ghost and install. Drag the handle, tap the chevron,
-   or use ArrowUp/ArrowDown. The aerial camera follows the sheet. */
+   mid: every choice (spot, scooter, mode, RIDE, passport, ghost),
+   up: mid + install bar. No mission and no colour picker here, and
+   the sheet is capped well under the full screen so selecting never
+   hides the scene. Drag the handle, tap the chevron, or use
+   ArrowUp/ArrowDown. The aerial camera follows the sheet. */
 var homeCard=$('homeSheet').querySelector('.card');
 function homeSheetStops(){
   var cardRect=homeCard.getBoundingClientRect();
   function relBottom(el){return el.getBoundingClientRect().bottom-cardRect.top+homeCard.scrollTop;}
   var peek=relBottom($('sheetHandle'))+6;
-  var mid=relBottom($('rideBtn'))+6;
+  var mid=relBottom($('homeOptions'))+6;
   var up=Math.max(mid,homeCard.scrollHeight);
+  /* cap both stops: the menu never blocks the whole screen */
+  mid=Math.min(mid,Math.round(innerHeight*.62));
+  up=Math.min(Math.max(mid,up),Math.round(innerHeight*.68));
   mid=Math.max(peek+120,Math.min(mid,up));
   return [peek,mid,up];
 }
@@ -7632,8 +7623,8 @@ function applyHomeSheet(stop,announce,snapMenu){
   if(snapMenu)homeMenuT=homeMenuTarget;
   try{$('homeOptions').inert=homeSheetStop===0;$('homeExtras').inert=homeSheetStop!==2;}catch(e){}
   var hints=[['AERIAL VIEW','Drag up for the menu'],
-             ['AERIAL VIEW','Drag menu up for more · down for the view'],
-             ['FULL MENU','Drag down · back to aerial view']][homeSheetStop];
+             ['CHOOSE YOUR RIDE','Drag down for the aerial view'],
+             ['MORE','Drag down · back to aerial view']][homeSheetStop];
   $('sheetHintTitle').textContent=hints[0];
   $('sheetHintSub').textContent=hints[1];
   $('sheetToggle').setAttribute('aria-expanded',homeSheetStop===2?'true':'false');
@@ -7686,7 +7677,7 @@ $('sheetToggle').addEventListener('click',function(){
   initAudio();applyHomeSheet(homeSheetStop===2?0:homeSheetStop+1,true);
 });
 $('rideMiniBtn').addEventListener('click',startRide);
-applyHomeSheet(innerHeight<600?2:1,false,true);
+applyHomeSheet(1,false,true); /* always open at the choices, never full menu */
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){
   if(state==='home')applyHomeSheet(homeSheetStop,false);});
 if(window.MutationObserver)new MutationObserver(function(){
@@ -7775,8 +7766,9 @@ function resetRide(){
 }
 function startRide(){
   /* a round starts with its mission briefing, not the countdown:
-     objectives first, RIDE at the bottom, then 3..2..1 */
-  initAudio();resetRide();
+     objectives first, RIDE at the bottom, then 3..2..1.
+     Pressing RIDE also shuffles the scooter colour. */
+  initAudio();shuffleScooterColor();resetRide();
   $('homeSheet').classList.add('hidden');
   $('finishSheet').classList.add('hidden');
   $('gameOverSheet').classList.add('hidden');
@@ -8363,7 +8355,7 @@ $('passportBtn').addEventListener('click',function(){initAudio();openPassport();
 $('ghostBtn').addEventListener('click',function(){
   var row=$('challengeRow'),open=row.classList.toggle('show');
   $('ghostBtn').setAttribute('aria-expanded',open?'true':'false');
-  applyHomeSheet(homeSheetStop,false);
+  applyHomeSheet(Math.max(1,homeSheetStop),false);
   if(open)$('challengeInput').focus();
 });
 $('finishPassportBtn').addEventListener('click',openPassport);
@@ -8962,7 +8954,7 @@ else bootAfterPaint();
     /* register only after the background download has finished, so the
        (also sequential) offline precache never competes with it */
     var registerSW=function(){setTimeout(function(){
-      navigator.serviceWorker.register('sw.js',{scope:'./'});navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(function(){});},15000);};
+      navigator.serviceWorker.register('sw.js').catch(function(){});},15000);};
     if(window.__boozBgDone)registerSW();
     else{
       document.addEventListener('booz-bg-done',registerSW,{once:true});
