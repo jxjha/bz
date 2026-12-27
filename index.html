@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="color-scheme" content="dark">
-<meta name="description" content="Ride a Booz scooter through Sabarmati Riverfront, Kankaria Lake, Devka Beach and Atal Sarovar, Rajkot at sunset.">
+<meta name="description" content="Ride a Booz scooter through Sabarmati Riverfront, Kankaria Lake, Devka Beach, Atal Sarovar Rajkot and Nagoa Beach Diu at sunset.">
 <meta name="theme-color" content="#1d1026">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -161,9 +161,9 @@ button:active{transform:translateY(1px) scale(.99)}
 .golden-chip .dot{flex:none;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6c9,#ffd700 55%,#c99300);
   box-shadow:0 0 12px rgba(255,215,0,.8)}
 .golden-chip b{color:#ffe27a}
-#locRow{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:10px;
+#locRow{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:10px;
   background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:16px;padding:5px}
-.loc-btn{height:46px;border-radius:12px;font-weight:900;letter-spacing:.04em;font-size:11.5px;color:var(--muted);padding:0 2px}
+.loc-btn{height:46px;border-radius:12px;font-weight:900;letter-spacing:.02em;font-size:10.5px;color:var(--muted);padding:0 2px}
 .loc-btn small{display:block;font-family:"Archivo Narrow",sans-serif;font-weight:700;
   letter-spacing:.14em;font-size:9.5px;margin-top:1px;opacity:.85}
 .loc-btn.sel{background:linear-gradient(180deg,#2ea8d8,#14749e);color:#fff;
@@ -401,7 +401,7 @@ button:active{transform:translateY(1px) scale(.99)}
       <button class="sens-btn" data-sens="high">High</button>
     </div>
     <div id="tiltNote"></div>
-    <div class="crash-rule"><b>People end the ride.</b> Cones slow you down and cost <b>150 pts</b>.</div>
+    <div class="crash-rule"><b>People end the ride</b> — sitting, standing, walking or riding. Cones, trees, poles and walls slow you down and cost <b>150 pts</b>.</div>
     <button class="big-btn" id="exitRaceBtn">Exit</button>
   </div>
 </div>
@@ -501,7 +501,7 @@ button:active{transform:translateY(1px) scale(.99)}
     <div class="crash-title">Ride over.</div>
     <div class="crash-reason" id="crashReason"></div>
     <div class="breakdown" id="crashBreakdown"></div>
-    <div class="crash-rule"><b>People end the ride.</b> Cones only slow you down and cost <b>150 pts</b> — ring the bell and give everyone room.</div>
+    <div class="crash-rule"><b>People end the ride</b> — sitting, standing, walking or riding. Cones, trees, poles and walls only slow you down and cost <b>150 pts</b> — ring the bell and give everyone room.</div>
     <div class="finish-actions">
       <button class="big-btn" id="crashAgainBtn">RIDE AGAIN ▸</button>
       <button class="big-btn act-btn" id="crashHomeBtn" style="grid-column:1/-1">Change ride</button>
@@ -551,6 +551,7 @@ var LOCATIONS=[
  {id:'kankaria',name:'Kankaria Lakefront',seal:'KANKA RIA',note:'Terracotta pavers · garba groove',playable:true},
  {id:'devka',name:'Devka Beach',seal:'DEVKA BEACH',note:'Wave mosaic · beach marimba',playable:true},
  {id:'atal',name:'Atal Sarovar, Rajkot',seal:'ATAL SAROVAR',note:'Lotus band · tabla folk-pop',playable:true},
+ {id:'nagoa',name:'Nagoa Beach, Diu',seal:'NAGOA BEACH',note:'Hoka palms · island calypso',playable:true},
  {id:'unity',name:'Statue of Unity',seal:'STATUE UNITY',note:'Sandstone axis · ceremonial strings',playable:false,hidden:true}, /* hidden for now, code kept */
  {id:'parul',name:'Parul University',seal:'PARUL UNI',note:'Campus rush between lectures',playable:false},
  {id:'expo',name:'Vibrant Gujarat Expo',seal:'VIBRANT GJ',note:'VIP shuttle through the crowds',playable:false},
@@ -570,13 +571,14 @@ function isKankaria(){return LEVEL==='kankaria';}
 function isUnity(){return LEVEL==='unity';}
 function isDevka(){return LEVEL==='devka';}
 function isAtal(){return LEVEL==='atal';}
-function landmarkD(){return isUnity()||isDevka()?850:isKankaria()||isAtal()?TRACK/2:BRIDGE_D;} /* Narmada bridge / Devka jetty / Nagina Wadi / musical fountain / Atal Bridge */
+function isNagoa(){return LEVEL==='nagoa';}
+function landmarkD(){return isUnity()||isDevka()?850:isKankaria()||isAtal()||isNagoa()?TRACK/2:BRIDGE_D;} /* Narmada bridge / Devka jetty / Nagina Wadi / musical fountain / parasail bay / Atal Bridge */
 function todayStr(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
 function hashStr(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return Math.abs(h);}
 var dayHash=hashStr('booz-golden-'+todayStr());
 var GOLDEN={d:240+(dayHash%1020),lat:((dayHash>>4)%61)/10-3};
 function goldenHintText(){
-  var lm=landmarkD(),lmName=isUnity()?'Narmada bridge':isDevka()?'Devka jetty':isAtal()?'musical fountain':isKankaria()?'Nagina Wadi causeway':'Atal Bridge';
+  var lm=landmarkD(),lmName=isUnity()?'Narmada bridge':isDevka()?'Devka jetty':isAtal()?'musical fountain':isNagoa()?'parasail bay':isKankaria()?'Nagina Wadi causeway':'Atal Bridge';
   var zone=GOLDEN.d<lm-90?'before '+lmName:
            GOLDEN.d<lm+90?'at '+lmName:'past '+lmName;
   return 'Golden scooter · '+zone+' · <b>+10 DEMO min</b>';
@@ -706,7 +708,8 @@ function initAudio(){
      kankaria   garba groove 126bpm D-Bm-G-A   claps, busier bass
      devka      beach marimba 100bpm F-Dm-Bb-C uke strums + surf wash
      unity      ceremonial 92bpm Eb-Cm-Ab-Bb   saw pad, bell arpeggio
-     atal       Saurashtra folk-pop 118bpm E-C#m-A-B  tabla + off-beat claps */
+     atal       Saurashtra folk-pop 118bpm E-C#m-A-B  tabla + off-beat claps
+     nagoa      island calypso 104bpm G-Em-C-D  steelpan + surf + nylon strum */
 var MUSIC_TRACKS={
  sabarmati:{bpm:112,echo:.268,lp:5200,wave:'triangle',harm:.28,decay:.42,
    pluckVel:.034,padVel:.011,padWave:'triangle',padLp:950,kickHz:120,kickVel:.032,
@@ -752,7 +755,16 @@ var MUSIC_TRACKS={
         0,-1,1,2,-1,3,2,1, 3,2,-1,1,2,-1,0,-1],
    bassPat:[0,-1,-1,0,-1,-1,7,-1],kickPat:[1,0,0,1,0,1,0,0],
    clapPat:[0,0,0,1,0,0,1,0],
-   shakerPat:[.007,.004,.011,.004,.007,.004,.011,.013]}
+   shakerPat:[.007,.004,.011,.004,.007,.004,.011,.013]},
+ nagoa:{bpm:104,echo:.288,lp:5400,wave:'sine',harm:.62,decay:.62,
+   pluckVel:.03,padVel:.007,padWave:'triangle',padLp:880,kickHz:112,kickVel:.027,
+   extra:'steel',strum:true,
+   chords:[{root:43,tones:[55,59,62,67]},{root:40,tones:[52,55,59,64]},
+           {root:36,tones:[48,52,55,60]},{root:38,tones:[50,54,57,62]}],
+   pat:[2,-1,3,-1,2,-1,1,-1, 0,-1,2,-1,3,-1,2,1,
+        2,-1,3,-1,2,1,-1,0, 1,-1,2,-1,3,2,1,-1],
+   bassPat:[0,-1,-1,7,-1,0,-1,-1],kickPat:[1,0,0,1,0,0,1,0],
+   shakerPat:[.009,.004,.006,.011,.009,.004,.006,.012]}
 };
 function switchMusicTrack(id){
   if(!MUSIC_TRACKS[id])id='sabarmati';
@@ -855,7 +867,17 @@ function startMusic(){
     g.gain.exponentialRampToValueAtTime(.0001,t+.12);
     o.connect(g);g.connect(musicGain);o.start(t);o.stop(t+.14);
   }
-  function strum(ch,t){ /* Devka: ukulele-ish chord brush */
+  function steel(m,t){ /* Nagoa: steelpan — bright fundamental, inharmonic ping partials */
+    [[1,.02],[2.76,.011],[5.4,.005]].forEach(function(pr){
+      var o=AC.createOscillator(),g=AC.createGain();
+      o.type='sine';o.frequency.value=hz(m)*pr[0];
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(pr[1],t+.006);
+      g.gain.exponentialRampToValueAtTime(.0001,t+.85);
+      o.connect(g);g.connect(musicGain);g.connect(echo);
+      o.start(t);o.stop(t+.92);
+    });
+  }
+  function strum(ch,t){ /* Devka/Nagoa: nylon chord brush */
     ch.tones.forEach(function(m,i){
       var o=AC.createOscillator(),g=AC.createGain(),st=t+i*.028;
       o.type='triangle';o.frequency.value=hz(m);
@@ -884,12 +906,13 @@ function startMusic(){
       }
       var tr=MUSIC_TRACKS[musicTrackId],STEP=60/tr.bpm/2; /* 8th note */
       var step=musicStep%32,bar=(step/8)|0,beat=step%8,ch=tr.chords[bar],t=musicNextT;
-      if(beat===0){pad(ch,t,STEP*8,tr);if(tr.extra==='surf')surf(t);}
+      if(beat===0){pad(ch,t,STEP*8,tr);if(tr.extra==='surf'||tr.extra==='steel')surf(t);}
       if(tr.strum&&(beat===0||beat===4))strum(ch,t);
       if(tr.bassPat[beat]>=0)bass(ch.root+tr.bassPat[beat]+(tr.bassOct||0),t);
       if(tr.kickPat[beat])kick(t,tr);
       if(tr.clapPat&&tr.clapPat[beat])clap(t);
       if(tr.extra==='tabla')tabla(t,beat%2===1);
+      if(tr.extra==='steel'&&(beat===3||beat===6))steel(ch.tones[beat===3?3:2]+12,t);
       var pi=tr.pat[step];
       if(pi>=0)pluck(ch.tones[pi],t,tr.pluckVel*(beat%2?0.82:1),tr);
       if(tr.shakerPat[beat]>0)shaker(t,tr.shakerPat[beat]);
@@ -1127,19 +1150,34 @@ function kPos(d,lat,y){
   return new THREE.Vector3(-r*Math.sin(th),y||0,r*Math.cos(th));
 }
 function kYaw(d){return Math.PI/2-d/K_R;}
+/* Nagoa Beach: the route IS the horseshoe — one 200-degree crescent arc
+   (R=430m, TRACK metres of arc) around the bay, calm sea on the RIGHT
+   (lat+ toward the bay centre), sand, shacks and Hoka palms on the left.
+   Not a closed loop like Kankaria/Atal and not a straight like Devka:
+   the path keeps curving one way the whole ride, headland to headland. */
+var N_R=430,N_A0=-(TRACK/N_R)/2;
+function nTheta(d){return N_A0+d/N_R;}
+function nPos(d,lat,y){
+  var th=nTheta(d),r=N_R-(lat||0);
+  return new THREE.Vector3(-r*Math.sin(th),y||0,r*Math.cos(th));
+}
+function nYaw(d){return Math.PI/2-nTheta(d);}
 function trackPos(d,lat,y){
   if(isKankaria()||isAtal())return kPos(d,lat,y); /* Atal: promenade encircles the lake, lake right */
+  if(isNagoa())return nPos(d,lat,y); /* crescent bay, sea right */
   if(isUnity()||isDevka())return uPos(d,lat,y);
   return new THREE.Vector3(cx(d)+lat,y||0,-d);
 }
 function trackPosInto(out,d,lat,y){
   if(isKankaria()||isAtal()){var th=d/K_R,r=K_R-(lat||0);
     out.set(-r*Math.sin(th),y||0,r*Math.cos(th));return out;}
+  if(isNagoa()){var nth=nTheta(d),nr=N_R-(lat||0);
+    out.set(-nr*Math.sin(nth),y||0,nr*Math.cos(nth));return out;}
   if(isUnity()||isDevka()){out.set(ux(d)+(lat||0),y||0,-d);return out;}
   out.set(cx(d)+lat,y||0,-d);return out;
 }
 var _v1=new THREE.Vector3(),_v2=new THREE.Vector3(),_v3=new THREE.Vector3(),_upY=new THREE.Vector3(0,1,0);
-function trackYaw(d){return (isKankaria()||isAtal())?kYaw(d):(isUnity()||isDevka())?uYaw(d):-Math.atan(cxSlope(d));}
+function trackYaw(d){return (isKankaria()||isAtal())?kYaw(d):isNagoa()?nYaw(d):(isUnity()||isDevka())?uYaw(d):-Math.atan(cxSlope(d));}
 var rngState=987654321;
 function rnd(){rngState=(rngState*1103515245+12345)%2147483648;return rngState/2147483648;}
 
@@ -1749,6 +1787,59 @@ var atalMedalTex=canvasTex(256,256,function(g){
   g.beginPath();g.arc(128,138,66,Math.PI*.16,Math.PI*.84);g.stroke();
   g.fillStyle='#ff8a2a';g.beginPath();g.arc(128,52,11,0,7);g.fill(); /* sun over lotus */
 },1,1);
+/* Nagoa Beach: pale shell-sand boardwalk slabs, coral centre band with
+   white hoka-palm fronds + shell dots, turquoise pinstripes. */
+var nagoaTex=canvasTex(512,512,function(g){
+  g.fillStyle='#a08a6e';g.fillRect(0,0,512,512); /* sandy grout */
+  var tones=['#e8d9bc','#dfcda9','#efe2c8','#e2d2b2'];
+  for(var y=0;y<4;y++)for(var x=0;x<4;x++){
+    g.fillStyle=tones[(x+y*3)%4];
+    g.fillRect(x*128+3,y*128+3,122,122);
+    g.strokeStyle='rgba(20,130,140,.38)';g.lineWidth=3;
+    g.strokeRect(x*128+14,y*128+14,100,100); /* turquoise inset */
+    g.strokeStyle='rgba(255,252,240,.5)';g.lineWidth=2;
+    g.strokeRect(x*128+6,y*128+6,116,116);
+  }
+  speckle(g,512,512,3200,['#c9ae82','#fff6e0','#b09468'],.18); /* shell grit */
+},3,2.4);
+var nagoaBandTex=canvasTex(256,256,function(g){
+  g.fillStyle='#c4503a';g.fillRect(0,0,256,256); /* coral band */
+  speckle(g,256,256,800,['#a03e2c','#e07052'],.25);
+  for(var row=0;row<2;row++){
+    var cy=row*128+78;
+    g.strokeStyle='rgba(255,246,228,.95)';g.lineWidth=8;g.lineCap='round';
+    g.beginPath();g.moveTo(128,cy+34);g.quadraticCurveTo(124,cy,128,cy-26);g.stroke(); /* hoka trunk */
+    g.lineWidth=6;
+    [-1,-.55,0,.55,1].forEach(function(s){ /* branching fronds */
+      g.beginPath();g.moveTo(128,cy-26);
+      g.quadraticCurveTo(128+s*38,cy-52,128+s*62,cy-34+Math.abs(s)*16);g.stroke();
+    });
+    g.fillStyle='#ffd34d';
+    [-84,84].forEach(function(dx){g.beginPath();g.arc(128+dx,cy-6,7,0,7);g.fill();}); /* shells */
+    g.fillStyle='rgba(255,246,228,.9)';
+    g.beginPath();g.arc(128,cy+44,5,0,7);g.fill();
+  }
+  g.fillStyle='rgba(255,246,228,.92)';g.fillRect(0,0,8,256);g.fillRect(248,0,8,256);
+},1,5);
+var nagoaMedalTex=canvasTex(256,256,function(g){
+  g.fillStyle='#0e6a72';g.fillRect(0,0,256,256);
+  g.strokeStyle='#fff6e4';g.lineWidth=7;
+  g.beginPath();g.arc(128,128,112,0,7);g.stroke();
+  g.strokeStyle='#ff8a5a';g.lineWidth=4;
+  g.beginPath();g.arc(128,128,96,0,7);g.stroke();
+  g.strokeStyle='rgba(255,246,228,.96)';g.lineWidth=9;g.lineCap='round';
+  g.beginPath();g.moveTo(128,196);g.quadraticCurveTo(122,150,128,116);g.stroke();
+  g.lineWidth=7;
+  [-1,-.55,0,.55,1].forEach(function(s){
+    g.beginPath();g.moveTo(128,116);
+    g.quadraticCurveTo(128+s*44,84,128+s*72,108+Math.abs(s)*20);g.stroke();
+  });
+  g.strokeStyle='rgba(127,216,224,.95)';g.lineWidth=8;
+  [208,226].forEach(function(y){ /* calm bay waves */
+    g.beginPath();g.arc(128,y-38,52,Math.PI*.2,Math.PI*.8);g.stroke();
+  });
+  g.fillStyle='#ffb877';g.beginPath();g.arc(128,52,13,0,7);g.fill(); /* sun */
+},1,1);
 var graniteMat=std(0x35302a,.55,.05,{kind:'stone',repeat:[1,6]});
 var creamStripMat=std(0xe6d5ac,.9,0,{kind:'stone',repeat:[1,6]});
 var whiteStripMat=std(0xf0f2ec,.85,0,{kind:'stone',repeat:[1,6]});
@@ -1764,6 +1855,10 @@ var PATH={
   atal:pathMat(atalTex,3,2.4),
   atalBand:pathMat(atalBandTex,1,5),
   atalMedal:new THREE.MeshStandardMaterial({map:atalMedalTex,roughness:.75,
+    metalness:0,envMapIntensity:.45}),
+  nagoa:pathMat(nagoaTex,3,2.4),
+  nagoaBand:pathMat(nagoaBandTex,1,5),
+  nagoaMedal:new THREE.MeshStandardMaterial({map:nagoaMedalTex,roughness:.75,
     metalness:0,envMapIntensity:.45}),
   unity:pathMat(unityTex,2.5,2),
   unityBand:pathMat(unityBandTex,1,4),
@@ -3985,7 +4080,7 @@ function updateAtmosphere(dt,t){
     birdWings[bi].l.rotation.z=flap;birdWings[bi].r.rotation.z=-flap;
   }
   sunHalo.position.copy(camera.position).addScaledVector(SUN_DIR,760);
-  if(isKankaria()||isAtal())riverMist.visible=false;
+  if(isKankaria()||isAtal()||isNagoa()||isDevka())riverMist.visible=false;
   else{riverMist.visible=true;riverMist.position.set((isUnity()?ux(P.d)+72:cx(P.d)+62),1.1,pp.z-320);}
 }
 
@@ -6176,6 +6271,550 @@ function updateAtal(dt,t){
   }
 }
 
+/* ================= NAGOA BEACH, DIU — researched layout =================
+   Real reference (2026-12-27): Diu's famous ~2km horseshoe / crescent
+   white-sand bay at Bucharwada, ~7-8km from Diu town, calm shallow
+   Arabian Sea safe for swimming, lined with rare branching African
+   Hoka palms (Hyphaene, planted in the Portuguese era) among coconut
+   palms, beach shacks and resorts behind the sand, and Diu's water-
+   sports hub: parasailing, jet skis, banana / bumper rides, speed
+   boats. Sun loungers + umbrellas, lifeguards, camel and horse rides
+   on the sand, rocky reef heads at both ends of the crescent, sunset
+   over the sea. Ride = the crescent itself, headland to headland on a
+   shell-sand boardwalk, sea right, shacks + hoka grove left, parasail
+   bay at the landmark gate, dock at Sunset Headland. Path identity:
+   pale shell slabs, coral hoka-frond band, palm medallions. BGM:
+   island calypso, steelpan + surf. Graphics checklist carries over:
+   same sun/ACES/fog, procedural textures, instanced promenade, culled
+   crowd, hero scooter, quiet music, bell, tyre marks/rub, speed air. */
+var nagoaGroup=new THREE.Group();nagoaGroup.visible=false;scene.add(nagoaGroup);
+var nagoaPeople=[],nagoaParasail=null,nagoaJetSkis=[],nagoaBanana=null,
+    nagoaFlags=[],nagoaFoamMats=[],nagoaCamelHead=null;
+(function buildNagoa(){
+  var G=nagoaGroup;
+  function at(d,lat,y){var p=nPos(d,lat,y);return matAt(p.x,p.y,p.z,nYaw(d));}
+  function signTex(main,sub,bg,fg){
+    return textTexture(function(c,w,h){
+      c.fillStyle=bg;c.fillRect(0,0,w,h);
+      c.fillStyle=fg;c.textAlign='center';
+      c.font='900 104px Archivo, Arial';c.fillText(main,w/2,sub?122:152);
+      if(sub){c.font='700 44px Archivo, Arial';c.fillText(sub,w/2,204);}
+    });
+  }
+  function glowPoints(pts,size,color,opacity){
+    var gg=new THREE.BufferGeometry();
+    gg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(pts),3));
+    var p=new THREE.Points(gg,new THREE.PointsMaterial({size:size,map:glowTex,
+      color:color,transparent:true,opacity:opacity,depthWrite:false,
+      blending:THREE.AdditiveBlending,sizeAttenuation:true}));
+    p.frustumCulled=false;G.add(p);return p;
+  }
+  var seaMat=new THREE.MeshStandardMaterial({color:0x146a74,roughness:.12,metalness:.08,
+    emissive:0x07333a,emissiveIntensity:.55,envMapIntensity:1.4}); /* calm turquoise bay */
+  var whiteSand=std(0xe6d3ac,.92,0,{kind:'sand',repeat:[6,3]});
+  var wetSand=std(0xc4a87e,.45,0,{kind:'sand',repeat:[4,3]}); /* wet sheen at waterline */
+  var rockMat=std(0x5a5048,.95,0,{kind:'stone',repeat:[2,2]});
+  var hedgeMat=std(0x2f5c33,.95,0,{kind:'leaf',repeat:[2,4]});
+  var palmTrunk=std(0x7a5c40,.95,0,{kind:'cloth',repeat:[1,4]});
+  var palmLeaf=std(0x35703a,.95,0,{kind:'leaf',repeat:[3,2]});
+  var hokaLeaf=std(0x4a7a3a,.95,0,{kind:'leaf',repeat:[3,2]});
+
+  /* ---- sea, sand crescent, landward lawn: arc segment bands ---- */
+  var sea=new THREE.Mesh(new THREE.PlaneGeometry(2600,2600),seaMat);
+  sea.rotation.x=-Math.PI/2;sea.position.set(0,-1.55,0);G.add(sea);
+  var sandSegs=[],wetSegs=[],lawnSegs=[],glints=[],foamSegs=[[],[],[]];
+  for(var d=-70;d<1580;d+=10){
+    sandSegs.push(at(d+5,17,-0.78));
+    wetSegs.push(at(d+5,30.5,-1.05));
+    lawnSegs.push(at(d+5,-30,-0.8));
+    if(d%20===0)glints.push(at(d+10,62,-1.4));
+    foamSegs[0].push(at(d+5,35.5,-0.92));
+    if(d%20===0)foamSegs[1].push(at(d+10,41,-1.0));
+    if(d%30===0)foamSegs[2].push(at(d+15,48,-1.08));
+  }
+  instanced(new THREE.BoxGeometry(22,0.55,10.6),whiteSand,sandSegs,false,G).receiveShadow=true;
+  instanced(new THREE.BoxGeometry(7,0.5,10.6),wetSand,wetSegs,false,G).receiveShadow=true;
+  instanced(new THREE.BoxGeometry(46,0.55,10.6),MAT.grass,lawnSegs,false,G).receiveShadow=true;
+  var glintIm=instanced(new THREE.BoxGeometry(58,0.04,20.6),
+    new THREE.MeshBasicMaterial({color:0xffb877,transparent:true,opacity:.13,
+      depthWrite:false,blending:THREE.AdditiveBlending}),glints,false,G);
+  glintIm.receiveShadow=false;
+  foamSegs.forEach(function(list,i){ /* foam lines breathing on the shore */
+    var fm=new THREE.MeshBasicMaterial({color:0xfff6e4,transparent:true,
+      opacity:.34-i*.08,depthWrite:false});
+    nagoaFoamMats.push(fm);
+    instanced(new THREE.BoxGeometry(2.2+i*1.5,0.05,10.6),fm,list,false,G);
+  });
+  /* rocky reef heads closing both ends of the horseshoe */
+  var rocks=[];
+  [-95,-70,-45,1545,1570,1595].forEach(function(rd){
+    for(var ri=0;ri<9;ri++){
+      var rl=8+rnd()*38,rs=1.1+rnd()*2.6;
+      var rp=nPos(rd+(rnd()-.5)*36,rl,-0.9+rnd()*1.1);
+      rocks.push(matAt(rp.x,rp.y,rp.z,rnd()*3,rs,rs*(0.55+rnd()*0.45),rs));
+    }
+    for(var hj=0;hj<5;hj++){ /* headland mound behind the dock */
+      var hp=nPos(rd+(rnd()-.5)*30,-16-rnd()*22,0.4+rnd()*1.6),hs=3.5+rnd()*4.5;
+      rocks.push(matAt(hp.x,hp.y,hp.z,rnd()*3,hs,hs*0.5,hs));
+    }
+  });
+  instanced(new THREE.DodecahedronGeometry(1.2,0),rockMat,rocks,true,G);
+  /* swim-zone buoy line across the calm shallows */
+  var buoysA=[],buoysB=[];
+  for(var bd=20;bd<TRACK;bd+=30){
+    var bp=nPos(bd,58,-1.15);
+    (bd%60===20?buoysA:buoysB).push(matAt(bp.x,bp.y,bp.z,0));
+  }
+  instanced(new THREE.SphereGeometry(0.42,10,8),
+    std(0xf26522,.55,.05,{kind:'paint'}),buoysA,false,G);
+  instanced(new THREE.SphereGeometry(0.42,10,8),
+    std(0xf4f0e2,.55,.05,{kind:'paint'}),buoysB,false,G);
+
+  /* ---- boardwalk: shell slabs, coral hoka band, sea railing ---- */
+  var segs=[],bands=[],ledges=[],kerbs=[],edgeStrips=[],pinStripes=[],
+      railsTop=[],railsMid=[],posts=[],joints=[],medals=[],
+      lampPoles=[],lampHeads=[],lampGlow=[],benches=[],bins=[],
+      hedges=[],flowerBeds=[[],[],[],[]];
+  var flowerCols=[0xd94f6d,0xf2b544,0xf4f0e2,0xff7a3c];
+  for(var d2=-40;d2<1560;d2+=10){
+    segs.push(at(d2+5,0,-0.25));
+    bands.push(at(d2+5,0,-0.22));
+    ledges.push(at(d2+5,6.35,0.06));
+    kerbs.push(at(d2+5,-6.75,0.14));
+    edgeStrips.push(at(d2+5,5.45,0.03));edgeStrips.push(at(d2+5,-5.95,0.03));
+    pinStripes.push(at(d2+5,4.95,0.035));pinStripes.push(at(d2+5,-4.95,0.035));
+    railsTop.push(at(d2+5,6.85,1.42));railsMid.push(at(d2+5,6.85,0.92));
+    for(var pd=0;pd<10;pd+=2){
+      var pp=nPos(d2+pd,6.85,0.85);posts.push(matAt(pp.x,pp.y,pp.z,0));
+    }
+    if(d2%30===0)joints.push(at(d2,0,0.045));
+    if(d2%90===45)medals.push(at(d2,0,0.075));
+    var ci=Math.abs((d2/10)|0)%flowerCols.length;
+    flowerBeds[ci].push(at(d2+5,-9.6,0.18));
+    hedges.push(at(d2+5,-12.4,0.42));
+    if(d2%60===0&&d2>=0){
+      var lp=nPos(d2,-5.9,0);
+      lampPoles.push(matAt(lp.x,2.3,lp.z,0));
+      lampHeads.push(matAt(lp.x,4.72,lp.z,0));
+      lampGlow.push(lp.x,4.68,lp.z);
+    }
+    if(d2%75===0&&d2>0){benches.push(at(d2,5.6,0.46));bins.push(at(d2+4,-5.8,0.31));}
+  }
+  instanced(new THREE.BoxGeometry(13.4,0.5,10.6),PATH.nagoa,segs,false,G).receiveShadow=true;
+  instanced(new THREE.BoxGeometry(3.2,0.56,10.6),PATH.nagoaBand,bands,false,G).receiveShadow=true;
+  instanced(new THREE.BoxGeometry(1.15,0.62,10.6),whiteStripMat,ledges,false,G).receiveShadow=true;
+  instanced(new THREE.BoxGeometry(0.55,0.78,10.6),
+    std(0xc4503a,.8,0,{kind:'stone',repeat:[1,6]}),kerbs,false,G);
+  instanced(new THREE.BoxGeometry(0.65,0.06,10.6),whiteStripMat,edgeStrips,false,G).receiveShadow=true;
+  instanced(new THREE.BoxGeometry(0.22,0.07,10.6),tealStripMat,pinStripes,false,G).receiveShadow=true;
+  var medalGeo=new THREE.CircleGeometry(1.55,28);medalGeo.rotateX(-Math.PI/2);
+  instanced(medalGeo,PATH.nagoaMedal,medals,false,G).receiveShadow=true;
+  instanced(new THREE.BoxGeometry(0.09,0.09,10.6),MAT.rail,railsTop,true,G);
+  instanced(new THREE.BoxGeometry(0.09,0.09,10.6),MAT.rail,railsMid,false,G);
+  instanced(new THREE.CylinderGeometry(0.055,0.055,1.15,8),MAT.rail,posts,false,G);
+  instanced(new THREE.BoxGeometry(12.6,0.03,0.16),
+    std(0xa08a6e,.95,0,{kind:'stone',repeat:[6,1]}),joints,false,G);
+  flowerBeds.forEach(function(list,i){
+    if(list.length)instanced(new THREE.BoxGeometry(3.4,0.55,9.8),
+      std(flowerCols[i],.95,0,{kind:'leaf',repeat:[3,5]}),list,false,G);
+  });
+  instanced(new THREE.BoxGeometry(1.1,0.85,10.4),hedgeMat,hedges,true,G);
+  instanced(new THREE.CylinderGeometry(0.06,0.09,4.6,10),MAT.lampPole,lampPoles,true,G);
+  instanced(new THREE.CylinderGeometry(0.42,0.3,0.16,14),MAT.lampHead,lampHeads,false,G);
+  glowPoints(lampGlow,2.5,0xffc37a,.72);
+  instanced(new THREE.BoxGeometry(0.55,0.14,2.2),
+    std(0xd9b98c,.88,0,{kind:'stone',repeat:[3,2]}),benches,true,G);
+  instanced(new THREE.CylinderGeometry(0.3,0.26,0.62,10),
+    std(0x0e6a72,.6,.3,{kind:'paint'}),bins,true,G);
+
+  /* ---- Hoka palms: the signature branching trunks, 2-3 crowns each ---- */
+  function hoka(d0,lat,s){
+    var g=new THREE.Group();
+    g.position.copy(nPos(d0,lat,lat>0?-0.5:-0.35));
+    g.rotation.y=rnd()*6.28;G.add(g);
+    var lean=(rnd()-.5)*0.9,top=new THREE.Vector3(lean,3.4*s,(rnd()-.5)*0.7);
+    tube(g,new THREE.Vector3(0,-0.2,0),top,0.17*s,palmTrunk);
+    var nb=2+((rnd()*2)|0);
+    for(var bi=0;bi<nb;bi++){
+      var ba=bi/nb*6.28+rnd(),bend=new THREE.Vector3(
+        top.x+Math.cos(ba)*(1.1+rnd()*0.8)*s,top.y+(1.5+rnd()*0.7)*s,
+        top.z+Math.sin(ba)*(1.1+rnd()*0.8)*s);
+      tube(g,top,bend,0.11*s,palmTrunk);
+      var crown=ball(g,hokaLeaf,1.55*s,0.5*s,1.55*s,bend.x,bend.y+0.35*s,bend.z,true);
+      crown.rotation.y=rnd()*3;
+      var fronds=new THREE.Mesh(new THREE.ConeGeometry(1.75*s,1.15*s,9),palmLeaf);
+      fronds.position.set(bend.x,bend.y+0.75*s,bend.z);
+      fronds.rotation.x=Math.PI;fronds.castShadow=true;g.add(fronds);
+      ball(g,std(0x8a6a3a,.9,0,{kind:'cloth'}),0.3*s,0.36*s,0.3*s,
+        bend.x,bend.y-0.05,bend.z,false); /* hoka nut cluster */
+    }
+    return g;
+  }
+  for(var hd=35;hd<TRACK;hd+=92)hoka(hd+rnd()*26,-15.5-rnd()*7,1.05+rnd()*0.5);
+  [180,560,940,1310].forEach(function(hd2){hoka(hd2,11.5,0.95+rnd()*0.3);}); /* on the sand */
+  /* coconut palms filling the grove behind the shacks */
+  var palmTrunks=[],palmCrowns=[];
+  for(var cd=12;cd<TRACK;cd+=44){
+    var cp=nPos(cd+rnd()*16,-19-rnd()*13,-0.35),cs=1.1+rnd()*0.55;
+    palmTrunks.push(matAt(cp.x,2.7*cs,cp.z,(rnd()-.5)*0.16,cs,cs,cs));
+    palmCrowns.push(matAt(cp.x+(rnd()-.5)*1.2,5.7*cs,cp.z,rnd()*3,1.5*cs,0.42*cs,1.5*cs));
+  }
+  instanced(new THREE.CylinderGeometry(0.13,0.22,5.6,8),palmTrunk,palmTrunks,true,G);
+  instanced(new THREE.SphereGeometry(1.7,14,10),palmLeaf,palmCrowns,true,G);
+
+  /* ---- beach shacks + coconut stalls, resorts behind ---- */
+  var shackCols=[0xf26522,0x2e8a4e,0x1b6fd1,0xd94f6d,0xf2b544,0x0e8a8a];
+  var shackNames=['SEAFOOD','COCONUT','BEACH CAFE','PRAWN CURRY','ICE CREAM','GUJARATI THALI'];
+  function shack(d0,i,big){
+    var g=new THREE.Group();
+    g.position.copy(nPos(d0,-15.5,0));g.rotation.y=nYaw(d0)+Math.PI/2;G.add(g);
+    var col=shackCols[i%shackCols.length],w=big?9.5:6.4;
+    box(w,2.7,3.2,std(0xf6ecd9,.85,0,{kind:'stone'}),0,1.35,0,g).castShadow=true;
+    box(w+0.1,1.0,0.25,std(0x2a2f36,.6,.2,{kind:'paint'}),0,1.1,1.62,g);
+    var roof=box(w+1.2,0.16,4.4,std(col,.8,0,{kind:'cloth'}),0,3.15,0.5,g);
+    roof.rotation.x=0.3;roof.castShadow=true;
+    var board=new THREE.Mesh(new THREE.BoxGeometry(w,0.95,0.16),
+      new THREE.MeshStandardMaterial({map:signTex(big?'WATER SPORTS':shackNames[i%shackNames.length],
+        big?'PARASAIL · JET SKI · BANANA':'','#173f4a','#ffd98a'),
+        emissive:0xffffff,emissiveIntensity:.35,roughness:.6}));
+    board.material.emissiveMap=board.material.map;
+    board.position.set(0,3.75,0.9);g.add(board);
+    for(var bxi=-1;bxi<=1;bxi++)
+      box(0.8,0.55,0.8,std(shackCols[(i+bxi+6)%6],.7,0,{kind:'paint'}),bxi*(w/3.4),1.85,1.45,g);
+    var glow=glowSprite(0xffc37a,6,.38);glow.position.set(0,2.6,2.2);g.add(glow);
+    /* string lights along the awning */
+    var pts=[];
+    for(var li=0;li<=10;li++)pts.push(-w/2+li*w/10,2.95-Math.sin(li/10*Math.PI)*0.32,2.05);
+    var lg=new THREE.BufferGeometry();
+    lg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(pts),3));
+    var lp2=new THREE.Points(lg,new THREE.PointsMaterial({size:0.55,map:glowTex,
+      color:0xffd9a0,transparent:true,opacity:.9,depthWrite:false,
+      blending:THREE.AdditiveBlending}));
+    lp2.frustumCulled=false;g.add(lp2);
+    return g;
+  }
+  for(var si=0;si<13;si++){if(si===6)continue;shack(85+si*112,si,false);}
+  shack(735,2,true); /* water-sports centre at the parasail bay */
+  var resortTex=canvasTex(256,256,function(g,w,h){
+    g.fillStyle='#f2e7d2';g.fillRect(0,0,w,h);
+    for(var y=16;y<h-24;y+=44)for(var x=14;x<w-24;x+=42){
+      g.fillStyle=Math.random()>.4?'rgba(255,190,110,.95)':'rgba(30,70,84,.9)';
+      g.fillRect(x,y,26,30);
+      g.fillStyle='rgba(196,80,58,.85)';g.fillRect(x-3,y+32,32,5); /* balcony rail */
+    }
+  },3,2);
+  var resortMat=new THREE.MeshStandardMaterial({map:resortTex,roughness:.85,
+    emissive:0xffc37a,emissiveMap:resortTex,emissiveIntensity:.2});
+  for(var ro=0;ro<8;ro++){
+    var rd2=95+ro*192,rh=13+(ro%3)*4.5;
+    var resort=box(17,rh,34,resortMat,0,0,0,G);
+    resort.position.copy(nPos(rd2,-47,rh/2-0.5));resort.rotation.y=nYaw(rd2);
+    resort.castShadow=true;
+    var rroof=box(19,1.3,36,std(0xb05038,.9,0,{kind:'stone'}),0,0,0,G);
+    rroof.position.copy(nPos(rd2,-47,rh+0.15));rroof.rotation.y=nYaw(rd2);
+  }
+
+  /* ---- sun loungers + umbrellas on the white sand ---- */
+  var umbPoles=[],umbTops=[[],[],[]],loungers=[];
+  var umbCols=[0xd94f6d,0x1b9ab1,0xf2b544];
+  for(var ud=48;ud<TRACK;ud+=57){
+    var ulat=12.5+(ud%114===48?0:3.4),up=nPos(ud,ulat,-0.5);
+    umbPoles.push(matAt(up.x,1.15,up.z,0));
+    umbTops[(ud/57|0)%3].push(matAt(up.x,2.45,up.z,rnd()*3));
+    [-1.15,1.15].forEach(function(off){
+      var lp3=nPos(ud+off,ulat+0.4,-0.28);
+      loungers.push(matAt(lp3.x,lp3.y,lp3.z,nYaw(ud)+Math.PI/2));
+    });
+  }
+  instanced(new THREE.CylinderGeometry(0.045,0.045,2.5,7),MAT.rail,umbPoles,true,G);
+  umbTops.forEach(function(list,i){
+    instanced(new THREE.ConeGeometry(1.85,0.62,10),
+      std(umbCols[i],.8,0,{kind:'cloth'}),list,true,G);
+  });
+  instanced(new THREE.BoxGeometry(0.72,0.16,1.9),
+    std(0xf4ead8,.85,0,{kind:'cloth'}),loungers,true,G);
+
+  /* ---- lifeguard towers ---- */
+  [385,1115].forEach(function(td){
+    var g=new THREE.Group();
+    g.position.copy(nPos(td,10.5,-0.5));g.rotation.y=nYaw(td);G.add(g);
+    [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(lp){
+      var leg=box(0.18,3.4,0.18,palmTrunk,lp[0]*0.85,1.7,lp[1]*0.85,g);
+      leg.rotation.z=-lp[0]*0.14;leg.rotation.x=lp[1]*0.14;
+    });
+    box(2.6,0.22,2.6,palmTrunk,0,3.45,0,g).castShadow=true;
+    box(2.2,1.5,2.2,std(0xf6ecd9,.8,0,{kind:'stone'}),0,4.3,0,g).castShadow=true;
+    var lroof=new THREE.Mesh(new THREE.ConeGeometry(2.15,1.0,4),
+      std(0xd93a2b,.75,0,{kind:'cloth'}));
+    lroof.position.y=5.55;lroof.rotation.y=Math.PI/4;lroof.castShadow=true;g.add(lroof);
+    var lsign=new THREE.Mesh(new THREE.BoxGeometry(2.3,0.55,0.1),
+      new THREE.MeshStandardMaterial({map:signTex('LIFEGUARD','','#d93a2b','#ffffff'),
+        emissive:0xffffff,emissiveIntensity:.3,roughness:.6}));
+    lsign.material.emissiveMap=lsign.material.map;
+    lsign.position.set(1.16,4.35,0);lsign.rotation.y=Math.PI/2;g.add(lsign);
+    var flag=new THREE.Mesh(new THREE.PlaneGeometry(1.5,0.85,8,1),
+      new THREE.MeshStandardMaterial({color:0xd93a2b,side:THREE.DoubleSide,roughness:.8,
+        emissive:0x7a1408,emissiveIntensity:.4}));
+    flag.position.set(0.78,6.35,0);g.add(flag);nagoaFlags.push(flag);
+    var fmast=new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.05,2.2,7),MAT.rail);
+    fmast.position.y=6.4;g.add(fmast);
+  });
+
+  /* ---- water sports: parasail, jet skis, banana boat ---- */
+  function speedBoat(color){
+    var g=new THREE.Group();
+    box(2.4,1.0,7.6,std(color,.5,.1,{kind:'paint'}),0,0.35,0,g).castShadow=true;
+    var bow=new THREE.Mesh(new THREE.ConeGeometry(1.2,2.8,4),std(color,.5,.1,{kind:'paint'}));
+    bow.rotation.x=-Math.PI/2;bow.rotation.y=Math.PI/4;bow.scale.y=0.55;
+    bow.position.set(0,0.4,5.0);g.add(bow);
+    box(1.8,0.9,2.2,std(0xf4ead8,.7,0,{kind:'plastic'}),0,1.15,-0.6,g);
+    box(1.9,0.55,0.16,std(0x20303c,.35,.3,{kind:'paint'}),0,1.35,1.1,g);
+    return g;
+  }
+  var paraBoat=speedBoat(0xf26522);G.add(paraBoat);
+  var canopyTex=canvasTex(512,128,function(g,w,h){
+    var cols=['#d93a2b','#f2b544','#f4ead8','#1b9ab1','#f4ead8','#f2b544'];
+    for(var i=0;i<12;i++){g.fillStyle=cols[i%6];g.fillRect(i*w/12,0,w/12,h);}
+  },1,1);
+  var paraCanopy=new THREE.Group();G.add(paraCanopy);
+  var wing=new THREE.Mesh(new THREE.SphereGeometry(6.4,20,10,0,Math.PI*2,0,Math.PI*0.42),
+    new THREE.MeshStandardMaterial({map:canopyTex,roughness:.75,side:THREE.DoubleSide,
+      emissive:0xffffff,emissiveMap:canopyTex,emissiveIntensity:.16}));
+  wing.scale.set(1.25,0.42,0.62);wing.castShadow=true;paraCanopy.add(wing);
+  ball(paraCanopy,std(0xd94f6d,.7,0,{kind:'cloth'}),0.34,0.62,0.3,0,-2.5,0,true); /* rider */
+  ball(paraCanopy,MAT.skin,0.24,0.3,0.24,0,-1.72,0,false);
+  var towGeo=new THREE.BufferGeometry();
+  towGeo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(6),3));
+  var towLine=new THREE.Line(towGeo,new THREE.LineBasicMaterial({color:0xfff3e2,
+    transparent:true,opacity:.75}));
+  towLine.frustumCulled=false;G.add(towLine);
+  nagoaParasail={boat:paraBoat,canopy:paraCanopy,line:towLine};
+  function jetSki(color,d0,dir){
+    var g=new THREE.Group();G.add(g);
+    box(1.05,0.55,2.7,std(color,.45,.12,{kind:'paint'}),0,0.32,0,g).castShadow=true;
+    var nose=new THREE.Mesh(new THREE.ConeGeometry(0.55,1.1,4),std(color,.45,.12,{kind:'paint'}));
+    nose.rotation.x=-Math.PI/2;nose.rotation.y=Math.PI/4;nose.scale.y=0.5;
+    nose.position.set(0,0.36,1.85);g.add(nose);
+    box(0.62,0.34,1.5,MAT.dark,0,0.72,-0.35,g); /* seat */
+    box(0.85,0.12,0.3,MAT.dark,0,1.02,0.85,g); /* bars */
+    ball(g,std(0xffd34d,.65,0,{kind:'cloth'}),0.3,0.52,0.26,0,1.28,-0.3,true); /* rider, life vest */
+    ball(g,MAT.skin2,0.21,0.26,0.21,0,1.95,-0.28,false);
+    var wake=new THREE.Mesh(new THREE.PlaneGeometry(2.6,17),
+      new THREE.MeshBasicMaterial({color:0xfff6e4,transparent:true,opacity:.4,
+        depthWrite:false}));
+    wake.rotation.x=-Math.PI/2;wake.position.set(0,-0.12,-10);g.add(wake);
+    nagoaJetSkis.push({g:g,d:d0,dir:dir,phase:rnd()*6.28});
+  }
+  jetSki(0x1b9ab1,420,1);jetSki(0xd94f6d,1080,-1);
+  var bananaBoat=speedBoat(0x1b6fd1);G.add(bananaBoat);
+  var banana=new THREE.Group();G.add(banana);
+  var bananaTube=new THREE.Mesh(new THREE.CylinderGeometry(0.52,0.52,5.6,10),
+    std(0xffd34d,.6,0,{kind:'plastic'}));
+  bananaTube.rotation.x=Math.PI/2;bananaTube.castShadow=true;banana.add(bananaTube);
+  [-1.9,-0.65,0.65,1.9].forEach(function(z,i){
+    ball(banana,std([0xd94f6d,0x1b9ab1,0xf26522,0x2e8a4e][i],.65,0,{kind:'cloth'}),
+      0.3,0.5,0.26,0,0.82,z,true);
+    ball(banana,MAT.skin,0.2,0.25,0.2,0,1.45,z,false);
+  });
+  nagoaBanana={boat:bananaBoat,banana:banana,d:900};
+  /* parked jet skis + banana on the sand by the centre */
+  [706,722].forEach(function(pd,i){
+    var g=new THREE.Group();
+    g.position.copy(nPos(pd,9.5,-0.42));g.rotation.y=nYaw(pd)+0.5+i*0.4;G.add(g);
+    box(1.05,0.55,2.7,std([0xf2b544,0x2e8a4e][i],.45,.12,{kind:'paint'}),0,0.3,0,g).castShadow=true;
+    box(0.62,0.34,1.5,MAT.dark,0,0.68,-0.35,g);
+  });
+  /* fishing boats resting in the bay */
+  [[300,150,0x1b6fd1],[1250,170,0xd94f6d]].forEach(function(b){
+    var boat=speedBoat(b[2]);
+    boat.position.copy(nPos(b[0],b[1],-1.3));
+    boat.rotation.y=nYaw(b[0])+(rnd()-.5)*0.8;G.add(boat);
+  });
+
+  /* ---- camel + horse rides on the sand ---- */
+  function camel(d0,lat,withHead){
+    var g=new THREE.Group();
+    g.position.copy(nPos(d0,lat,-0.5));g.rotation.y=nYaw(d0)+0.3;G.add(g);
+    var hide=std(0xc9a06a,.9,0,{kind:'cloth',repeat:[2,2]});
+    box(0.95,1.05,2.5,hide,0,1.95,0,g).castShadow=true;
+    var hump=new THREE.Mesh(new THREE.SphereGeometry(0.62,14,10),hide);
+    hump.scale.set(0.85,0.95,1.15);hump.position.set(0,2.72,-0.1);g.add(hump);
+    box(1.05,0.22,1.15,std(0x0e8a8a,.8,0,{kind:'cloth'}),0,3.05,-0.1,g);
+    var neckG=new THREE.Group();neckG.position.set(0,2.35,1.2);g.add(neckG);
+    var neck=box(0.42,1.5,0.5,hide,0,0.62,0.28,neckG);neck.rotation.x=0.42;
+    box(0.4,0.44,0.95,hide,0,1.42,0.72,neckG);
+    [[-0.32,0.95],[0.32,0.95],[-0.32,-0.95],[0.32,-0.95]].forEach(function(lp){
+      box(0.24,1.55,0.28,hide,lp[0],0.78,lp[1],g);
+    });
+    if(withHead)nagoaCamelHead=neckG;
+    return g;
+  }
+  camel(315,15,true);camel(1190,14,false);
+  var horse=new THREE.Group();
+  horse.position.copy(nPos(880,15.5,-0.5));horse.rotation.y=nYaw(880)-0.35;G.add(horse);
+  var horseHide=std(0x7a4a30,.9,0,{kind:'cloth'});
+  box(0.72,0.8,1.8,horseHide,0,1.25,0,horse).castShadow=true;
+  var hNeck=box(0.36,0.95,0.42,horseHide,0,1.75,0.95,horse);hNeck.rotation.x=0.5;
+  box(0.34,0.38,0.72,horseHide,0,2.18,1.3,horse);
+  box(0.8,0.18,0.85,std(0xd94f6d,.8,0,{kind:'cloth'}),0,1.72,-0.05,horse);
+  [[-0.24,0.68],[0.24,0.68],[-0.24,-0.68],[0.24,-0.68]].forEach(function(lp){
+    box(0.18,0.95,0.2,horseHide,lp[0],0.48,lp[1],horse);
+  });
+
+  /* ---- checkpoint gates, signs, arch, Booz docks ---- */
+  var gateNames=[['HOKA PALMS','NAGOA BEACH · DIU'],['BEACH SHACKS','SEAFOOD + COCONUT'],
+    ['LIFEGUARD POINT','SWIM ZONE'],['PARASAIL BAY','WATER SPORTS'],
+    ['SUN LOUNGERS','HORSESHOE BAY'],['SUNSET HEADLAND','ARABIAN SEA']];
+  var gateCols=['#0e6a72','#c4503a','#14749e','#d9822b','#2e8a4e','#7a3c14'];
+  var gatePillars=[];
+  for(var gi=0;gi<6;gi++){
+    var gd=gi*250;
+    gatePillars.push(at(gd,-6.45,2.75));gatePillars.push(at(gd,6.45,2.75));
+    var banner=new THREE.Mesh(new THREE.PlaneGeometry(7.6,1.1),
+      new THREE.MeshStandardMaterial({map:signTex(gateNames[gi][0],gateNames[gi][1],gateCols[gi],'#ffffff'),
+        roughness:.7,side:THREE.DoubleSide,emissive:0xffffff,emissiveIntensity:.18}));
+    banner.material.emissiveMap=banner.material.map;
+    banner.position.copy(nPos(gd,0,5.15));banner.rotation.y=nYaw(gd);G.add(banner);
+    var pennPts=[];
+    for(var pn=0;pn<=16;pn++){
+      var pf=pn/16,ppp=nPos(gd,-6.2+pf*12.4,4.52-Math.sin(pf*Math.PI)*0.5);
+      pennPts.push(ppp.x,ppp.y,ppp.z);
+    }
+    glowPoints(pennPts,0.55,0xffd9a0,.85);
+  }
+  instanced(new THREE.BoxGeometry(0.8,5.5,0.8),
+    std(0x0e6a72,.55,.15,{kind:'paint'}),gatePillars,true,G);
+  function sign(d,lat,y,w,main,sub,bg,fg){
+    var g=new THREE.Group();g.position.copy(nPos(d,lat,y));
+    g.rotation.y=nYaw(d);G.add(g);
+    var board=new THREE.Mesh(new THREE.BoxGeometry(w,w*0.25,0.35),
+      new THREE.MeshStandardMaterial({map:signTex(main,sub,bg,fg),
+        emissive:0xffffff,emissiveIntensity:.32,roughness:.6}));
+    board.material.emissiveMap=board.material.map;
+    board.position.y=w*0.16;board.castShadow=true;g.add(board);
+    [-w*0.38,w*0.38].forEach(function(x){
+      var post=new THREE.Mesh(new THREE.CylinderGeometry(0.14,0.18,w*0.34,8),MAT.lampPole);
+      post.position.set(x,-w*0.08,0);g.add(post);
+    });
+    return g;
+  }
+  sign(120,0,6.2,17,'NAGOA BEACH','HORSESHOE BAY · DIU','#f6ecd9','#0e5a66');
+  sign(262,-10.5,2.2,11,'HOKA PALMS','AFRICAN · PORTUGUESE ERA','#2f5c33','#ffffff');
+  sign(745,-11,2.4,12,'I ♥ NAGOA','DIU · ARABIAN SEA','#c4503a','#ffffff');
+  sign(1432,9.5,2.4,12,'SUNSET HEADLAND','DOCK AHEAD','#7a3c14','#ffe9b8');
+  sign(6,-9,2.0,8,'booz','NAGOA SPOT · DOCK HERE','#f04e12','#ffffff');
+  sign(1492,-9,2.0,8,'booz','DOCK HERE · RIDE THIS FOR REAL','#f04e12','#ffffff');
+  [0,1500].forEach(function(d0){
+    for(var i=0;i<5;i++){
+      var pad=box(1.7,0.12,3.2,i===2?
+        std(0x35c4f2,.68,0,{kind:'paint',emissive:0x0a6a99,emissiveIntensity:.45}):
+        std(0x454b54,.82,0,{kind:'plastic'}),0,0,0,G);
+      pad.position.copy(nPos(d0,-3.4+i*1.85,0.07));
+      pad.rotation.y=nYaw(d0);pad.receiveShadow=true;
+    }
+  });
+
+  /* ---- crowd: sand families, waterline, shack queues, edge strollers ---- */
+  setTimeout(function nagoaCrowd(){
+    var jobs=[],oi=0;
+    function queue(make,d,lat,y,rotY,kind,dir){
+      jobs.push(function(){
+        var person=make();
+        person.position.copy(nPos(d,lat,y));
+        person.rotation.y=rotY;
+        G.add(person);
+        nagoaPeople.push({g:person,u:person.userData,d:d,lat:lat,y:y,
+          kind:kind,dir:dir||1,homeD:d,phase:rnd()*6.28});
+      });
+    }
+    for(var fd=55;fd<TRACK;fd+=112){
+      (function(fd){
+        var n=2+((rnd()*3)|0);
+        for(var i=0;i<n;i++)(function(i){
+          var idx=oi++,child=(i===n-1&&rnd()>.5);
+          queue(function(){
+            return child?makePerson({style:'tee',top:[0xffd34d,0x35c4f2,0xff5a7a][idx%3],
+                lower:0x2e4a7a,accent:0xffffff,hair:idx%2?'ponytail':'cap',skin:idx%5,
+                child:true,pose:idx%2?'wave':'point',scale:.64,detail:'far'})
+              :outfitPerson(idx,{detail:'far',pose:['point','phone','none','cup'][idx%4]});
+          },fd+i*1.2,13.5,-0.5,nYaw(fd)-Math.PI/2+(rnd()-.5)*.3,'stand'); /* on the sand, facing the sea */
+        })(i);
+        var widx=oi++;
+        queue(function(){return outfitPerson(widx,{detail:'far',pose:'none'});},
+          fd+34,26,-0.85,nYaw(fd+34)-Math.PI/2,'stand'); /* paddling at the waterline */
+        var sidx=oi++;
+        queue(function(){return outfitPerson(sidx,{seated:true,detail:'far',pose:'phone'});},
+          fd+58,5.6,0,nYaw(fd+58)-Math.PI/2,'sit'); /* bench facing the bay */
+        var qidx=oi++;
+        queue(function(){return outfitPerson(qidx,{detail:'far',pose:'cup'});},
+          fd+72,-9.6,0,nYaw(fd+72)+Math.PI/2,'stand'); /* shack queue */
+        var eidx=oi++,edir=rnd()>.5?1:-1;
+        queue(function(){return outfitPerson(eidx,{detail:'far',
+          pose:['none','bag','phone'][eidx%3]});},fd+92,edir>0?-5.7:5.7,0,0,'walk',edir);
+      })(fd);
+    }
+    (function runBatch(){
+      var end=Math.min(jobs.length,5);
+      for(var i=0;i<end;i++)jobs[i]();
+      jobs.splice(0,end);
+      if(jobs.length)setTimeout(runBatch,120);
+    })();
+  },300);
+})();
+function updateNagoa(dt,t){
+  if(!nagoaGroup.visible)return;
+  for(var fi=0;fi<nagoaFoamMats.length;fi++)
+    nagoaFoamMats[fi].opacity=0.2+0.17*(0.5+0.5*Math.sin(t*0.6+fi*1.7));
+  for(var fli=0;fli<nagoaFlags.length;fli++)
+    nagoaFlags[fli].rotation.y=Math.sin(t*2.6+fli*2)*0.35;
+  if(nagoaCamelHead)nagoaCamelHead.rotation.x=Math.sin(t*0.7)*0.09;
+  if(nagoaParasail){ /* tow boat circling the bay, canopy trailing high */
+    var a=t*0.05,bx=Math.cos(a)*212,bz=Math.sin(a)*212;
+    var bobY=-1.25+Math.sin(t*1.2)*0.09;
+    nagoaParasail.boat.position.set(bx,bobY,bz);
+    nagoaParasail.boat.rotation.y=Math.atan2(-Math.cos(a),-Math.sin(a))+Math.PI;
+    nagoaParasail.boat.rotation.z=Math.sin(t*1.05)*0.03;
+    var tx=-Math.sin(a),tz=Math.cos(a); /* tangent, direction of travel */
+    var cx2=bx-tx*42,cz2=bz-tz*42,cy=33+Math.sin(t*0.8)*2.2;
+    nagoaParasail.canopy.position.set(cx2,cy,cz2);
+    nagoaParasail.canopy.rotation.y=Math.atan2(tx,tz);
+    nagoaParasail.canopy.rotation.z=Math.sin(t*0.65)*0.07;
+    var lp=nagoaParasail.line.geometry.attributes.position;
+    lp.setXYZ(0,bx,bobY+1.6,bz);lp.setXYZ(1,cx2,cy-2.2,cz2);
+    lp.needsUpdate=true;
+  }
+  for(var ji=0;ji<nagoaJetSkis.length;ji++){
+    var js=nagoaJetSkis[ji];
+    js.d+=js.dir*dt*13;
+    if(js.d>TRACK-60)js.dir=-1;if(js.d<60)js.dir=1;
+    js.g.position.copy(nPos(js.d,102,-1.28+Math.sin(t*2.2+js.phase)*0.07));
+    js.g.rotation.y=nYaw(js.d)+(js.dir>0?0:Math.PI);
+    js.g.rotation.z=Math.sin(t*1.9+js.phase)*0.05;
+  }
+  if(nagoaBanana){
+    var nb=nagoaBanana;nb.d-=dt*10.5;
+    if(nb.d<80)nb.d=TRACK-80;
+    nb.boat.position.copy(nPos(nb.d,138,-1.28+Math.sin(t*1.4)*0.08));
+    nb.boat.rotation.y=nYaw(nb.d)+Math.PI;
+    nb.banana.position.copy(nPos(nb.d+17,141,-1.05+Math.sin(t*2.4)*0.12));
+    nb.banana.rotation.y=nYaw(nb.d+17)+Math.PI;
+    nb.banana.rotation.z=Math.sin(t*2.1)*0.08;
+  }
+  for(var pi=0;pi<nagoaPeople.length;pi++){
+    var p=nagoaPeople[pi],rel=p.d-P.d;
+    p.g.visible=Math.abs(rel)<165;
+    if(Math.abs(rel)>115)continue;
+    if(p.kind==='walk'){
+      p.d+=p.dir*.62*dt;
+      if(p.d>p.homeD+15)p.dir=-1;
+      if(p.d<p.homeD-15)p.dir=1;
+      p.g.position.copy(nPos(p.d,p.lat,p.y));
+      p.g.rotation.y=nYaw(p.d)+(p.dir>0?0:Math.PI);
+      animatePerson(p.u,t+p.phase,'walk',0);
+    }else animatePerson(p.u,t+p.phase,p.kind,0);
+  }
+}
+
 /* ================= game state ================= */
 var state='home';
 var homeSheetStop=1,homeMenuT=.5,homeMenuTarget=.5; /* start menu: 0 down/peek, 1 mid, 2 up/full */
@@ -6184,10 +6823,10 @@ var model=MODELS.filter(function(m){return m.id===save.model;})[0]||MODELS[2];
 var playerMesh=null,ghostMesh=null,ghostData=null;
 var P={d:0,lat:0,speed:0,steer:0,lean:0,time:0,score:0,combo:1,rings:0,cleanTime:0,
        invuln:0,golden:false,modeIdx:1,braking:false,brakingInput:false,screech:0,accel:0,
-       skidDist:0,screechBuzz:0,record:[],recTimer:0,hits:0,near:0,overtakes:0,lastJoint:0,slowT:0,objectHits:0,penaltyPts:0};
+       skidDist:0,screechBuzz:0,record:[],recTimer:0,hits:0,near:0,overtakes:0,lastJoint:0,slowT:0,objectHits:0,penaltyPts:0,wallArm:true};
 var MODES=[{name:'ECO',mult:.55},{name:'NORMAL',mult:.78},{name:'SPORT',mult:1}]; /* every ride, not just Go V1 */
 var keys={},dragging=false,dragX=0,steerTarget=0,shake=0,finished=false,gameOver=false,audioTick=0;
-var OBJECT_PENALTY=150; /* points lost per object (cone) hit */
+var OBJECT_PENALTY=150; /* points lost per object hit: cone, tree, pole, wall, bench... */
 var fpv=!!save.fpv;
 var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -6267,6 +6906,7 @@ function aerialCam(swayD,swayLat,bob){
   var stops=isUnity()?[[-58,34,40,70,-2,12],[-72,38,50,-6,4,6],[-88,44,60,-24,14,0]]
     :(isKankaria()||isAtal())?[[-31,-26,31,31,18,0],[-38,-25,38,-16,5,0],[-46,-30,47,-18,-3,0]]
     :isDevka()?[[-30,-25,29,28,2,0],[-36,-26,37,-12,0,0],[-44,-31,45,-18,-7,0]]
+    :isNagoa()?[[-30,-28,30,36,16,0],[-38,-27,38,-8,8,0],[-48,-32,48,-18,16,0]]
     :[[-27,21,24,34,-3,0],[-31,20,34,-12,2,0],[-39,23,42,-19,8,0]];
   var a=stops[seg],b=stops[seg+1];
   function mix(i){return a[i]+(b[i]-a[i])*f;}
@@ -6276,18 +6916,19 @@ function aerialCam(swayD,swayLat,bob){
 }
 
 /* ================= level switch ================= */
-function levelName(){return isUnity()?'Statue of Unity':isDevka()?'Devka Beach':isAtal()?'Atal Sarovar, Rajkot':isKankaria()?'Kankaria Lakefront':'Sabarmati Riverfront';}
+function levelName(){return isUnity()?'Statue of Unity':isDevka()?'Devka Beach':isAtal()?'Atal Sarovar, Rajkot':isNagoa()?'Nagoa Beach, Diu':isKankaria()?'Kankaria Lakefront':'Sabarmati Riverfront';}
 function setLevel(id,announce){
-  LEVEL=(id==='kankaria'||id==='unity'||id==='devka'||id==='atal')?id:'sabarmati';
+  LEVEL=(id==='kankaria'||id==='unity'||id==='devka'||id==='atal'||id==='nagoa')?id:'sabarmati';
   save.level=LEVEL;persist();
   switchMusicTrack(LEVEL); /* BGM changes with the spot */
-  var k=isKankaria(),u=isUnity(),dv=isDevka(),at=isAtal();
-  sabarmatiRoots.forEach(function(o){o.visible=!k&&!u&&!dv&&!at;});
+  var k=isKankaria(),u=isUnity(),dv=isDevka(),at=isAtal(),ng=isNagoa();
+  sabarmatiRoots.forEach(function(o){o.visible=!k&&!u&&!dv&&!at&&!ng;});
   kankariaGroup.visible=k;
   unityGroup.visible=u;
   devkaGroup.visible=dv;
   atalGroup.visible=at;
-  riverMist.visible=!k&&!u&&!dv&&!at;
+  nagoaGroup.visible=ng;
+  riverMist.visible=!k&&!u&&!dv&&!at&&!ng;
   /* shared ride kit re-seats onto the new route mapping */
   rings.forEach(function(r){
     r.mesh.position.copy(trackPos(r.d,r.lat,1.65));
@@ -6306,16 +6947,17 @@ function setLevel(id,announce){
   P.d=0;P.lat=0;P.speed=0;P.steer=0;P.lean=0;placePlayer(0);
   aerialCam(0,0,0);camera.position.copy(_v1);_homeLook.copy(_v2);camera.lookAt(_homeLook);
   /* labels follow the spot */
-  $('mastLoc').textContent=u?'STATUE OF UNITY · EKTA NAGAR':dv?'DEVKA BEACH · NAMO PATH':at?'ATAL SAROVAR · RAJKOT':k?'KANKARIA LAKEFRONT · SUNSET LOOP':'SABARMATI RIVERFRONT · SUNSET';
-  $('liveTag').innerHTML=u?'182M PATEL · <b>VALLEY + BRIDGE</b>':dv?'BLACK SAND · <b>SUNSET SEA</b>':at?'MUSICAL FOUNTAIN · <b>LASER SHOW</b>':k?'LAKE LOOP · <b>6 GATES</b>':'SUNSET SPRINT · <b>60 SEC</b>';
+  $('mastLoc').textContent=u?'STATUE OF UNITY · EKTA NAGAR':dv?'DEVKA BEACH · NAMO PATH':at?'ATAL SAROVAR · RAJKOT':ng?'NAGOA BEACH · DIU':k?'KANKARIA LAKEFRONT · SUNSET LOOP':'SABARMATI RIVERFRONT · SUNSET';
+  $('liveTag').innerHTML=u?'182M PATEL · <b>VALLEY + BRIDGE</b>':dv?'BLACK SAND · <b>SUNSET SEA</b>':at?'MUSICAL FOUNTAIN · <b>LASER SHOW</b>':ng?'HORSESHOE BAY · <b>HOKA PALMS</b>':k?'LAKE LOOP · <b>6 GATES</b>':'SUNSET SPRINT · <b>60 SEC</b>';
   $('goldenHint').innerHTML=goldenHintText();
   $('bridgeMark').style.left=(landmarkD()/TRACK*100)+'%';
-  $('finishEyebrow').textContent='DOCKED · BOOZ SPOT · '+(u?'STATUE OF UNITY':dv?'DEVKA BEACH':at?'ATAL SAROVAR · RAJKOT':k?'KANKARIA LAKEFRONT':'SABARMATI RIVERFRONT');
-  $('finishSeal').innerHTML=u?'STATUE<br>UNITY':dv?'DEVKA<br>BEACH':at?'ATAL<br>SAROVAR':k?'KANKA<br>RIA':'SABAR<br>MATI';
+  $('finishEyebrow').textContent='DOCKED · BOOZ SPOT · '+(u?'STATUE OF UNITY':dv?'DEVKA BEACH':at?'ATAL SAROVAR · RAJKOT':ng?'NAGOA BEACH · DIU':k?'KANKARIA LAKEFRONT':'SABARMATI RIVERFRONT');
+  $('finishSeal').innerHTML=u?'STATUE<br>UNITY':dv?'DEVKA<br>BEACH':at?'ATAL<br>SAROVAR':ng?'NAGOA<br>BEACH':k?'KANKA<br>RIA':'SABAR<br>MATI';
   $('gl').setAttribute('aria-label',u?
     '3D scooter ride through the Valley of Flowers and over the Narmada bridge to the Statue of Unity at Ekta Nagar':
     dv?'3D scooter ride along the Namo Path promenade at Devka Beach, Daman, past food stalls, the amusement park and the jetty':
     at?'3D scooter ride around Atal Sarovar lake, Rajkot, past the Ferris wheel, food court, musical fountain and bird island':
+    ng?'3D scooter ride around the horseshoe bay at Nagoa Beach, Diu, past Hoka palms, beach shacks and parasailing over the Arabian Sea':
     k?'3D scooter ride around Kankaria Lake, Ahmedabad, past Nagina Wadi island':
     '3D scooter ride along Sabarmati Riverfront, Ahmedabad, passing Atal Bridge');
   document.title='BOOZ — Ride the City · '+levelName();
@@ -6324,9 +6966,9 @@ function setLevel(id,announce){
     b.classList.toggle('sel',sel);b.setAttribute('aria-pressed',sel?'true':'false');
   });
   updateCulling();
-  if(announce){toast(u?'STATUE OF UNITY':dv?'DEVKA BEACH':at?'ATAL SAROVAR':k?'KANKARIA LAKE':'SABARMATI',
-      u?'SANDSTONE AXIS · CEREMONIAL STRINGS':dv?'WAVE MOSAIC · BEACH MARIMBA':at?'LOTUS BAND · TABLA FOLK-POP':k?'TERRACOTTA LOOP · GARBA GROOVE':'STONE SLABS · SUNSET POP');
-    tone(u?990:dv?920:at?960:k?880:660,.16,'triangle',.14);}
+  if(announce){toast(u?'STATUE OF UNITY':dv?'DEVKA BEACH':at?'ATAL SAROVAR':ng?'NAGOA BEACH':k?'KANKARIA LAKE':'SABARMATI',
+      u?'SANDSTONE AXIS · CEREMONIAL STRINGS':dv?'WAVE MOSAIC · BEACH MARIMBA':at?'LOTUS BAND · TABLA FOLK-POP':ng?'HOKA PALMS · ISLAND CALYPSO':k?'TERRACOTTA LOOP · GARBA GROOVE':'STONE SLABS · SUNSET POP');
+    tone(u?990:dv?920:at?960:ng?1010:k?880:660,.16,'triangle',.14);}
 }
 
 /* ================= tilt steering ================= */
@@ -6447,7 +7089,7 @@ $('goldenHint').innerHTML=goldenHintText();
 $('goldenMark').style.left=(GOLDEN.d/TRACK*100)+'%';
 $('bridgeMark').style.left=(BRIDGE_D/TRACK*100)+'%';
 var locRow=$('locRow');
-[['sabarmati','SABARMATI','RIVERFRONT'],['kankaria','KANKARIA','LAKE LOOP'],['devka','DEVKA','BEACH'],['atal','ATAL','SAROVAR']].forEach(function(cfg){
+[['sabarmati','SABARMATI','RIVERFRONT'],['kankaria','KANKARIA','LAKE LOOP'],['devka','DEVKA','BEACH'],['atal','ATAL','SAROVAR'],['nagoa','NAGOA','BEACH · DIU']].forEach(function(cfg){
   var b=document.createElement('button');
   b.className='loc-btn';b.setAttribute('data-level',cfg[0]);
   b.setAttribute('aria-label','Ride at '+cfg[1].toLowerCase());
@@ -6664,7 +7306,7 @@ function resetRide(){
   P={d:0,lat:0,speed:0,steer:0,lean:0,time:0,score:0,combo:1,rings:0,cleanTime:0,
      invuln:0,golden:false,modeIdx:(save.modeIdx==null?1:save.modeIdx),
      braking:false,brakingInput:false,screech:0,accel:0,skidDist:0,screechBuzz:0,
-     record:[],recTimer:0,hits:0,near:0,overtakes:0,lastJoint:0,slowT:0,objectHits:0,penaltyPts:0};
+     record:[],recTimer:0,hits:0,near:0,overtakes:0,lastJoint:0,slowT:0,objectHits:0,penaltyPts:0,wallArm:true};
   finished=false;gameOver=false;steerTarget=0;shake=0;
   $('scoreVal').classList.remove('penalty');$('speedBox').classList.remove('slowed');
   kankariaTrainD=345; /* first Atal Express pass ~10s after GO */
@@ -6673,7 +7315,7 @@ function resetRide(){
     /* visual back on its logical spot: a dodged person from the last ride
        must not stand in one place and collide from another */
     o.mesh.position.copy(trackPos(o.d,o.baseLat,0));o.mesh.rotation.y=trackYaw(o.d);});
-  resetTraffic();
+  resetTraffic();resetSceneryColliders();
   goldenMesh.visible=true;goldenRing.visible=true;goldenGlow.visible=true;
   syncModeUI();
   $('ghostTag').style.display=ghostData?'block':'none';
@@ -6746,9 +7388,13 @@ function bumpCombo(){
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,function(c){
   return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 
-/* Collision rules: a person (stroller or fellow rider) ends the ride
-   on the spot — no dock, no minutes, no stamp. An object (cone) only
-   slows you down and costs points; see hitObject. */
+/* Collision rules: a person ends the ride on the spot — no dock, no
+   minutes, no stamp. That means EVERY human, not only the ones crossing
+   your line or riding: people sitting on the ledge/benches, standing at
+   the railing and walking around the edges count too (see
+   checkAmbientPeopleCollision below). An object — cone, tree, pole,
+   wall, bench, bin — only slows you down and costs points;
+   see hitObject + the scenery colliders below it. */
 function crashRide(reasonHtml){
   if(state!=='ride'||finished||gameOver)return;
   gameOver=true;finished=true;state='finish'; /* scooter rolls to a stop, camera follows */
@@ -6769,7 +7415,7 @@ function crashRide(reasonHtml){
     '<div><span>Distance</span><b>'+Math.round(Math.min(P.d,TRACK))+' m · '+Math.round(Math.min(100,P.d/TRACK*100))+'%</b></div>'+
     '<div><span>Time</span><b>'+P.time.toFixed(1)+'s</b></div>'+
     '<div><span>Photo rings</span><b>'+P.rings+'/8</b></div>'+
-    (P.objectHits?'<div><span>Cone hits</span><b>'+P.objectHits+' · −'+P.penaltyPts+' pts</b></div>':'')+
+    (P.objectHits?'<div><span>Object hits</span><b>'+P.objectHits+' · −'+P.penaltyPts+' pts</b></div>':'')+
     '<div><span>Best</span><b>'+save.best.toLocaleString()+'</b></div>';
   window._lastRun={score:finalScore,time:P.time,minutes:0,code:'',rings:P.rings,
     golden:P.golden,dock:0,crashed:true};
@@ -6780,18 +7426,170 @@ function crashRide(reasonHtml){
     $('gameOverSheet').classList.remove('hidden');
   },1150);
 }
-function hitObject(){
-  /* object hit: hard slowdown + points off, ride continues */
+function hitObject(label){
+  /* object hit: hard slowdown + points off, ride continues. Cones,
+     trees, poles, walls and street furniture all land here, so every
+     object costs the same and slows you the same. */
   var penalty=OBJECT_PENALTY; /* always the full 150, as the rule states */
   P.score-=penalty;P.penaltyPts+=penalty;P.objectHits++;P.hits++;
   P.invuln=1.2;P.combo=1;P.cleanTime=0;
   P.speed*=0.35;P.slowT=1.8; /* capped speed while you recover */
   shake=reduced?0:0.5;sfx.thud();
-  toast('−'+penalty+' PTS','CONE HIT · SLOWED DOWN');
+  toast('−'+penalty+' PTS',label||'CONE HIT · SLOWED DOWN');
   var sv=$('scoreVal');sv.classList.add('penalty');
   clearTimeout(sv._penH);sv._penH=setTimeout(function(){sv.classList.remove('penalty');},900);
   burstXYZ(playerMesh.position.x,playerMesh.position.y+1,playerMesh.position.z,30,4,3,0xff8a5a);
   updateHUD();
+}
+
+/* ================= scenery collision: trees, poles, walls =================
+   The promenade furniture is instanced scenery, so it gets colliders in
+   track space (d along the route, lat across it) instead of meshes.
+   Every entry mirrors its builder's placement formula above — same d
+   step, same lat — with radius = object half-size + ~0.32m of scooter.
+   Capsules (half>0) stretch along d for benches and wall piers.
+   Scenery behind a ledge/railing (lake-side lamps, palms, far trees)
+   needs no collider: the wall bound stops you before you can reach it,
+   so it can never be ridden through. */
+var sceneryColliders={sabarmati:[],kankaria:[],unity:[],devka:[],atal:[],nagoa:[]};
+function addCollider(level,d,lat,r,label,half){
+  sceneryColliders[level].push({d:d,lat:lat,r:r,label:label,half:half||0,cool:0});
+}
+(function buildSceneryColliders(){
+  var d;
+  /* Sabarmati: tree/lamp line inside the lane edge at lat -4.9, benches
+     and bins against the retaining wall, wall piers, start kiosk */
+  for(d=30;d<TRACK+40;d+=60)addCollider('sabarmati',d,-4.9,0.8,'TREE HIT · SLOWED DOWN');
+  for(d=0;d<TRACK+40;d+=60)addCollider('sabarmati',d,-4.9,0.44,'POLE HIT · SLOWED DOWN');
+  for(d=55;d<TRACK;d+=75){
+    if(Math.abs(d-BRIDGE_D)<55)continue; /* builder skips benches by the bridge */
+    addCollider('sabarmati',d,-6.18,0.62,'BENCH HIT · SLOWED DOWN',0.85);
+    addCollider('sabarmati',d+3.2,-5.75,0.58,'BIN HIT · SLOWED DOWN');
+  }
+  for(d=15;d<TRACK+60;d+=30)addCollider('sabarmati',d,-6.52,0.6,'WALL HIT · SLOWED DOWN',0.3);
+  addCollider('sabarmati',3.2,-3.9,0.44,'POLE HIT · SLOWED DOWN'); /* kiosk posts */
+  addCollider('sabarmati',5.8,-3.9,0.44,'POLE HIT · SLOWED DOWN');
+  addCollider('sabarmati',5.4,-4.6,0.75,'KIOSK HIT · SLOWED DOWN'); /* kiosk counter */
+  addCollider('sabarmati',5.4,-6.2,0.75,'KIOSK HIT · SLOWED DOWN');
+  /* Kankaria: lamp line on the kerb side, lake benches, gate pillars */
+  for(d=18;d<TRACK;d+=37.5)addCollider('kankaria',d,-5.95,0.44,'POLE HIT · SLOWED DOWN');
+  for(d=62;d<TRACK;d+=75){
+    addCollider('kankaria',d,5.72,0.62,'BENCH HIT · SLOWED DOWN',0.85);
+    addCollider('kankaria',d+3.2,-5.9,0.58,'BIN HIT · SLOWED DOWN');
+  }
+  for(d=0;d<TRACK;d+=250){
+    addCollider('kankaria',d,-6.45,0.8,'PILLAR HIT · SLOWED DOWN');
+    addCollider('kankaria',d,6.45,0.8,'PILLAR HIT · SLOWED DOWN');
+  }
+  /* Atal Sarovar: same ring furniture, lamps every 75m, gate pillars.
+     Benches sit in the builder's 10m loop behind d%75, so every 150m. */
+  for(d=18;d<TRACK;d+=75)addCollider('atal',d,-5.95,0.44,'POLE HIT · SLOWED DOWN');
+  for(d=150;d<TRACK;d+=150){
+    addCollider('atal',d,5.72,0.62,'BENCH HIT · SLOWED DOWN',0.85);
+    addCollider('atal',d+3.2,-5.9,0.58,'BIN HIT · SLOWED DOWN');
+  }
+  for(d=0;d<TRACK;d+=250){
+    addCollider('atal',d,-6.45,0.8,'PILLAR HIT · SLOWED DOWN');
+    addCollider('atal',d,6.45,0.8,'PILLAR HIT · SLOWED DOWN');
+  }
+  /* Devka: sea benches + bins; lamps/palms sit behind the ledges */
+  for(d=60;d<TRACK;d+=60){
+    addCollider('devka',d,-5.6,0.62,'BENCH HIT · SLOWED DOWN',0.85);
+    addCollider('devka',d+4,5.8,0.58,'BIN HIT · SLOWED DOWN');
+  }
+  /* Nagoa: sea benches, bins, lamp line, gate pillars; palms/shacks/
+     umbrellas sit behind the ledge and kerb, unreachable */
+  for(d=75;d<TRACK;d+=75){
+    addCollider('nagoa',d,5.6,0.62,'BENCH HIT · SLOWED DOWN',0.85);
+    addCollider('nagoa',d+4,-5.8,0.58,'BIN HIT · SLOWED DOWN');
+  }
+  for(d=60;d<TRACK;d+=60)addCollider('nagoa',d,-5.9,0.44,'POLE HIT · SLOWED DOWN');
+  for(d=0;d<TRACK;d+=250){
+    addCollider('nagoa',d,-6.45,0.8,'PILLAR HIT · SLOWED DOWN');
+    addCollider('nagoa',d,6.45,0.8,'PILLAR HIT · SLOWED DOWN');
+  }
+  /* Unity (hidden): benches/bins only; lamps, trees, topiary are all
+     behind the ledges. Builder's d%75 in a 10m loop = every 150m,
+     skipped on the bridge stretch. */
+  for(d=150;d<TRACK;d+=150){
+    if(d>=650&&d<1000)continue;
+    addCollider('unity',d,6.05,0.62,'BENCH HIT · SLOWED DOWN',0.85);
+    addCollider('unity',d+8,-6.05,0.62,'BENCH HIT · SLOWED DOWN',0.85);
+    addCollider('unity',d+3,-5.8,0.58,'BIN HIT · SLOWED DOWN');
+  }
+})();
+/* Continuous side walls: the lat where the scooter meets the retaining
+   wall / kerb / lake ledge face, per spot. Steering gently to the edge
+   just clamps and slides; ramming it (real lateral speed) is an object
+   hit like any other, with a push back into the lane. */
+var WALL_BOUNDS={
+  sabarmati:{min:-6.38,minLabel:'WALL HIT · SLOWED DOWN',max:5.36,maxLabel:'LEDGE HIT · SLOWED DOWN'},
+  kankaria:{min:-6.06,minLabel:'KERB HIT · SLOWED DOWN',max:5.36,maxLabel:'LEDGE HIT · SLOWED DOWN'},
+  atal:{min:-6.06,minLabel:'KERB HIT · SLOWED DOWN',max:5.36,maxLabel:'LEDGE HIT · SLOWED DOWN'},
+  devka:{min:-5.36,minLabel:'LEDGE HIT · SLOWED DOWN',max:5.36,maxLabel:'LEDGE HIT · SLOWED DOWN'},
+  unity:{min:-5.36,minLabel:'LEDGE HIT · SLOWED DOWN',max:5.36,maxLabel:'LEDGE HIT · SLOWED DOWN'},
+  nagoa:{min:-5.36,minLabel:'KERB HIT · SLOWED DOWN',max:5.36,maxLabel:'LEDGE HIT · SLOWED DOWN'}
+};
+function wallBounds(){return WALL_BOUNDS[LEVEL]||WALL_BOUNDS.sabarmati;}
+function resetSceneryColliders(){
+  Object.keys(sceneryColliders).forEach(function(k){
+    sceneryColliders[k].forEach(function(c){c.cool=0;});
+  });
+}
+function checkSceneryCollision(){
+  if(state!=='ride'||P.invuln>0)return;
+  var list=sceneryColliders[LEVEL]||sceneryColliders.sabarmati;
+  for(var i=0;i<list.length;i++){
+    var c=list[i],dd=P.d-c.d;
+    if(dd>c.half+c.r||dd<-(c.half+c.r))continue; /* not alongside it */
+    if(P.time<c.cool)continue; /* already paid for this one */
+    var dl=P.lat-c.lat,along=Math.max(0,Math.abs(dd)-c.half);
+    if(along*along+dl*dl>=c.r*c.r)continue;
+    c.cool=P.time+4; /* grinding along it must not re-charge every second */
+    /* bounce out sideways, toward the lane if you hit it head-on,
+       so the scooter never passes through the object */
+    var dir=Math.abs(dl)<0.15?(c.lat>0?-1:1):(dl>0?1:-1);
+    var wb=wallBounds();
+    P.lat=Math.max(wb.min,Math.min(wb.max,c.lat+dir*(c.r+0.06)));
+    P.steer*=0.3;steerTarget*=0.3;
+    hitObject(c.label);
+    return;
+  }
+}
+/* Every human counts, not only the ones crossing your line: the ambient
+   crowd at every spot — families sitting on the ledge and benches,
+   people standing at the railing, strollers pacing the edges — ends
+   the ride on contact, same as the crossing strollers and fellow
+   riders. People who physically cannot be reached (upper level, island
+   causeway/walkway, jetty deck, stall queues behind the stalls) go
+   through the same check; their lat/y simply never overlaps the
+   scooter. Ellipse in track space, sized to real bodies: scooter
+   half-width + person half-width, seated knees reaching a little
+   further into the lane. No invulnerability window: a person is a
+   person even right after an object hit. */
+function checkAmbientPeopleCollision(){
+  if(state!=='ride')return;
+  var list=LEVEL==='kankaria'?kankariaPeople:
+           LEVEL==='atal'?atalPeople:
+           LEVEL==='devka'?devkaPeople:
+           LEVEL==='nagoa'?nagoaPeople:
+           LEVEL==='unity'?unityPeople:ambientPeople;
+  for(var i=0;i<list.length;i++){
+    var a=list[i];
+    if(a.y>1.2)continue; /* upper level / jetty / island walkway: above the ride */
+    var dd=a.d-P.d;
+    if(dd>1.05||dd<-1.05)continue;
+    var dl=a.lat-P.lat;
+    var r=a.kind==='sit'?0.75:a.kind==='walk'?0.68:0.62;
+    if(dl>r||dl<-r)continue;
+    if((dd/1.05)*(dd/1.05)+(dl/r)*(dl/r)>=1)continue;
+    crashRide(a.kind==='sit'?
+      'You hit a <b>person sitting</b> at the edge. Everyone gets home safe — so the ride ends here.':
+      a.kind==='walk'?
+      'You hit a <b>person walking</b> on the promenade. Everyone gets home safe — so the ride ends here.':
+      'You hit a <b>person standing</b> on the promenade. Everyone gets home safe — so the ride ends here.');
+    return;
+  }
 }
 function finishRide(){
   if(finished)return;finished=true;state='finish';
@@ -6818,7 +7616,7 @@ function finishRide(){
     if(P.golden)save.goldenDate=today;
     note='Demo code for the pitch build — Booz has not approved real rewards yet.';
   }
-  var stampId=isUnity()?'unity':isDevka()?'devka':isAtal()?'atal':isKankaria()?'kankaria':'sabarmati';
+  var stampId=isUnity()?'unity':isDevka()?'devka':isAtal()?'atal':isNagoa()?'nagoa':isKankaria()?'kankaria':'sabarmati';
   var newStamp=save.stamps.indexOf(stampId)<0;
   if(newStamp)save.stamps.push(stampId);
   if(finalScore>save.best)save.best=finalScore;
@@ -6832,10 +7630,10 @@ function finishRide(){
   $('minutesWon').textContent=codeMinutes;
   $('breakdown').innerHTML=
     '<div><span>Score</span><b>'+finalScore.toLocaleString()+'</b></div>'+
-    '<div><span>Time · '+(isUnity()?'Valley to statue plaza':isDevka()?'Namo Path to Sunset Point':isAtal()?'Full Atal Sarovar loop':isKankaria()?'Full Kankaria loop':'Atal Bridge crossed')+'</span><b>'+P.time.toFixed(1)+'s</b></div>'+
+    '<div><span>Time · '+(isUnity()?'Valley to statue plaza':isDevka()?'Namo Path to Sunset Point':isAtal()?'Full Atal Sarovar loop':isNagoa()?'Headland to Sunset Headland':isKankaria()?'Full Kankaria loop':'Atal Bridge crossed')+'</span><b>'+P.time.toFixed(1)+'s</b></div>'+
     '<div><span>Photo rings</span><b>'+P.rings+'/8</b></div>'+
     (P.overtakes?'<div><span>Clean overtakes</span><b>'+P.overtakes+'</b></div>':'')+
-    (P.objectHits?'<div><span>Cone hits</span><b>'+P.objectHits+' · −'+P.penaltyPts+' pts</b></div>':'')+
+    (P.objectHits?'<div><span>Object hits</span><b>'+P.objectHits+' · −'+P.penaltyPts+' pts</b></div>':'')+
     '<div><span>Docking precision</span><b>'+dockPrecision+'% · +'+dockPts+'</b></div>'+
     '<div><span>Golden Scooter</span><b>'+(P.golden?'FOUND · +10 min':'Still hiding')+'</b></div>'+
     ghostLine;
@@ -6845,10 +7643,10 @@ function finishRide(){
     expiry.toLocaleDateString(undefined,{day:'numeric',month:'short'})+' '+
     expiry.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})+
     '<br>Show at a Booz Spot once Booz approves the real offer.';
-  var stampName=isUnity()?'Statue of Unity':isDevka()?'Devka Beach':isAtal()?'Atal Sarovar':isKankaria()?'Kankaria':'Sabarmati';
+  var stampName=isUnity()?'Statue of Unity':isDevka()?'Devka Beach':isAtal()?'Atal Sarovar':isNagoa()?'Nagoa Beach':isKankaria()?'Kankaria':'Sabarmati';
   $('stampText').innerHTML=newStamp?
-    '<b>'+stampName+' stamp earned.</b><br><span style="color:var(--muted)">'+save.stamps.length+' of 8 in your Booz Passport.</span>':
-    '<b>'+stampName+' stamp already in your Passport.</b><br><span style="color:var(--muted)">'+save.stamps.length+' of 8 collected.</span>';
+    '<b>'+stampName+' stamp earned.</b><br><span style="color:var(--muted)">'+save.stamps.length+' of 9 in your Booz Passport.</span>':
+    '<b>'+stampName+' stamp already in your Passport.</b><br><span style="color:var(--muted)">'+save.stamps.length+' of 9 collected.</span>';
   $('finishNote').textContent=note;
   window._lastRun={score:finalScore,time:P.time,minutes:codeMinutes,code:code,
     rings:P.rings,golden:P.golden,dock:dockPrecision};
@@ -6905,7 +7703,7 @@ function makePoster(){
   });
   g.textAlign='center';
   g.fillStyle='#fff3e2';g.font='700 42px Archivo, Arial';
-  g.fillText(isUnity()?'S T A T U E   O F   U N I T Y':isDevka()?'D E V K A   B E A C H':isAtal()?'A T A L   S A R O V A R   ·   R A J K O T':isKankaria()?'K A N K A R I A   L A K E F R O N T':'S A B A R M A T I   R I V E R F R O N T',540,140);
+  g.fillText(isUnity()?'S T A T U E   O F   U N I T Y':isDevka()?'D E V K A   B E A C H':isAtal()?'A T A L   S A R O V A R   ·   R A J K O T':isNagoa()?'N A G O A   B E A C H   ·   D I U':isKankaria()?'K A N K A R I A   L A K E F R O N T':'S A B A R M A T I   R I V E R F R O N T',540,140);
   g.fillStyle='#f04e12';g.font='italic 900 185px Archivo, Arial';g.fillText('booz',540,325);
   g.fillStyle='#fff';g.font='italic 900 112px Archivo, Arial';g.fillText('RIDE THE CITY',540,452);
   g.font='900 72px Archivo, Arial';
@@ -6952,9 +7750,9 @@ function renderPassport(){
       loc.playable?'<br>Finish the ride to earn it':'<br>Coming soon — ride it in real life first')+'</p>';
     grid.appendChild(div);
   });
-  $('passFoot').innerHTML=save.stamps.length>=8?
+  $('passFoot').innerHTML=save.stamps.length>=9?
     '<b>Passport complete.</b> Night mode unlocked in the full game.':
-    'Collect all 8 stamps to unlock <b>Night Glow mode</b>. Sabarmati, Kankaria, Devka Beach + Atal Sarovar are live now — the rest open as Booz worlds launch.';
+    'Collect all 9 stamps to unlock <b>Night Glow mode</b>. Sabarmati, Kankaria, Devka Beach, Atal Sarovar + Nagoa Beach are live now — the rest open as Booz worlds launch.';
 }
 
 /* ================= controls ================= */
@@ -7133,8 +7931,24 @@ function stepRide(dt,t){
   P.steer+=(steerTarget-P.steer)*Math.min(1,dt*7);
   var latVel=P.steer*model.steer*7.5*(0.35+0.65*Math.min(1,P.speed/16));
   P.lat+=latVel*dt;
-  if(P.lat>5.35)P.lat=5.35;
-  if(P.lat<-5.35)P.lat=-5.35;
+  /* the lane edge is a wall now, not an invisible clamp: gentle contact
+     slides along it, ramming it at lateral speed is an object hit
+     (slow + points off, pushed back into the lane). wallArm stops a
+     held steer grinding the wall from re-charging every invuln cycle;
+     it re-arms once you steer back into the lane. */
+  var wb=wallBounds();
+  if(P.lat<wb.max-0.9&&P.lat>wb.min+0.9)P.wallArm=true;
+  if(P.lat>wb.max){
+    if(latVel>2.2&&P.speed>3.5&&P.invuln<=0&&P.wallArm){
+      P.wallArm=false;P.lat=wb.max-0.55;P.steer*=0.25;steerTarget*=0.25;
+      hitObject(wb.maxLabel);
+    }else P.lat=wb.max;
+  }else if(P.lat<wb.min){
+    if(latVel<-2.2&&P.speed>3.5&&P.invuln<=0&&P.wallArm){
+      P.wallArm=false;P.lat=wb.min+0.55;P.steer*=0.25;steerTarget*=0.25;
+      hitObject(wb.minLabel);
+    }else P.lat=wb.min;
+  }
   var wobble=(1-model.stable)*Math.sin(t*9)*0.028*Math.min(1,P.speed/18);
   P.lean+=((-P.steer*0.4+wobble)-P.lean)*Math.min(1,dt*8);
 
@@ -7183,7 +7997,7 @@ function stepRide(dt,t){
   P.recTimer+=dt;
   if(P.recTimer>=0.5){P.recTimer=0;P.record.push({lat:P.lat,d:P.d});}
 
-  if(isKankaria()||isUnity()||isDevka()||isAtal()){ /* checkpoint gates every 250m */
+  if(isKankaria()||isUnity()||isDevka()||isAtal()||isNagoa()){ /* checkpoint gates every 250m */
     var gate=Math.floor(P.d/250);
     if(gate>(P._gate||0)&&gate<6){
       P._gate=gate;P.score+=40*P.combo;
@@ -7193,6 +8007,8 @@ function stepRide(dt,t){
         'MUSICAL FOUNTAIN','DEVKA JETTY','SUNSET POINT'][gate],'DEVKA BEACH · '+(gate+1)+'/6');
       else if(isAtal())toast(['ENTRY PLAZA','FERRIS WHEEL','FOOD COURT',
         'MUSICAL FOUNTAIN','BIRD ISLAND','DREAM BANK'][gate],'ATAL SAROVAR · '+(gate+1)+'/6');
+      else if(isNagoa())toast(['HOKA PALMS','BEACH SHACKS','LIFEGUARD POINT',
+        'PARASAIL BAY','SUN LOUNGERS','SUNSET HEADLAND'][gate],'NAGOA BEACH · '+(gate+1)+'/6');
       else toast('CUPOLA GATE '+(gate+1)+'/6','KANKARIA LOOP');
       sfx.ring(P.combo);
       burstXYZ(playerMesh.position.x,playerMesh.position.y+3.4,playerMesh.position.z,26,5,2.6,0x7adfff);
@@ -7203,6 +8019,7 @@ function stepRide(dt,t){
     if(isUnity())toast('NARMADA BRIDGE','300M TO SADHU BET · STATUE AHEAD');
     else if(isDevka())toast('DEVKA JETTY','SAMUDRA NARAYAN · SUNSET OVER THE SEA');
     else if(isAtal())toast('MUSICAL FOUNTAIN','LASER SHOW OVER THE LAKE · GATE 4/6');
+    else if(isNagoa())toast('PARASAIL BAY','WATER SPORTS · SUNSET OVER THE SEA');
     else if(isKankaria())toast('NAGINA WADI','ISLAND CAUSEWAY · GATE 4/6');
     else toast('ATAL BRIDGE','KITE PANELS OVER THE SABARMATI');
     burstXYZ(playerMesh.position.x,playerMesh.position.y+3,playerMesh.position.z,36,6,3,0xffc37a);
@@ -7273,6 +8090,10 @@ function stepRide(dt,t){
       }
     }
   });
+  /* every other human too: sitting, standing, walking around the edges */
+  checkAmbientPeopleCollision();
+  /* trees, poles, benches, bins, piers: same object rule as cones */
+  checkSceneryCollision();
 
   /* audio follow at 30Hz: pitch lag, accel gain, wind ∝ speed², tyre, crowd */
   audioTick=(audioTick||0)+dt;
@@ -7366,6 +8187,12 @@ function updateCulling(){
   if(atalSwing)dyn.add(atalSwing);
   if(atalBirds)dyn.add(atalBirds);
   if(atalFountainGlow)dyn.add(atalFountainGlow);
+  nagoaPeople.forEach(function(a){dyn.add(a.g);});
+  if(nagoaParasail){dyn.add(nagoaParasail.boat);dyn.add(nagoaParasail.canopy);dyn.add(nagoaParasail.line);}
+  nagoaJetSkis.forEach(function(j){dyn.add(j.g);});
+  if(nagoaBanana){dyn.add(nagoaBanana.boat);dyn.add(nagoaBanana.banana);}
+  nagoaFlags.forEach(function(f){dyn.add(f);});
+  if(nagoaCamelHead)dyn.add(nagoaCamelHead);
   if(ghostMesh)dyn.add(ghostMesh);
   (function walk(o){
     if(dyn.has(o))return;
@@ -7436,7 +8263,7 @@ function animate(now){
     if(state==='ride'||state==='finish')updateTraffic(dt,tAnim);
     updateSpeedStreaks(animDt);
     updateSkids(animDt);
-    if(animDt>0){updateAtmosphere(animDt,tAnim);updateKankaria(animDt,tAnim);updateUnity(animDt,tAnim);updateDevka(animDt,tAnim);updateAtal(animDt,tAnim);}
+    if(animDt>0){updateAtmosphere(animDt,tAnim);updateKankaria(animDt,tAnim);updateUnity(animDt,tAnim);updateDevka(animDt,tAnim);updateAtal(animDt,tAnim);updateNagoa(animDt,tAnim);}
     if(state==='finish'){
       P.speed=Math.max(0,P.speed-14*dt);
       P.d=Math.min(TRACK+14,P.d+P.speed*dt);
@@ -7608,7 +8435,7 @@ else bootAfterPaint();
 </script>
 <script>
 /* ================= PWA: offline cache + install prompt =================
-   Registers the service worker (data:application/javascript;base64,LyogQk9PWiBSaWRlIG9mZmxpbmUgY2FjaGUuCiAgIFRoZSBnYW1lIHNoZWxsIChwYWdlLCB0aHJlZS5qcywgaWNvbnMsIG1hbmlmZXN0KSBpcyBwcmVjYWNoZWQgb24KICAgaW5zdGFsbDsgc2FtZS1vcmlnaW4gYXNzZXRzIGFyZSB0aGVuIHNlcnZlZCBjYWNoZS1maXJzdCBhbmQgdGhlCiAgIHBhZ2UgaXRzZWxmIG5ldHdvcmstZmlyc3Qgd2l0aCBhIGNhY2hlIGZhbGxiYWNrLCBzbyBhIHJlcGVhdCB2aXNpdAogICBsb2FkcyBmYXN0IGFuZCBrZWVwcyB3b3JraW5nIG9uIGEgZmxha3kgY29ubmVjdGlvbi4gQnVtcCBWRVJTSU9OCiAgIHdoZW5ldmVyIHRoZSBzaGVsbCBjaGFuZ2VzIHNvIG9sZCBjYWNoZXMgYXJlIGRyb3BwZWQgb24gYWN0aXZhdGUuICovCnZhciBWRVJTSU9OID0gJ2Jvb3otcmlkZS12MSc7CnZhciBTSEVMTCA9IFsKICAnLi4vJywKICAnLi90aHJlZS5taW4uanMnLAogICcuL21hbmlmZXN0LndlYm1hbmlmZXN0JywKICAnLi9pY29uLTE5Mi5wbmcnLAogICcuL2ljb24tNTEyLnBuZycsCiAgJy4vaWNvbi1tYXNrYWJsZS01MTIucG5nJywKICAnLi9pY29uLTE4MC5wbmcnCl07CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoJ2luc3RhbGwnLCBmdW5jdGlvbiAoZXZlbnQpIHsKICBldmVudC53YWl0VW50aWwoCiAgICBjYWNoZXMub3BlbihWRVJTSU9OKQogICAgICAudGhlbihmdW5jdGlvbiAoY2FjaGUpIHsgcmV0dXJuIGNhY2hlLmFkZEFsbChTSEVMTCk7IH0pCiAgICAgIC50aGVuKGZ1bmN0aW9uICgpIHsgcmV0dXJuIHNlbGYuc2tpcFdhaXRpbmcoKTsgfSkKICApOwp9KTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcignYWN0aXZhdGUnLCBmdW5jdGlvbiAoZXZlbnQpIHsKICBldmVudC53YWl0VW50aWwoCiAgICBjYWNoZXMua2V5cygpCiAgICAgIC50aGVuKGZ1bmN0aW9uIChrZXlzKSB7CiAgICAgICAgcmV0dXJuIFByb21pc2UuYWxsKGtleXMubWFwKGZ1bmN0aW9uIChrZXkpIHsKICAgICAgICAgIHJldHVybiBrZXkgPT09IFZFUlNJT04gPyBudWxsIDogY2FjaGVzLmRlbGV0ZShrZXkpOwogICAgICAgIH0pKTsKICAgICAgfSkKICAgICAgLnRoZW4oZnVuY3Rpb24gKCkgeyByZXR1cm4gc2VsZi5jbGllbnRzLmNsYWltKCk7IH0pCiAgKTsKfSk7CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoJ2ZldGNoJywgZnVuY3Rpb24gKGV2ZW50KSB7CiAgdmFyIHJlcSA9IGV2ZW50LnJlcXVlc3Q7CiAgaWYgKHJlcS5tZXRob2QgIT09ICdHRVQnKSByZXR1cm47CiAgdmFyIHVybCA9IG5ldyBVUkwocmVxLnVybCk7CgogIC8qIFBhZ2UgbmF2aWdhdGlvbnM6IGZyZXNoIGNvcHkgd2hlbiBvbmxpbmUsIGNhY2hlZCBzaGVsbCBvZmZsaW5lLiAqLwogIGlmIChyZXEubW9kZSA9PT0gJ25hdmlnYXRlJykgewogICAgZXZlbnQucmVzcG9uZFdpdGgoCiAgICAgIGZldGNoKHJlcSkKICAgICAgICAudGhlbihmdW5jdGlvbiAocmVzKSB7CiAgICAgICAgICB2YXIgY29weSA9IHJlcy5jbG9uZSgpOwogICAgICAgICAgY2FjaGVzLm9wZW4oVkVSU0lPTikudGhlbihmdW5jdGlvbiAoY2FjaGUpIHsgY2FjaGUucHV0KCcuLi8nLCBjb3B5KTsgfSk7CiAgICAgICAgICByZXR1cm4gcmVzOwogICAgICAgIH0pCiAgICAgICAgLmNhdGNoKGZ1bmN0aW9uICgpIHsgcmV0dXJuIGNhY2hlcy5tYXRjaCgnLi4vJyk7IH0pCiAgICApOwogICAgcmV0dXJuOwogIH0KCiAgLyogU2FtZS1vcmlnaW4gYXNzZXRzICh0aHJlZS5qcywgaWNvbnMpOiBjYWNoZS1maXJzdC4gKi8KICBpZiAodXJsLm9yaWdpbiA9PT0gc2VsZi5sb2NhdGlvbi5vcmlnaW4pIHsKICAgIGV2ZW50LnJlc3BvbmRXaXRoKAogICAgICBjYWNoZXMubWF0Y2gocmVxKS50aGVuKGZ1bmN0aW9uIChoaXQpIHsKICAgICAgICBpZiAoaGl0KSByZXR1cm4gaGl0OwogICAgICAgIHJldHVybiBmZXRjaChyZXEpLnRoZW4oZnVuY3Rpb24gKHJlcykgewogICAgICAgICAgaWYgKHJlcy5vaykgewogICAgICAgICAgICB2YXIgY29weSA9IHJlcy5jbG9uZSgpOwogICAgICAgICAgICBjYWNoZXMub3BlbihWRVJTSU9OKS50aGVuKGZ1bmN0aW9uIChjYWNoZSkgeyBjYWNoZS5wdXQocmVxLCBjb3B5KTsgfSk7CiAgICAgICAgICB9CiAgICAgICAgICByZXR1cm4gcmVzOwogICAgICAgIH0pOwogICAgICB9KQogICAgKTsKICAgIHJldHVybjsKICB9CgogIC8qIENyb3NzLW9yaWdpbiAod2ViIGZvbnRzKTogbmV0d29yay1maXJzdCwgY2FjaGVkIGNvcHkgYXMgZmFsbGJhY2suICovCiAgZXZlbnQucmVzcG9uZFdpdGgoCiAgICBmZXRjaChyZXEpCiAgICAgIC50aGVuKGZ1bmN0aW9uIChyZXMpIHsKICAgICAgICB2YXIgY29weSA9IHJlcy5jbG9uZSgpOwogICAgICAgIGNhY2hlcy5vcGVuKFZFUlNJT04pLnRoZW4oZnVuY3Rpb24gKGNhY2hlKSB7IGNhY2hlLnB1dChyZXEsIGNvcHkpOyB9KTsKICAgICAgICByZXR1cm4gcmVzOwogICAgICB9KQogICAgICAuY2F0Y2goZnVuY3Rpb24gKCkgeyByZXR1cm4gY2FjaGVzLm1hdGNoKHJlcSk7IH0pCiAgKTsKfSk7Cg== precaches the game shell)
+   Registers the service worker (/sw.js precaches the game shell)
    and surfaces the install bar only when installing is possible:
    Chromium's beforeinstallprompt, or Add-to-Home-Screen steps on iOS
    Safari. Already-installed (standalone) visits never see the bar. */
@@ -7638,7 +8465,8 @@ else bootAfterPaint();
   if(isIOS&&!standalone)showBar(); /* iOS: button opens the steps sheet */
   btn.addEventListener('click',function(){
     if(deferred){
-      deferred.prompt();
+      var showInstall=deferred.prompt; /* BeforeInstallPromptEvent API */
+      showInstall.call(deferred);
       deferred.userChoice.then(function(choice){
         if(choice&&choice.outcome==='accepted')hideBar();
         deferred=null;
