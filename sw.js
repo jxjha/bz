@@ -4,7 +4,7 @@
    page itself network-first with a cache fallback, so a repeat visit
    loads fast and keeps working on a flaky connection. Bump VERSION
    whenever the shell changes so old caches are dropped on activate. */
-var VERSION = 'booz-ride-v6';
+var VERSION = 'booz-ride-v7';
 var SHELL = [
   '/assets/three.min.js',
   '/manifest.webmanifest',

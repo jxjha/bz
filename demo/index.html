@@ -377,8 +377,8 @@ button:active{transform:translateY(1px) scale(.99)}
 <body>
 <div id="gl" aria-label="3D scooter ride along Sabarmati Riverfront, Ahmedabad, passing Atal Bridge"></div>
 <style>#gl{background:#c98d76 center/cover no-repeat}#gl canvas{opacity:0;transition:opacity .45s}#gl.on canvas{opacity:1}#locRow{min-height:62px}#modelRow{min-height:74px}</style>
-<script>(function(){var S={"atal":"look/img/still_atal.webp?v=78807668","devka":"look/img/still_devka.webp?v=735f02ca","kankaria":"look/img/still_kankaria.webp?v=ec4cf410","nagoa":"look/img/still_nagoa.webp?v=23fe325a","sabarmati":"look/img/still_sabarmati.webp?v=726caedd"},l=(/[?&]level=(\w+)/.exec(location.search)||[])[1];
-try{l=l||JSON.parse(localStorage.getItem('booz-ride-v1')||'{}').level;}catch(e){}
+<script>(function(){var S={"atal":"look/img/still_atal.webp?v=78807668","devka":"look/img/still_devka.webp?v=735f02ca","expo":"look/img/still_expo.webp?v=2d3aced2","kankaria":"look/img/still_kankaria.webp?v=ec4cf410","nadabet":"look/img/still_nadabet.webp?v=b415e9da","nagoa":"look/img/still_nagoa.webp?v=23fe325a","parul":"look/img/still_parul.webp?v=f2ecd720","sabarmati":"look/img/still_sabarmati.webp?v=726caedd"},l=(/[?&]level=(\w+)/.exec(location.search)||[])[1];
+window.BOOZ_STILL=S;try{l=l||JSON.parse(localStorage.getItem('booz-ride-v1')||'{}').level;}catch(e){}
 document.getElementById('gl').style.backgroundImage='url('+(S[l]||S.sabarmati)+')';})();</script>
 <div id="grade"></div>
 <div id="speedFx"></div>
@@ -552,19 +552,20 @@ document.getElementById('gl').style.backgroundImage='url('+(S[l]||S.sabarmati)+'
   <p>Your browser blocked WebGL, so the riverfront cannot load. Try opening this page in Chrome or Safari — no install, no login, straight into the ride.</p>
 </div></div>
 
-<script>window.BOOZ_V={"crowd.js":"24b491a1","img/crowd_atlas.webp":"a1c496ca","img/crowd_normal.webp":"24d8b22d","img/grass_arm.webp":"974d3523","img/grass_dif.webp":"62837080","img/grass_nor.webp":"5f6f25b2","img/lane_arm.webp":"a8281f56","img/lane_dif.webp":"8f0a4e86","img/lane_nor.webp":"f269d729","img/palmbark_arm.webp":"784b8c43","img/palmbark_dif.webp":"29458eda","img/palmbark_nor.webp":"5c14c3db","img/pave_arm.webp":"8ee1845d","img/pave_dif.webp":"9c467b68","img/pave_nor.webp":"9cb23708","img/plaster_arm.webp":"48375216","img/plaster_dif.webp":"b397bac2","img/plaster_nor.webp":"97aded93","img/rider_cloth.webp":"2c4ce2af","img/rider_cloth_n.webp":"3a83c9de","img/rider_hair.webp":"6c365e97","img/rider_skin.webp":"2c8e1c24","img/sand_arm.webp":"8a0377d6","img/sand_dif.webp":"a91a4ccc","img/sand_nor.webp":"af897c61","img/sky_bld_aux.webp":"79732382","img/sky_bld_color.webp":"e3a19b96","img/sky_evening.webp":"b1eca257","img/sky_evening_s.webp":"9bc4d13c","img/sky_morning.webp":"8dac02e5","img/sky_morning_s.webp":"f3562836","img/still_atal.webp":"78807668","img/still_devka.webp":"735f02ca","img/still_kankaria.webp":"ec4cf410","img/still_nagoa.webp":"23fe325a","img/still_sabarmati.webp":"726caedd","img/thatch_arm.webp":"ede078c1","img/thatch_dif.webp":"074c5511","img/thatch_nor.webp":"89d42940","img/tree_atlas.webp":"c0a87729","img/wall_arm.webp":"293931a1","img/wall_dif.webp":"3f62d5f7","img/wall_nor.webp":"f4b13f86","img/water_n.webp":"cfb103e2"};window.BOOZ_LATE=["crowd.js"];</script>
+<script>window.BOOZ_V={"crowd.js":"1965a6fc","expo.js":"455b09fc","img/crowd_atlas.webp":"a1c496ca","img/crowd_normal.webp":"24d8b22d","img/grass_arm.webp":"974d3523","img/grass_dif.webp":"62837080","img/grass_nor.webp":"5f6f25b2","img/lane_arm.webp":"a8281f56","img/lane_dif.webp":"8f0a4e86","img/lane_nor.webp":"f269d729","img/palmbark_arm.webp":"784b8c43","img/palmbark_dif.webp":"29458eda","img/palmbark_nor.webp":"5c14c3db","img/pave_arm.webp":"8ee1845d","img/pave_dif.webp":"9c467b68","img/pave_nor.webp":"9cb23708","img/plaster_arm.webp":"48375216","img/plaster_dif.webp":"b397bac2","img/plaster_nor.webp":"97aded93","img/rider_cloth.webp":"2c4ce2af","img/rider_cloth_n.webp":"3a83c9de","img/rider_hair.webp":"6c365e97","img/rider_skin.webp":"2c8e1c24","img/salt_arm.webp":"18c2e125","img/salt_dif.webp":"d8d7ecab","img/salt_nor.webp":"ff0cdbcd","img/sand_arm.webp":"8a0377d6","img/sand_dif.webp":"a91a4ccc","img/sand_nor.webp":"af897c61","img/sky_bld_aux.webp":"79732382","img/sky_bld_color.webp":"e3a19b96","img/sky_evening.webp":"b1eca257","img/sky_evening_s.webp":"9bc4d13c","img/sky_morning.webp":"8dac02e5","img/sky_morning_s.webp":"f3562836","img/still_atal.webp":"78807668","img/still_devka.webp":"735f02ca","img/still_expo.webp":"2d3aced2","img/still_kankaria.webp":"ec4cf410","img/still_nadabet.webp":"b415e9da","img/still_nagoa.webp":"23fe325a","img/still_parul.webp":"f2ecd720","img/still_sabarmati.webp":"726caedd","img/thatch_arm.webp":"ede078c1","img/thatch_dif.webp":"074c5511","img/thatch_nor.webp":"89d42940","img/tree_atlas.webp":"c0a87729","img/wall_arm.webp":"293931a1","img/wall_dif.webp":"3f62d5f7","img/wall_nor.webp":"f4b13f86","img/water_n.webp":"cfb103e2","kit.js":"66a58127","nadabet.js":"20cfb28f","parul.js":"3acbe8bb"};window.BOOZ_LATE=["crowd.js"];</script>
 <script defer src="/assets/three.min.js?v=91787256"></script>
-<script defer src="look/look.js?v=74c5d83b"></script>
-<script defer src="look/light.js?v=937f5e4e"></script>
+<script defer src="look/look.js?v=5aa2d6af"></script>
+<script defer src="look/light.js?v=0329fc4f"></script>
 <script defer src="look/surfaces.js?v=27a00ddd"></script>
 <script defer src="look/water.js?v=6fa56212"></script>
-<script defer src="look/trees.js?v=35649635"></script>
+<script defer src="look/trees.js?v=baf03c00"></script>
 <script defer src="look/skyline.js?v=59c6e681"></script>
 <script defer src="look/bridge.js?v=49950756"></script>
 <script defer src="look/landmarks.js?v=aa8e0076"></script>
 <script defer src="look/rider.js?v=f9ceec37"></script>
+<script defer src="look/fuse.js?v=f2cc0029"></script>
 <script defer src="look/nagoa.js?v=77234c9b"></script>
-<script defer src="look/route.js?v=339c95ac"></script>
+<script defer src="look/route.js?v=ecbeecb1"></script>
 <script defer src="look/festival.js?v=26c44af4"></script>
 <script defer src="look/missions.js?v=054dedc9"></script>
 <script>
@@ -593,9 +594,9 @@ var LOCATIONS=[
  {id:'atal',name:'Atal Sarovar, Rajkot',seal:'ATAL SAROVAR',note:'Lotus band · tabla folk-pop',playable:true},
  {id:'nagoa',name:'Nagoa Beach, Diu',seal:'NAGOA BEACH',note:'Hoka palms · island calypso',playable:true},
  {id:'unity',name:'Statue of Unity',seal:'STATUE UNITY',note:'Sandstone axis · ceremonial strings',playable:false,hidden:true}, /* hidden for now, code kept */
- {id:'parul',name:'Parul University',seal:'PARUL UNI',note:'Campus rush between lectures',playable:false},
- {id:'expo',name:'Vibrant Gujarat Expo',seal:'VIBRANT GJ',note:'VIP shuttle through the crowds',playable:false},
- {id:'airport',name:'Mumbai Airport',seal:'MUMBAI APT',note:'AeroMedics emergency runs',playable:false},
+ {id:'parul',name:'Parul University',seal:'PARUL UNI',note:'Campus rush between lectures',playable:true},
+ {id:'expo',name:'Vibrant Gujarat Expo',seal:'VIBRANT GJ',note:'VIP shuttle through the crowds',playable:true},
+ {id:'nadabet',name:'Nadabet Seema Darshan',seal:'NADA BET',note:'White salt desert · steady drums',playable:true}, /* built in the look kit: tools/places.json */
  {id:'resort',name:'Resort Escape',seal:'RESORT',note:'Elite guest sunset tour',playable:false}
 ];
 var COLORS=[{css:'#f04e12',hex:0xf04e12},{css:'#35c4f2',hex:0x35c4f2},{css:'#ffd700',hex:0xffd700},
@@ -606,19 +607,19 @@ var TRACK=1500,BRIDGE_D=620;
    ride model, so scooter, traffic, rings, ghost, sound and HUD carry over;
    only trackPos/trackYaw mapping and the static world swap. Kankaria loop
    length = TRACK, so a full lap docks back at the start gate. */
-var LEVEL='sabarmati';
+var LEVEL='sabarmati',XL=null,XP=[],XLS={"nadabet":{"name":"Nadabet Seema Darshan","btn":["NADABET","SALT DESERT"],"seal":"NADA<br>BET","stamp":"Nadabet","mast":"NADABET SEEMA DARSHAN · WHITE RANN","tag":"WHITE SALT · <b>VIEWING PLAZA</b>","eyebrow":"NADABET SEEMA DARSHAN","aria":"3D scooter ride through the Nadabet Seema Darshan visitor park and along the causeway over the white salt desert to the public viewing plaza","toast":["NADABET","SALT DESERT · STEADY DRUMS"],"lm":600,"lmName":"Nadeshwari temple","lmToast":["NADESHWARI MATA TEMPLE","GUARDED BY SOLDIERS · OPEN TO ALL"],"gates":["VISITOR PARK","SARHAD GATHA MUSEUM","SALT CAUSEWAY","FLAMINGO DECK","WHITE RANN","VIEWING PLAZA"],"finish":"Visitor park to viewing plaza","poster":"N A D A B E T   ·   W H I T E   R A N N","air":[[-24,-8,7.6,20,1,1.6],[-26,-9,9.2,-7.1,0.5,0],[-31,-13,14,-11,0,0]],"bounds":{"min":-5.36,"minLabel":"KERB HIT · SLOWED DOWN","max":5.36,"maxLabel":"KERB HIT · SLOWED DOWN"},"music":{"bpm":96,"echo":0.312,"lp":4600,"wave":"triangle","harm":0.3,"decay":0.55,"pluckVel":0.03,"padVel":0.012,"padWave":"triangle","padLp":900,"kickHz":108,"kickVel":0.032,"extra":"tabla","chords":[{"root":38,"tones":[62,66,69,74]},{"root":43,"tones":[59,62,67,71]},{"root":45,"tones":[61,64,69,73]},{"root":38,"tones":[62,66,69,74]}],"pat":[0,-1,-1,1,2,-1,1,-1,3,-1,2,1,-1,-1,0,-1,0,-1,1,2,-1,3,2,-1,1,-1,2,-1,0,-1,-1,-1],"bassPat":[0,-1,-1,-1,7,-1,0,-1],"kickPat":[1,0,0,1,1,0,0,0],"shakerPat":[0.006,0.003,0.008,0.003,0.006,0.003,0.008,0.004]}},"parul":{"name":"Parul University","btn":["PARUL","UNIVERSITY"],"seal":"PARUL<br>UNI","stamp":"Parul University","mast":"PARUL UNIVERSITY · VADODARA","tag":"CAMPUS RUSH · <b>FIRST LECTURE</b>","eyebrow":"PARUL UNIVERSITY","aria":"3D scooter ride through the Parul University campus near Vadodara, from the main gate past the library, PU Circle, the temple, the food court and the hostels","toast":["PARUL UNIVERSITY","CAMPUS MORNING · INDIE STRINGS"],"lm":440,"lmName":"PU Circle","lmToast":["PU CIRCLE","CENTRE OF CAMPUS"],"gates":["MAIN GATE","ACADEMIC BLOCKS","PU CIRCLE","FOOD COURT","SPORTS GROUND","HOSPITAL ROAD"],"finish":"Main gate to hospital road","poster":"P A R U L   U N I V E R S I T Y","air":[[-24,-8,7.6,20,1,1.6],[-26,-9,9.2,-7.1,0.5,0],[-31,-13,14,-11,0,0]],"bounds":{"min":-5.36,"minLabel":"KERB HIT · SLOWED DOWN","max":5.36,"maxLabel":"KERB HIT · SLOWED DOWN"},"music":{"bpm":116,"echo":0.26,"lp":5400,"wave":"triangle","harm":0.4,"decay":0.36,"pluckVel":0.032,"padVel":0.008,"padWave":"triangle","padLp":1000,"kickHz":120,"kickVel":0.03,"strum":true,"chords":[{"root":43,"tones":[59,62,67,71]},{"root":50,"tones":[62,66,69,74]},{"root":40,"tones":[59,64,67,71]},{"root":48,"tones":[60,64,67,72]}],"pat":[0,-1,2,-1,3,-1,2,1,0,-1,2,3,-1,2,-1,1,0,-1,2,-1,3,2,-1,1,2,-1,3,-1,2,1,0,-1],"bassPat":[0,-1,0,-1,7,-1,0,-1],"kickPat":[1,0,0,0,1,0,0,1],"clapPat":[0,0,1,0,0,0,1,0],"shakerPat":[0.007,0.004,0.01,0.004,0.007,0.004,0.01,0.006]}},"expo":{"name":"Vibrant Gujarat Expo","btn":["EXPO","GANDHINAGAR"],"seal":"VIBRANT<br>GJ","stamp":"Vibrant Gujarat Expo","mast":"VIBRANT GUJARAT EXPO · GANDHINAGAR","tag":"13 HALLS · <b>DANDI KUTIR</b>","eyebrow":"VIBRANT GUJARAT EXPO","aria":"3D scooter ride through the Vibrant Gujarat trade show in Gandhinagar, past Mahatma Mandir, Dandi Kutir, the themed exhibition halls and the culture stage","toast":["VIBRANT EXPO","13 HALLS · EVENING CROWD"],"lm":750,"lmName":"the central plaza","lmToast":["CENTRAL PLAZA","FOUNTAIN · HALLS 1-13"],"gates":["MAHATMA MANDIR","DANDI KUTIR","EXHIBITION AVENUE","CENTRAL PLAZA","INNOVATION HALLS","FOOD ZONE"],"finish":"Mahatma Mandir to culture stage","poster":"V I B R A N T   G U J A R A T   E X P O","air":[[-24,-8,7.6,20,1,1.6],[-26,-9,9.2,-7.1,0.5,0],[-31,-13,14,-11,0,0]],"bounds":{"min":-5.36,"minLabel":"KERB HIT · SLOWED DOWN","max":5.36,"maxLabel":"KERB HIT · SLOWED DOWN"},"music":{"bpm":122,"echo":0.246,"lp":5800,"wave":"triangle","harm":0.32,"decay":0.32,"pluckVel":0.03,"padVel":0.01,"padWave":"sawtooth","padLp":800,"kickHz":124,"kickVel":0.034,"chords":[{"root":45,"tones":[57,60,64,69]},{"root":41,"tones":[57,60,65,69]},{"root":48,"tones":[60,64,67,72]},{"root":43,"tones":[59,62,67,71]}],"pat":[0,2,-1,3,-1,2,0,-1,1,2,-1,3,-1,2,1,-1,0,2,-1,3,-1,2,0,-1,1,3,-1,2,3,-1,1,-1],"bassPat":[0,-1,0,0,-1,7,-1,0],"kickPat":[1,0,1,0,1,0,1,0],"clapPat":[0,0,1,0,0,0,1,0],"shakerPat":[0.006,0.004,0.011,0.004,0.006,0.004,0.011,0.006]}}};
 function isKankaria(){return LEVEL==='kankaria';}
 function isUnity(){return LEVEL==='unity';}
 function isDevka(){return LEVEL==='devka';}
 function isAtal(){return LEVEL==='atal';}
 function isNagoa(){return LEVEL==='nagoa';}
-function landmarkD(){return isUnity()||isDevka()?850:isKankaria()||isAtal()||isNagoa()?TRACK/2:BRIDGE_D;} /* Narmada bridge / Devka jetty / Nagina Wadi / musical fountain / parasail bay / Atal Bridge */
+function landmarkD(){return XL?XL.lm:isUnity()||isDevka()?850:isKankaria()||isAtal()||isNagoa()?TRACK/2:BRIDGE_D;} /* Narmada bridge / Devka jetty / Nagina Wadi / musical fountain / parasail bay / Atal Bridge */
 function todayStr(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
 function hashStr(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return Math.abs(h);}
 var dayHash=hashStr('booz-golden-'+todayStr());
 var GOLDEN={d:240+(dayHash%1020),lat:((dayHash>>4)%61)/10-3};
 function goldenHintText(){
-  var lm=landmarkD(),lmName=isUnity()?'Narmada bridge':isDevka()?'Devka jetty':isAtal()?'musical fountain':isNagoa()?'parasail bay':isKankaria()?'Nagina Wadi causeway':'Atal Bridge';
+  var lm=landmarkD(),lmName=XL?XL.lmName:isUnity()?'Narmada bridge':isDevka()?'Devka jetty':isAtal()?'musical fountain':isNagoa()?'parasail bay':isKankaria()?'Nagina Wadi causeway':'Atal Bridge';
   var zone=GOLDEN.d<lm-90?'before '+lmName:
            GOLDEN.d<lm+90?'at '+lmName:'past '+lmName;
   return 'Golden scooter · '+zone+' · <b>+10 DEMO min</b>';
@@ -4126,7 +4127,7 @@ function updateAtmosphere(dt,t){
     birdWings[bi].l.rotation.z=flap;birdWings[bi].r.rotation.z=-flap;
   }
   sunHalo.position.copy(camera.position).addScaledVector(SUN_DIR,760);
-  if(isKankaria()||isAtal()||isNagoa()||isDevka())riverMist.visible=false;
+  if(XL||isKankaria()||isAtal()||isNagoa()||isDevka())riverMist.visible=false;
   else{riverMist.visible=true;riverMist.position.set((isUnity()?ux(P.d)+72:cx(P.d)+62),1.1,pp.z-320);}
 }
 
@@ -6949,7 +6950,7 @@ function setFpv(on,announce){
    scooter stays in frame. Interpolated by homeMenuT (0..1). */
 function aerialCam(swayD,swayLat,bob){
   var m=homeMenuT,seg=m<.5?0:1,f=m<.5?m*2:(m-.5)*2;
-  var stops=isUnity()?[[-58,34,40,70,-2,12],[-72,38,50,-6,4,6],[-88,44,60,-24,14,0]]
+  var stops=XL?XL.air:isUnity()?[[-58,34,40,70,-2,12],[-72,38,50,-6,4,6],[-88,44,60,-24,14,0]]
     :(isKankaria()||isAtal())?[[-31,-26,31,31,18,0],[-38,-25,38,-16,5,0],[-46,-30,47,-18,-3,0]]
     :isDevka()?[[-30,-25,29,28,2,0],[-36,-26,37,-12,0,0],[-44,-31,45,-18,-7,0]]
     :isNagoa()?[[-30,-28,30,36,16,0],[-38,-27,38,-8,8,0],[-48,-32,48,-18,16,0]]
@@ -6962,19 +6963,19 @@ function aerialCam(swayD,swayLat,bob){
 }
 
 /* ================= level switch ================= */
-function levelName(){return isUnity()?'Statue of Unity':isDevka()?'Devka Beach':isAtal()?'Atal Sarovar, Rajkot':isNagoa()?'Nagoa Beach, Diu':isKankaria()?'Kankaria Lakefront':'Sabarmati Riverfront';}
+function levelName(){return XL?XL.name:isUnity()?'Statue of Unity':isDevka()?'Devka Beach':isAtal()?'Atal Sarovar, Rajkot':isNagoa()?'Nagoa Beach, Diu':isKankaria()?'Kankaria Lakefront':'Sabarmati Riverfront';}
 function setLevel(id,announce){
-  LEVEL=(id==='kankaria'||id==='unity'||id==='devka'||id==='atal'||id==='nagoa')?id:'sabarmati';
+  XL=XLS.hasOwnProperty(id)?XLS[id]:null;LEVEL=(XL||id==='kankaria'||id==='unity'||id==='devka'||id==='atal'||id==='nagoa')?id:'sabarmati';
   save.level=LEVEL;persist();
   switchMusicTrack(LEVEL); /* BGM changes with the spot */
   var k=isKankaria(),u=isUnity(),dv=isDevka(),at=isAtal(),ng=isNagoa();
-  sabarmatiRoots.forEach(function(o){o.visible=!k&&!u&&!dv&&!at&&!ng;});
+  sabarmatiRoots.forEach(function(o){o.visible=!XL&&!k&&!u&&!dv&&!at&&!ng;});
   kankariaGroup.visible=k;
   unityGroup.visible=u;
   devkaGroup.visible=dv;
   atalGroup.visible=at;
   nagoaGroup.visible=ng;
-  riverMist.visible=!k&&!u&&!dv&&!at&&!ng;
+  riverMist.visible=!XL&&!k&&!u&&!dv&&!at&&!ng;
   /* shared ride kit re-seats onto the new route mapping */
   rings.forEach(function(r){
     r.mesh.position.copy(trackPos(r.d,r.lat,1.65));
@@ -7007,13 +7008,16 @@ function setLevel(id,announce){
     k?'3D scooter ride around Kankaria Lake, Ahmedabad, past Nagina Wadi island':
     '3D scooter ride along Sabarmati Riverfront, Ahmedabad, passing Atal Bridge');
   document.title='BOOZ — Ride the City · '+levelName();
+  if(XL){$('mastLoc').textContent=XL.mast;$('liveTag').innerHTML=XL.tag;$('finishEyebrow').textContent='DOCKED · BOOZ SPOT · '+XL.eyebrow;
+    $('finishSeal').innerHTML=XL.seal;$('gl').setAttribute('aria-label',XL.aria);}
   document.querySelectorAll('.loc-btn').forEach(function(b){
     var sel=b.getAttribute('data-level')===LEVEL;
     b.classList.toggle('sel',sel);b.setAttribute('aria-pressed',sel?'true':'false');
     if(sel)revealInRow($('locRow'),b,announce);
   });
   updateCulling();
-  if(announce){toast(u?'STATUE OF UNITY':dv?'DEVKA BEACH':at?'ATAL SAROVAR':ng?'NAGOA BEACH':k?'KANKARIA LAKE':'SABARMATI',
+  if(announce&&XL){toast(XL.toast[0],XL.toast[1]);tone(940,.16,'triangle',.14);}
+  else if(announce){toast(u?'STATUE OF UNITY':dv?'DEVKA BEACH':at?'ATAL SAROVAR':ng?'NAGOA BEACH':k?'KANKARIA LAKE':'SABARMATI',
       u?'SANDSTONE AXIS · CEREMONIAL STRINGS':dv?'WAVE MOSAIC · BEACH MARIMBA':at?'LOTUS BAND · TABLA FOLK-POP':ng?'HOKA PALMS · ISLAND CALYPSO':k?'TERRACOTTA LOOP · GARBA GROOVE':'STONE SLABS · SUNSET POP');
     tone(u?990:dv?920:at?960:ng?1010:k?880:660,.16,'triangle',.14);}
 }
@@ -7186,7 +7190,7 @@ $('goldenHint').innerHTML=goldenHintText();
 $('goldenMark').style.left=(GOLDEN.d/TRACK*100)+'%';
 $('bridgeMark').style.left=(BRIDGE_D/TRACK*100)+'%';
 var locRow=$('locRow');
-[['sabarmati','SABARMATI','RIVERFRONT'],['kankaria','KANKARIA','LAKE LOOP'],['devka','DEVKA','BEACH'],['atal','ATAL','SAROVAR'],['nagoa','NAGOA','BEACH · DIU']].forEach(function(cfg){
+[['sabarmati','SABARMATI','RIVERFRONT'],['kankaria','KANKARIA','LAKE LOOP'],['devka','DEVKA','BEACH'],['atal','ATAL','SAROVAR'],['nagoa','NAGOA','BEACH · DIU']].concat(Object.keys(XLS).map(function(k){return [k,XLS[k].btn[0],XLS[k].btn[1]];})).forEach(function(cfg){
   var b=document.createElement('button');
   b.className='loc-btn';b.setAttribute('data-level',cfg[0]);
   b.setAttribute('aria-label','Ride at '+cfg[1].toLowerCase());
@@ -7633,6 +7637,7 @@ var WALL_BOUNDS={
   unity:{min:-5.36,minLabel:'LEDGE HIT · SLOWED DOWN',max:5.36,maxLabel:'LEDGE HIT · SLOWED DOWN'},
   nagoa:{min:-5.36,minLabel:'KERB HIT · SLOWED DOWN',max:5.36,maxLabel:'LEDGE HIT · SLOWED DOWN'}
 };
+Object.keys(XLS).forEach(function(k){WALL_BOUNDS[k]=XLS[k].bounds;sceneryColliders[k]=[];MUSIC_TRACKS[k]=XLS[k].music;});
 function wallBounds(){return WALL_BOUNDS[LEVEL]||WALL_BOUNDS.sabarmati;}
 function resetSceneryColliders(){
   Object.keys(sceneryColliders).forEach(function(k){
@@ -7672,7 +7677,7 @@ function checkSceneryCollision(){
    person even right after an object hit. */
 function checkAmbientPeopleCollision(){
   if(state!=='ride')return;
-  var list=LEVEL==='kankaria'?kankariaPeople:
+  var list=XL?XP:LEVEL==='kankaria'?kankariaPeople:
            LEVEL==='atal'?atalPeople:
            LEVEL==='devka'?devkaPeople:
            LEVEL==='nagoa'?nagoaPeople:
@@ -7719,7 +7724,7 @@ function finishRide(){
     if(P.golden)save.goldenDate=today;
     note='Demo code for the pitch build — Booz has not approved real rewards yet.';
   }
-  var stampId=isUnity()?'unity':isDevka()?'devka':isAtal()?'atal':isNagoa()?'nagoa':isKankaria()?'kankaria':'sabarmati';
+  var stampId=XL?LEVEL:isUnity()?'unity':isDevka()?'devka':isAtal()?'atal':isNagoa()?'nagoa':isKankaria()?'kankaria':'sabarmati';
   var newStamp=save.stamps.indexOf(stampId)<0;
   if(newStamp)save.stamps.push(stampId);
   if(finalScore>save.best)save.best=finalScore;
@@ -7733,7 +7738,7 @@ function finishRide(){
   $('minutesWon').textContent=codeMinutes;
   $('breakdown').innerHTML=
     '<div><span>Score</span><b>'+finalScore.toLocaleString()+'</b></div>'+
-    '<div><span>Time · '+(isUnity()?'Valley to statue plaza':isDevka()?'Namo Path to Sunset Point':isAtal()?'Full Atal Sarovar loop':isNagoa()?'Headland to Sunrise Headland':isKankaria()?'Full Kankaria loop':'Atal Bridge crossed')+'</span><b>'+P.time.toFixed(1)+'s</b></div>'+
+    '<div><span>Time · '+(XL?XL.finish:isUnity()?'Valley to statue plaza':isDevka()?'Namo Path to Sunset Point':isAtal()?'Full Atal Sarovar loop':isNagoa()?'Headland to Sunrise Headland':isKankaria()?'Full Kankaria loop':'Atal Bridge crossed')+'</span><b>'+P.time.toFixed(1)+'s</b></div>'+
     '<div><span>Photo rings</span><b>'+P.rings+'/8</b></div>'+
     (P.overtakes?'<div><span>Clean overtakes</span><b>'+P.overtakes+'</b></div>':'')+
     (P.objectHits?'<div><span>Object hits</span><b>'+P.objectHits+' · −'+P.penaltyPts+' pts</b></div>':'')+
@@ -7746,7 +7751,7 @@ function finishRide(){
     expiry.toLocaleDateString(undefined,{day:'numeric',month:'short'})+' '+
     expiry.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})+
     '<br>Show at a Booz Spot once Booz approves the real offer.';
-  var stampName=isUnity()?'Statue of Unity':isDevka()?'Devka Beach':isAtal()?'Atal Sarovar':isNagoa()?'Nagoa Beach':isKankaria()?'Kankaria':'Sabarmati';
+  var stampName=XL?XL.stamp:isUnity()?'Statue of Unity':isDevka()?'Devka Beach':isAtal()?'Atal Sarovar':isNagoa()?'Nagoa Beach':isKankaria()?'Kankaria':'Sabarmati';
   $('stampText').innerHTML=newStamp?
     '<b>'+stampName+' stamp earned.</b><br><span style="color:var(--muted)">'+save.stamps.length+' of 9 in your Booz Passport.</span>':
     '<b>'+stampName+' stamp already in your Passport.</b><br><span style="color:var(--muted)">'+save.stamps.length+' of 9 collected.</span>';
@@ -7806,7 +7811,7 @@ function makePoster(){
   });
   g.textAlign='center';
   g.fillStyle='#fff3e2';g.font='700 42px Archivo, Arial';
-  g.fillText(isUnity()?'S T A T U E   O F   U N I T Y':isDevka()?'D E V K A   B E A C H':isAtal()?'A T A L   S A R O V A R   ·   R A J K O T':isNagoa()?'N A G O A   B E A C H   ·   D I U':isKankaria()?'K A N K A R I A   L A K E F R O N T':'S A B A R M A T I   R I V E R F R O N T',540,140);
+  g.fillText(XL?XL.poster:isUnity()?'S T A T U E   O F   U N I T Y':isDevka()?'D E V K A   B E A C H':isAtal()?'A T A L   S A R O V A R   ·   R A J K O T':isNagoa()?'N A G O A   B E A C H   ·   D I U':isKankaria()?'K A N K A R I A   L A K E F R O N T':'S A B A R M A T I   R I V E R F R O N T',540,140);
   g.fillStyle='#f04e12';g.font='italic 900 185px Archivo, Arial';g.fillText('booz',540,325);
   g.fillStyle='#fff';g.font='italic 900 112px Archivo, Arial';g.fillText('RIDE THE CITY',540,452);
   g.font='900 72px Archivo, Arial';
@@ -7855,7 +7860,7 @@ function renderPassport(){
   });
   $('passFoot').innerHTML=save.stamps.length>=9?
     '<b>Passport complete.</b> Night mode unlocked in the full game.':
-    'Collect all 9 stamps to unlock <b>Night Glow mode</b>. Sabarmati, Kankaria, Devka Beach, Atal Sarovar + Nagoa Beach are live now — the rest open as Booz worlds launch.';
+    'Collect all 9 stamps to unlock <b>Night Glow mode</b>. '+LOCATIONS.filter(function(l){return l.playable;}).length+' of them are live now — the rest open as Booz worlds launch.';
 }
 
 /* ================= controls ================= */
@@ -8100,11 +8105,12 @@ function stepRide(dt,t){
   P.recTimer+=dt;
   if(P.recTimer>=0.5){P.recTimer=0;P.record.push({lat:P.lat,d:P.d});}
 
-  if(isKankaria()||isUnity()||isDevka()||isAtal()||isNagoa()){ /* checkpoint gates every 250m */
+  if(XL||isKankaria()||isUnity()||isDevka()||isAtal()||isNagoa()){ /* checkpoint gates every 250m */
     var gate=Math.floor(P.d/250);
     if(gate>(P._gate||0)&&gate<6){
       P._gate=gate;P.score+=40*P.combo;
-      if(isUnity())toast(['VALLEY OF FLOWERS','FLOWER TERRACES','NARMADA BRIDGE',
+      if(XL)toast(XL.gates[gate],XL.eyebrow+' · '+(gate+1)+'/6');
+      else if(isUnity())toast(['VALLEY OF FLOWERS','FLOWER TERRACES','NARMADA BRIDGE',
         'SADHU BET ISLAND','STATUE PLAZA','PEDESTAL MUSEUM'][gate],'STATUE OF UNITY · '+(gate+1)+'/6');
       else if(isDevka())toast(['NAMO PATH','FOOD STALLS','AMUSEMENT PARK',
         'MUSICAL FOUNTAIN','DEVKA JETTY','SUNSET POINT'][gate],'DEVKA BEACH · '+(gate+1)+'/6');
@@ -8119,7 +8125,8 @@ function stepRide(dt,t){
   }
   if(Math.abs(P.d-landmarkD())<3&&!P._bridgeToast){
     P._bridgeToast=true;
-    if(isUnity())toast('NARMADA BRIDGE','300M TO SADHU BET · STATUE AHEAD');
+    if(XL)toast(XL.lmToast[0],XL.lmToast[1]);
+    else if(isUnity())toast('NARMADA BRIDGE','300M TO SADHU BET · STATUE AHEAD');
     else if(isDevka())toast('DEVKA JETTY','SAMUDRA NARAYAN · SUNSET OVER THE SEA');
     else if(isAtal())toast('MUSICAL FOUNTAIN','LASER SHOW OVER THE LAKE · GATE 4/6');
     else if(isNagoa())toast('PARASAIL BAY','WATER SPORTS · MORNING ON THE BAY');
@@ -8316,6 +8323,8 @@ var LOOK={THREE:THREE,scene:scene,camera:camera,renderer:renderer,MAT:MAT,SURF:S
   SUN_DIR:SUN_DIR,FOG_COLOR:FOG_COLOR,skyDome:skyDome,river:river,sunLight:sunLight,riverFill:riverFill,
   trackPos:trackPos,trackYaw:trackYaw,MAX_ANISO:MAX_ANISO,SOFTWARE_GL:SOFTWARE_GL,
   sunHalo:sunHalo,dust:dust,sabarmatiRoots:sabarmatiRoots,treePositions:treePositions,lampPositions:lampPositions,
+  extra:function(){return XL?LEVEL:null;},people:function(a){XP=a;},colliders:sceneryColliders,setLevel:setLevel,toast:toast,
+  makePerson:makePerson,outfitPerson:outfitPerson,animatePerson:animatePerson,
   level:function(){return LEVEL;},tier:function(){return qualityTier;},progress:function(){return P.d/TRACK;},
   playerMesh:function(){return playerMesh;},
   P:function(){return P;},state:function(){return state;},crashed:function(){return gameOver;},setPaused:setPaused,bounds:wallBounds,

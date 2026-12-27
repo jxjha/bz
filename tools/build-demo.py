@@ -5,8 +5,9 @@ index.html stays the single source of truth: re-run this after every game
 update and the look kit is re-applied. Fails loudly if a hook point moved.
 """
 import hashlib, json, pathlib, re, subprocess
-MODULES = ['look', 'light', 'surfaces', 'water', 'trees', 'skyline', 'bridge', 'landmarks', 'rider', 'nagoa', 'route', 'festival', 'missions']
+MODULES = ['look', 'light', 'surfaces', 'water', 'trees', 'skyline', 'bridge', 'landmarks', 'rider', 'fuse', 'nagoa', 'route', 'festival', 'missions']
 LATE = ['crowd']  # fetched after the first picture is up
+DEMAND = ['kit']  # with <place>.js, fetched when somebody first opens that place
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 s = (ROOT / 'index.html').read_text(encoding='utf-8')
 
@@ -18,6 +19,10 @@ def digest(path):
 V = {f[len('demo/look/'):]: digest(f) for f in LOOK}
 THREE = '/assets/three.min.js?v=' + digest('assets/three.min.js')
 
+# locations that exist only in the look kit: words, music and limits here, the
+# world itself in demo/look/<id>.js
+PLACES = json.loads((ROOT / 'tools/places.json').read_text(encoding='utf-8'))
+
 def sub(old, new):
     global s
     n = s.count(old)
@@ -26,7 +31,7 @@ def sub(old, new):
     s = s.replace(old, new)
 
 sub('<script defer src="/assets/three.min.js"></script>',
-    '<script>window.BOOZ_V=' + json.dumps({k: v for k, v in V.items() if k.startswith('img/') or k[:-3] in LATE}, separators=(',', ':'))
+    '<script>window.BOOZ_V=' + json.dumps({k: v for k, v in V.items() if k.startswith('img/') or k[:-3] in LATE + DEMAND + list(PLACES)}, separators=(',', ':'))
         + ';window.BOOZ_LATE=' + json.dumps([m + '.js' for m in LATE]) + ';</script>\n'
         + f'<script defer src="{THREE}"></script>\n'
         + '\n'.join(f'<script defer src="look/{m}.js?v={V[m + ".js"]}"></script>' for m in MODULES))
@@ -37,8 +42,40 @@ STILLS = {k[len('img/still_'):-5]: f'look/{k}?v={v}' for k, v in V.items() if k.
 s = s[:j] + '''
 <style>#gl{background:#c98d76 center/cover no-repeat}#gl canvas{opacity:0;transition:opacity .45s}#gl.on canvas{opacity:1}#locRow{min-height:62px}#modelRow{min-height:74px}</style>
 <script>(function(){var S=''' + json.dumps(STILLS, separators=(',', ':')) + ''',l=(/[?&]level=(\\w+)/.exec(location.search)||[])[1];
-try{l=l||JSON.parse(localStorage.getItem('booz-ride-v1')||'{}').level;}catch(e){}
+window.BOOZ_STILL=S;try{l=l||JSON.parse(localStorage.getItem('booz-ride-v1')||'{}').level;}catch(e){}
 document.getElementById('gl').style.backgroundImage='url('+(S[l]||S.sabarmati)+')';})();</script>''' + s[j:]
+# ---- extra locations (tools/places.json). XL = the open one, or null ----
+sub("var LEVEL='sabarmati';\n", "var LEVEL='sabarmati',XL=null,XP=[],XLS=" + json.dumps(PLACES, ensure_ascii=False, separators=(',', ':')) + ";\n")
+for k in PLACES:
+    s, n = re.subn(r"(\{id:'" + k + r"',[^}]*playable:)false", r"\1true", s)
+    if n != 1: raise SystemExit(f'passport entry for {k} found {n}x')
+for old, new in (
+    ("function landmarkD(){return ", "function landmarkD(){return XL?XL.lm:"),
+    ("var lm=landmarkD(),lmName=", "var lm=landmarkD(),lmName=XL?XL.lmName:"),
+    ("  if(isKankaria()||isAtal()||isNagoa()||isDevka())riverMist.visible=false;", "  if(XL||isKankaria()||isAtal()||isNagoa()||isDevka())riverMist.visible=false;"),
+    ("  var stops=isUnity()?", "  var stops=XL?XL.air:isUnity()?"),
+    ("function levelName(){return ", "function levelName(){return XL?XL.name:"),
+    ("  LEVEL=(id==='kankaria'", "  XL=XLS.hasOwnProperty(id)?XLS[id]:null;LEVEL=(XL||id==='kankaria'"),
+    ("o.visible=!k&&!u&&!dv&&!at&&!ng;", "o.visible=!XL&&!k&&!u&&!dv&&!at&&!ng;"),
+    ("  riverMist.visible=!k&&", "  riverMist.visible=!XL&&!k&&"),
+    ("  document.title='BOOZ — Ride the City · '+levelName();\n", "  document.title='BOOZ — Ride the City · '+levelName();\n"
+     "  if(XL){$('mastLoc').textContent=XL.mast;$('liveTag').innerHTML=XL.tag;$('finishEyebrow').textContent='DOCKED · BOOZ SPOT · '+XL.eyebrow;\n"
+     "    $('finishSeal').innerHTML=XL.seal;$('gl').setAttribute('aria-label',XL.aria);}\n"),
+    ("  if(announce){toast(u?", "  if(announce&&XL){toast(XL.toast[0],XL.toast[1]);tone(940,.16,'triangle',.14);}\n  else if(announce){toast(u?"),
+    ("['nagoa','NAGOA','BEACH · DIU']].forEach(function(cfg){", "['nagoa','NAGOA','BEACH · DIU']].concat(Object.keys(XLS).map(function(k){return [k,XLS[k].btn[0],XLS[k].btn[1]];})).forEach(function(cfg){"),
+    ("  var list=LEVEL==='kankaria'?kankariaPeople:", "  var list=XL?XP:LEVEL==='kankaria'?kankariaPeople:"),
+    ("function wallBounds(){return ", "Object.keys(XLS).forEach(function(k){WALL_BOUNDS[k]=XLS[k].bounds;sceneryColliders[k]=[];MUSIC_TRACKS[k]=XLS[k].music;});\nfunction wallBounds(){return "),
+    ("  var stampId=", "  var stampId=XL?LEVEL:"),
+    ("<div><span>Time · '+(isUnity()", "<div><span>Time · '+(XL?XL.finish:isUnity()"),
+    ("  var stampName=", "  var stampName=XL?XL.stamp:"),
+    ("Sabarmati, Kankaria, Devka Beach, Atal Sarovar + Nagoa Beach are live now — the rest open as Booz worlds launch.'",
+     "'+LOCATIONS.filter(function(l){return l.playable;}).length+' of them are live now — the rest open as Booz worlds launch.'"),
+    ("  g.fillText(isUnity()?'S T A T U E", "  g.fillText(XL?XL.poster:isUnity()?'S T A T U E"),
+    ("  if(isKankaria()||isUnity()||isDevka()||isAtal()||isNagoa()){ /*", "  if(XL||isKankaria()||isUnity()||isDevka()||isAtal()||isNagoa()){ /*"),
+    ("      if(isUnity())toast(['VALLEY", "      if(XL)toast(XL.gates[gate],XL.eyebrow+' · '+(gate+1)+'/6');\n      else if(isUnity())toast(['VALLEY"),
+    ("    if(isUnity())toast('NARMADA BRIDGE'", "    if(XL)toast(XL.lmToast[0],XL.lmToast[1]);\n    else if(isUnity())toast('NARMADA BRIDGE'"),
+):
+    sub(old, new)
 # names so modules can find what they replace
 sub("(function atalBridge(){\n  var g=new THREE.Group();","(function atalBridge(){\n  var g=new THREE.Group();g.name='atalBridge';")
 # ?hq=1 keeps full quality on a software renderer (screenshots only)
@@ -49,6 +86,8 @@ var LOOK={THREE:THREE,scene:scene,camera:camera,renderer:renderer,MAT:MAT,SURF:S
   SUN_DIR:SUN_DIR,FOG_COLOR:FOG_COLOR,skyDome:skyDome,river:river,sunLight:sunLight,riverFill:riverFill,
   trackPos:trackPos,trackYaw:trackYaw,MAX_ANISO:MAX_ANISO,SOFTWARE_GL:SOFTWARE_GL,
   sunHalo:sunHalo,dust:dust,sabarmatiRoots:sabarmatiRoots,treePositions:treePositions,lampPositions:lampPositions,
+  extra:function(){return XL?LEVEL:null;},people:function(a){XP=a;},colliders:sceneryColliders,setLevel:setLevel,toast:toast,
+  makePerson:makePerson,outfitPerson:outfitPerson,animatePerson:animatePerson,
   level:function(){return LEVEL;},tier:function(){return qualityTier;},progress:function(){return P.d/TRACK;},
   playerMesh:function(){return playerMesh;},
   P:function(){return P;},state:function(){return state;},crashed:function(){return gameOver;},setPaused:setPaused,bounds:wallBounds,

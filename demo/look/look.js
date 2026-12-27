@@ -25,10 +25,38 @@ function warm(L,all){
   try{L.renderer.compileAsync(all?S:seen,L.camera,S).then(end,end);}catch(e){end();}
 }
 var first=true;
+/* locations that are fetched the first time somebody opens them. While that
+   runs the page shows the still picture of the place, as on start. */
+var builders={},places={},open=null;
+function script(f,ok,bad){var e=document.createElement('script');e.onload=ok;e.onerror=bad;e.src=ver(f);document.head.appendChild(e);}
+function visit(L,dt,t){
+  var id=L.extra();
+  if(id!==open){
+    if(places[open])places[open].G.visible=false;
+    open=id;
+    if(places[id]){places[id].G.visible=true;L.people(places[id].people);}
+    else if(id&&places[id]!==0){
+      places[id]=0;K.hold++;pending++;L.people([]);
+      var gl=document.getElementById('gl'),still=(window.BOOZ_STILL||{})[id],over=function(){K.hold--;pending--;};
+      if(still)gl.style.backgroundImage='url('+still+')';gl.classList.remove('on');
+      var bad=function(){over();delete places[id];console.error('look: place '+id+' did not load');if(L.extra()===id){L.toast('NOT LOADED','CHECK YOUR CONNECTION');L.setLevel('sabarmati');}};
+      var make=function(){try{
+        var G=new L.THREE.Group();G.name=id;G.matrixAutoUpdate=false;G.visible=L.extra()===id;L.scene.add(G);
+        var p=K.kit(L).place(id,G);builders[id](p);p.done();places[id]=p;if(G.visible)L.people(p.people);G.updateMatrixWorld(true);
+        }catch(e){console.error(e);return bad();}
+        over();if(G.visible)warm(L);};
+      var world=function(){if(builders[id])make();else script(id+'.js',make,bad);};
+      if(K.kit)world();else script('kit.js',world,bad);
+    }
+  }
+  if(places[id])places[id].tick(dt,t);
+}
 var K=window.BoozLook={
   hold:0,
+  addPlace:function(id,build){builders[id]=build;},
+  place:function(){return places[open]||null;},
   add:function(name,build){var m={name:name,build:build};if(installed)run(m,K.L);else mods.push(m);},
-  ready:function(){return installed&&pending===0&&K.hold===0;},
+  ready:function(){return installed&&pending===0&&K.hold===0&&!(places[open]&&places[open].left());},
   install:function(L){
     var T=L.THREE,cache={};
     /* one shared, cached loader; srgb only for colour maps */
@@ -58,6 +86,7 @@ var K=window.BoozLook={
   },
   update:function(dt,t){
     if(first){first=false;warm(K.L);K.hold--;} /* after the first culling pass */
+    visit(K.L,dt,t);
     for(var i=0;i<live.length;i++)if(live[i].update)live[i].update(dt,t,K.L.progress());
   }
 };

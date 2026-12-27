@@ -43,7 +43,7 @@ function flat(o){return Object.assign({transparent:true,depthWrite:false,polygon
 var mat=new T.MeshStandardMaterial(flat({map:tex,roughness:.88,metalness:0,envMapIntensity:.6}));
 var mesh=null,cache={};
 /* per place: half width of the rideable strip, tactile strip, tree litter */
-var PLACE={sabarmati:{w:5.6,tact:5.15,leaf:1,sym:1},kankaria:{w:5,leaf:.8,sym:0},devka:{w:5,leaf:.25,sym:0},atal:{w:5,leaf:.5,sym:0},nagoa:{w:4.9,leaf:.35,sym:1}};
+var PLACE={sabarmati:{w:5.6,tact:5.15,leaf:1,sym:1},kankaria:{w:5,leaf:.8,sym:0},devka:{w:5,leaf:.25,sym:0},atal:{w:5,leaf:.5,sym:0},nagoa:{w:4.9,leaf:.35,sym:1},nadabet:{w:4.9,leaf:.15,sym:1},parul:{w:4.9,leaf:.8,sym:1},expo:{w:4.9,leaf:.12,sym:0}};
 function build(id){
   var c=PLACE[id]||PLACE.kankaria,P=[],N=[],U=[],I=[],v;seed=5;
   function quad(d,lat,w,len,cell,rot,uv){

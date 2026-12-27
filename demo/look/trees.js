@@ -268,9 +268,9 @@ L.sabarmati(root);root.updateMatrixWorld(true);
 
 function show(a,v){for(var i=0;i<a.length;i++)a[i].visible=v;}
 function update(dt,t){
-  if(!root.visible)return;
   U.uTime.value=t;
   U.uSunCol.value.copy(L.sunLight.color).multiplyScalar(Math.min(1.3,L.sunLight.intensity/3.5));
+  if(!root.visible)return;
   var cd=-L.camera.position.z,fog=L.scene.fog,reach=fog&&fog.density?Math.min(1000,1.9/fog.density):1000;
   var nearD=L.tier()>1&&!L.SOFTWARE_GL?25:65;
   for(var i=0;i<list.length;i++){
@@ -281,6 +281,7 @@ function update(dt,t){
     c.lod=lod;show(c.near,lod===0);show(c.far,lod===1);
   }
 }
+L.trees={GEO:GEO,mat:mat}; /* locations that load on demand plant the same species */
 update(0,0);
 if(/[?&]qa=1/.test(location.search))window.__trees={GEO:GEO,list:list,root:root,mat:mat,renderer:L.renderer};
 return {update:update};

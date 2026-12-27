@@ -286,7 +286,7 @@ BoozLook.add('crowd',function(L){
     r.face=fem?(style==='tee'?4:3):r.child?0:grey?2:beard?1:0;
     if(!fem&&grey)r.props.push('glasses');
     r.shoe=style==='shirt'?lin(0x2a1c14):lin([0xdfe2ea,0x2e8a8a,0x23262c][(hash(n+4)*3)|0]);r.deck=r.acc;
-    r.floor=u.seated&&onLedge;r.lap=r.floor&&style==='sari';r.bench=u.seated&&!onLedge?bench(g):null;if(u.seated&&!onLedge&&!r.bench)r.props.push('stool');
+    r.floor=u.seated&&onLedge;r.lap=r.floor&&style==='sari';r.bench=u.seated&&!onLedge?(u.seatTop!=null?{top:u.seatTop,turn:false}:bench(g)):null;if(u.seated&&!onLedge&&!r.bench)r.props.push('stool');
     if(/phone|cup|stick|bag/.test(u.pose)&&!(u.seated&&/stick|bag/.test(u.pose)))r.props.push(u.pose);
     return r;
   }
@@ -349,7 +349,7 @@ BoozLook.add('crowd',function(L){
   look(L.scene);
   return {update:function(dt,t){
     frame++;U.uT.value=t%1000;
-    if(frame<900?frame%5===1:frame%60===1)look(L.scene);
+    if(L.fresh||(frame<900?frame%5===1:frame%60===1)){L.fresh=0;look(L.scene);}
     /* the nearest go first, a few milliseconds per frame; anybody within 45 m
        is swapped before being drawn */
     if(queue.length){

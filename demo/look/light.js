@@ -92,7 +92,9 @@ if(L.dust)L.dust.material.size*=.45; /* fine motes, not floating blobs */
 var EVE={id:'evening',off:off,grade:[1.12,.96,.88,1.30],day:0xbf9c82,dusk:0x6e5570,sun:0xffc48c,low:0xff8a55,tex:t,haze:.00165},
     MORN={id:'morning',off:0.5775-Math.atan2(S.z,S.x)/(Math.PI*2),grade:[1.62,1.52,1.46,1.16],day:0xc9c4c6,dusk:0xa88f98,sun:0xffd6a6,low:0xff9a68,tex:null,haze:.00125,rise:true},
     mood=EVE;
-L.moods={nagoa:MORN};
+/* clear mid-morning for the campus: same photographed sky, no half-light */
+var CAMPUS={id:'campus',off:MORN.off,grade:[1.72,1.74,1.80,1.42],day:0xc6cdd6,dusk:0xc6cdd6,sun:0xffe6c4,low:0xffe6c4,tex:null,haze:.00115,flat:true};
+L.moods={nagoa:MORN,parul:CAMPUS};
 function setMood(m){
   if(m!==EVE&&!m.tex){m.tex=L.tex(small?'sky_morning_s.webp':'sky_morning.webp',false,function(){m.ready=true;});
     m.tex.generateMipmaps=false;m.tex.minFilter=T.LinearFilter;m.tex.wrapT=T.ClampToEdgeWrapping;}
@@ -107,6 +109,7 @@ return {update:function(dt,tm,p){
   if(L.sunHalo&&L.sunHalo.visible)L.sunHalo.visible=false;
   var k=Math.max(0,Math.min(1,(p-.30)/.65));k=k*k*(3-2*k);
   if(mood.rise){k=Math.max(0,1-p/.55);k=.34*k*k*(3-2*k);}
+  if(mood.flat)k=0;
   if(L.duskOverride!=null)k=L.duskOverride;
   L.dusk=k;L.skyU.uDusk.value=k;
   var n=L.night||0;L.skyU.uNight.value=n;

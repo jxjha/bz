@@ -1,0 +1,567 @@
+{
+ "nadabet": {
+  "name": "Nadabet Seema Darshan",
+  "btn": [
+   "NADABET",
+   "SALT DESERT"
+  ],
+  "seal": "NADA<br>BET",
+  "stamp": "Nadabet",
+  "mast": "NADABET SEEMA DARSHAN · WHITE RANN",
+  "tag": "WHITE SALT · <b>VIEWING PLAZA</b>",
+  "eyebrow": "NADABET SEEMA DARSHAN",
+  "aria": "3D scooter ride through the Nadabet Seema Darshan visitor park and along the causeway over the white salt desert to the public viewing plaza",
+  "toast": [
+   "NADABET",
+   "SALT DESERT · STEADY DRUMS"
+  ],
+  "lm": 600,
+  "lmName": "Nadeshwari temple",
+  "lmToast": [
+   "NADESHWARI MATA TEMPLE",
+   "GUARDED BY SOLDIERS · OPEN TO ALL"
+  ],
+  "gates": [
+   "VISITOR PARK",
+   "SARHAD GATHA MUSEUM",
+   "SALT CAUSEWAY",
+   "FLAMINGO DECK",
+   "WHITE RANN",
+   "VIEWING PLAZA"
+  ],
+  "finish": "Visitor park to viewing plaza",
+  "poster": "N A D A B E T   ·   W H I T E   R A N N",
+  "air": [
+   [
+    -24,
+    -8,
+    7.6,
+    20,
+    1,
+    1.6
+   ],
+   [
+    -26,
+    -9,
+    9.2,
+    -7.1,
+    0.5,
+    0
+   ],
+   [
+    -31,
+    -13,
+    14,
+    -11,
+    0,
+    0
+   ]
+  ],
+  "bounds": {
+   "min": -5.36,
+   "minLabel": "KERB HIT · SLOWED DOWN",
+   "max": 5.36,
+   "maxLabel": "KERB HIT · SLOWED DOWN"
+  },
+  "music": {
+   "bpm": 96,
+   "echo": 0.312,
+   "lp": 4600,
+   "wave": "triangle",
+   "harm": 0.3,
+   "decay": 0.55,
+   "pluckVel": 0.03,
+   "padVel": 0.012,
+   "padWave": "triangle",
+   "padLp": 900,
+   "kickHz": 108,
+   "kickVel": 0.032,
+   "extra": "tabla",
+   "chords": [
+    {
+     "root": 38,
+     "tones": [
+      62,
+      66,
+      69,
+      74
+     ]
+    },
+    {
+     "root": 43,
+     "tones": [
+      59,
+      62,
+      67,
+      71
+     ]
+    },
+    {
+     "root": 45,
+     "tones": [
+      61,
+      64,
+      69,
+      73
+     ]
+    },
+    {
+     "root": 38,
+     "tones": [
+      62,
+      66,
+      69,
+      74
+     ]
+    }
+   ],
+   "pat": [
+    0,
+    -1,
+    -1,
+    1,
+    2,
+    -1,
+    1,
+    -1,
+    3,
+    -1,
+    2,
+    1,
+    -1,
+    -1,
+    0,
+    -1,
+    0,
+    -1,
+    1,
+    2,
+    -1,
+    3,
+    2,
+    -1,
+    1,
+    -1,
+    2,
+    -1,
+    0,
+    -1,
+    -1,
+    -1
+   ],
+   "bassPat": [
+    0,
+    -1,
+    -1,
+    -1,
+    7,
+    -1,
+    0,
+    -1
+   ],
+   "kickPat": [
+    1,
+    0,
+    0,
+    1,
+    1,
+    0,
+    0,
+    0
+   ],
+   "shakerPat": [
+    0.006,
+    0.003,
+    0.008,
+    0.003,
+    0.006,
+    0.003,
+    0.008,
+    0.004
+   ]
+  }
+ },
+ "parul": {
+  "name": "Parul University",
+  "btn": [
+   "PARUL",
+   "UNIVERSITY"
+  ],
+  "seal": "PARUL<br>UNI",
+  "stamp": "Parul University",
+  "mast": "PARUL UNIVERSITY · VADODARA",
+  "tag": "CAMPUS RUSH · <b>FIRST LECTURE</b>",
+  "eyebrow": "PARUL UNIVERSITY",
+  "aria": "3D scooter ride through the Parul University campus near Vadodara, from the main gate past the library, PU Circle, the temple, the food court and the hostels",
+  "toast": [
+   "PARUL UNIVERSITY",
+   "CAMPUS MORNING · INDIE STRINGS"
+  ],
+  "lm": 440,
+  "lmName": "PU Circle",
+  "lmToast": [
+   "PU CIRCLE",
+   "CENTRE OF CAMPUS"
+  ],
+  "gates": [
+   "MAIN GATE",
+   "ACADEMIC BLOCKS",
+   "PU CIRCLE",
+   "FOOD COURT",
+   "SPORTS GROUND",
+   "HOSPITAL ROAD"
+  ],
+  "finish": "Main gate to hospital road",
+  "poster": "P A R U L   U N I V E R S I T Y",
+  "air": [
+   [
+    -24,
+    -8,
+    7.6,
+    20,
+    1,
+    1.6
+   ],
+   [
+    -26,
+    -9,
+    9.2,
+    -7.1,
+    0.5,
+    0
+   ],
+   [
+    -31,
+    -13,
+    14,
+    -11,
+    0,
+    0
+   ]
+  ],
+  "bounds": {
+   "min": -5.36,
+   "minLabel": "KERB HIT · SLOWED DOWN",
+   "max": 5.36,
+   "maxLabel": "KERB HIT · SLOWED DOWN"
+  },
+  "music": {
+   "bpm": 116,
+   "echo": 0.26,
+   "lp": 5400,
+   "wave": "triangle",
+   "harm": 0.4,
+   "decay": 0.36,
+   "pluckVel": 0.032,
+   "padVel": 0.008,
+   "padWave": "triangle",
+   "padLp": 1000,
+   "kickHz": 120,
+   "kickVel": 0.03,
+   "strum": true,
+   "chords": [
+    {
+     "root": 43,
+     "tones": [
+      59,
+      62,
+      67,
+      71
+     ]
+    },
+    {
+     "root": 50,
+     "tones": [
+      62,
+      66,
+      69,
+      74
+     ]
+    },
+    {
+     "root": 40,
+     "tones": [
+      59,
+      64,
+      67,
+      71
+     ]
+    },
+    {
+     "root": 48,
+     "tones": [
+      60,
+      64,
+      67,
+      72
+     ]
+    }
+   ],
+   "pat": [
+    0,
+    -1,
+    2,
+    -1,
+    3,
+    -1,
+    2,
+    1,
+    0,
+    -1,
+    2,
+    3,
+    -1,
+    2,
+    -1,
+    1,
+    0,
+    -1,
+    2,
+    -1,
+    3,
+    2,
+    -1,
+    1,
+    2,
+    -1,
+    3,
+    -1,
+    2,
+    1,
+    0,
+    -1
+   ],
+   "bassPat": [
+    0,
+    -1,
+    0,
+    -1,
+    7,
+    -1,
+    0,
+    -1
+   ],
+   "kickPat": [
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    1
+   ],
+   "clapPat": [
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0
+   ],
+   "shakerPat": [
+    0.007,
+    0.004,
+    0.01,
+    0.004,
+    0.007,
+    0.004,
+    0.01,
+    0.006
+   ]
+  }
+ },
+ "expo": {
+  "name": "Vibrant Gujarat Expo",
+  "btn": [
+   "EXPO",
+   "GANDHINAGAR"
+  ],
+  "seal": "VIBRANT<br>GJ",
+  "stamp": "Vibrant Gujarat Expo",
+  "mast": "VIBRANT GUJARAT EXPO · GANDHINAGAR",
+  "tag": "13 HALLS · <b>DANDI KUTIR</b>",
+  "eyebrow": "VIBRANT GUJARAT EXPO",
+  "aria": "3D scooter ride through the Vibrant Gujarat trade show in Gandhinagar, past Mahatma Mandir, Dandi Kutir, the themed exhibition halls and the culture stage",
+  "toast": [
+   "VIBRANT EXPO",
+   "13 HALLS · EVENING CROWD"
+  ],
+  "lm": 750,
+  "lmName": "the central plaza",
+  "lmToast": [
+   "CENTRAL PLAZA",
+   "FOUNTAIN · HALLS 1-13"
+  ],
+  "gates": [
+   "MAHATMA MANDIR",
+   "DANDI KUTIR",
+   "EXHIBITION AVENUE",
+   "CENTRAL PLAZA",
+   "INNOVATION HALLS",
+   "FOOD ZONE"
+  ],
+  "finish": "Mahatma Mandir to culture stage",
+  "poster": "V I B R A N T   G U J A R A T   E X P O",
+  "air": [
+   [
+    -24,
+    -8,
+    7.6,
+    20,
+    1,
+    1.6
+   ],
+   [
+    -26,
+    -9,
+    9.2,
+    -7.1,
+    0.5,
+    0
+   ],
+   [
+    -31,
+    -13,
+    14,
+    -11,
+    0,
+    0
+   ]
+  ],
+  "bounds": {
+   "min": -5.36,
+   "minLabel": "KERB HIT · SLOWED DOWN",
+   "max": 5.36,
+   "maxLabel": "KERB HIT · SLOWED DOWN"
+  },
+  "music": {
+   "bpm": 122,
+   "echo": 0.246,
+   "lp": 5800,
+   "wave": "triangle",
+   "harm": 0.32,
+   "decay": 0.32,
+   "pluckVel": 0.03,
+   "padVel": 0.01,
+   "padWave": "sawtooth",
+   "padLp": 800,
+   "kickHz": 124,
+   "kickVel": 0.034,
+   "chords": [
+    {
+     "root": 45,
+     "tones": [
+      57,
+      60,
+      64,
+      69
+     ]
+    },
+    {
+     "root": 41,
+     "tones": [
+      57,
+      60,
+      65,
+      69
+     ]
+    },
+    {
+     "root": 48,
+     "tones": [
+      60,
+      64,
+      67,
+      72
+     ]
+    },
+    {
+     "root": 43,
+     "tones": [
+      59,
+      62,
+      67,
+      71
+     ]
+    }
+   ],
+   "pat": [
+    0,
+    2,
+    -1,
+    3,
+    -1,
+    2,
+    0,
+    -1,
+    1,
+    2,
+    -1,
+    3,
+    -1,
+    2,
+    1,
+    -1,
+    0,
+    2,
+    -1,
+    3,
+    -1,
+    2,
+    0,
+    -1,
+    1,
+    3,
+    -1,
+    2,
+    3,
+    -1,
+    1,
+    -1
+   ],
+   "bassPat": [
+    0,
+    -1,
+    0,
+    0,
+    -1,
+    7,
+    -1,
+    0
+   ],
+   "kickPat": [
+    1,
+    0,
+    1,
+    0,
+    1,
+    0,
+    1,
+    0
+   ],
+   "clapPat": [
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0
+   ],
+   "shakerPat": [
+    0.006,
+    0.004,
+    0.011,
+    0.004,
+    0.006,
+    0.004,
+    0.011,
+    0.006
+   ]
+  }
+ }
+}
