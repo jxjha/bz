@@ -41,10 +41,10 @@ L.river.material=new T.ShaderMaterial({fog:false,uniforms:U,
   /* Atal Bridge mirrored on its own plane */
   ' float bq=(uBridge.y-vW.z)/(abs(R.z)<1e-3?1e-3:R.z);',
   ' if(bq>0.0){float bx=vW.x+R.x*bq-uBridge.x;float by=vW.y+R.y*bq;float u=(bx+16.0)/192.0;',
-  '  if(u>0.0&&u<1.0){float a=sin(u*3.14159);float dk=8.6+a*3.4;float tp=dk+2.2+a*7.0;',
+  '  if(u>0.0&&u<1.0){float a=sin(u*3.14159);float dk=8.6+a*3.4;float tp=dk+3.7+a*2.7;',
   '   float m=smoothstep(dk-1.4,dk-0.6,by)*(1.0-smoothstep(tp-0.4,tp+0.9,by));',
   '   float kk=mod(floor(u*26.0),5.0);',
-  '   vec3 fab=kk<1.0?vec3(0.50,0.07,0.04):kk<2.0?vec3(0.62,0.32,0.05):kk<3.0?vec3(0.05,0.24,0.18):kk<4.0?vec3(0.05,0.12,0.34):vec3(0.60,0.17,0.04);',
+  '   vec3 fab=kk<1.0?vec3(0.66,0.33,0.02):kk<2.0?vec3(0.58,0.12,0.04):kk<3.0?vec3(0.04,0.25,0.22):kk<4.0?vec3(0.03,0.13,0.42):vec3(0.60,0.17,0.04);',
   '   vec3 col=mix(vec3(0.42,0.38,0.35),fab,smoothstep(dk+1.6,dk+2.6,by)*0.75);',
   '   col=mix(col,vec3(1.3,0.72,0.34),uDusk*0.45*(1.0-smoothstep(dk,dk+1.4,by)));',
   '   float fg=1.0-exp(-pow((dist+bq)*uDensity,2.0));',
@@ -64,6 +64,9 @@ L.river.material=new T.ShaderMaterial({fog:false,uniforms:U,
   '#include <tonemapping_fragment>',
   '#include <colorspace_fragment>',
   '}'].join('\n')});
+/* the quay bends up to 14 m west; widen the river so no gap opens (850 m) */
+L.river.geometry=new T.PlaneGeometry(212,L.TRACK+560);
+L.river.position.x=91;L.river.updateMatrix();
 /* painted light streaks on the old water are replaced by real reflections */
 L.sabarmatiRoots.slice().forEach(function(o){
   if(o.isMesh&&o.geometry.type==='PlaneGeometry'&&o.material.blending===T.AdditiveBlending&&o.position.y<-1.4){
