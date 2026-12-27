@@ -150,11 +150,21 @@ BoozLook.add('rider',function(L){
   /* ---------- attach to whichever scooter the player rides ---------- */
   var cur=null,ud=null,steerG=null,mode='full',last=new V3(),speed=0,wind=0,W=new V3(),sb=new V3();
   function setMode(m){
-    mode=m;root.visible=m!=='off';
+    mode=m;root.visible=m!=='off';if(ud)stance();
     for(var i=0;i<meshes.length;i++){
       var s=meshes[i],n=m==='fpv'?s.userData.fpv:s.userData.full;
       s.visible=n>0;s.geometry.setDrawRange(0,n);
     }
+  }
+  function foot(o,x,z){o.at=new V3(x,J[o.e].y,z+.06-root.position.z);B[o.e].position.copy(o.at);}
+  /* stand in the middle of the deck; hands go wherever this bar is. In first
+     person the unseen body steps back and down, clear of the eye. */
+  function stance(){
+    var u=ud,near=mode==='fpv';
+    root.position.set(0,u.deckTop-(near?.14:0),(near?.36:.14)-J0[ID.hips].z);
+    [[armL,-1],[armR,1]].forEach(function(q){var h=q[0].grip=J[q[0].e].clone();
+      h.x=q[1]*.42*u.scale+(h.x-q[1]*.42);h.y+=u.barY-u.deckTop-GRIP0.y+(near?.14:0);h.z+=u.barZ-root.position.z-GRIP0.z;});
+    foot(legL,-.075,-.10);foot(legR,.075,.20);
   }
   function attach(g){
     var u=g&&g.userData;
@@ -163,13 +173,12 @@ BoozLook.add('rider',function(L){
     var orig=u.setRiderMode,now=u.rider.visible?'full':'fpv';
     /* the old meshes stay in the graph (the game animates them) but never draw */
     u.setRiderMode=function(m){orig('off');if(cur===g)setMode(m);};
-    root.position.set(0,u.barY-GRIP0.y,u.barZ-GRIP0.z);
     g.add(root);g.getWorldPosition(last);speed=0;
     u.setRiderMode(now);
   }
   attach(L.playerMesh());
   function hand(o,h){
-    W.copy(J[o.e]).sub(sb).applyQuaternion(steerG.quaternion).add(sb);
+    W.copy(o.grip).sub(sb).applyQuaternion(steerG.quaternion).add(sb);
     solve(o,B[o.u].position,W);
     B[o.e].position.copy(W);B[o.e].quaternion.copy(steerG.quaternion);
   }
@@ -201,10 +210,10 @@ BoozLook.add('rider',function(L){
     B[ID.clavL].quaternion.copy(B[ID.chest].quaternion).multiply(q2.setFromEuler(e1.set(0,st*.35,-br*.012)));
     B[ID.clavR].quaternion.copy(B[ID.chest].quaternion).multiply(q2.setFromEuler(e1.set(0,st*.35,br*.012)));
     child(ID.uarmL,ID.clavL);child(ID.uarmR,ID.clavR);
-    sb.copy(steerG.position).sub(root.position);
+    sb.copy(steerG.position).multiplyScalar(ud.scale).sub(root.position);
     hand(armL);hand(armR);
     child(ID.thighL,ID.hips);child(ID.thighR,ID.hips);
-    solve(legL,B[ID.thighL].position,J[ID.footL]);solve(legR,B[ID.thighR].position,J[ID.footR]);
+    solve(legL,B[ID.thighL].position,legL.at);solve(legR,B[ID.thighR].position,legR.at);
   }};
 });
 })();

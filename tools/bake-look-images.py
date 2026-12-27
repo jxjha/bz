@@ -19,8 +19,9 @@ def hdr(p):
                 if n > 128: im[y, x:x+n-128, c] = d[k]; k += 1; x += n-128
                 else: im[y, x:x+n, c] = d[k:k+n]; k += n; x += n
     return im[..., :3].astype(np.float32)*np.ldexp(1.0, im[..., 3].astype(int)-136)[..., None].astype(np.float32)
-if (src/'sky.hdr').exists():
-    a = hdr(src/'sky.hdr'); H, W, _ = a.shape
+for hd, name in (('sky.hdr', 'sky_evening'), ('sky_morning.hdr', 'sky_morning')):
+    if not (src/hd).exists(): continue
+    a = hdr(src/hd); H, W, _ = a.shape
     lum = a @ [.2126, .7152, .0722]
     y, x = np.unravel_index(np.argmax(lum), lum.shape)
     print('sun u', x/W, 'elev', 90-180*y/H, 'peak', lum.max(), 'median', np.median(lum[:H//2]))
@@ -29,8 +30,8 @@ if (src/'sky.hdr').exists():
     a = np.sqrt(np.clip(a/6, 0, 1))
     a = a + (np.random.default_rng(1).random(a.shape[:2])[..., None]-.5)*1.4/255   # dither: no banding or codec blocks
     im = Image.fromarray((np.clip(a, 0, 1)*255+.5).astype(np.uint8)); print(im.size)
-    im.save(out/'sky_evening.webp', quality=95, method=6)
-    im.resize((1024, 1024*im.size[1]//W), Image.LANCZOS).save(out/'sky_evening_s.webp', quality=88)
+    im.save(out/f'{name}.webp', quality=95, method=6)
+    im.resize((1024, 1024*im.size[1]//W), Image.LANCZOS).save(out/f'{name}_s.webp', quality=88)
 def tex(name, dst, size, q=80):
     for m, qq in (('diff', q), ('nor_gl', 86), ('arm', q-6)):
         p = src/f'{name}_{m}.jpg'
@@ -41,3 +42,7 @@ tex('granite_tile_04', 'pave', 1024, 78)
 tex('concrete_floor_worn_001', 'lane', 512)
 tex('concrete_wall_008', 'wall', 512)
 tex('leafy_grass', 'grass', 512, 70)
+tex('damp_beach_sand', 'sand', 512, 72)
+tex('thatch_roof_angled', 'thatch', 512, 72)
+tex('palm_tree_bark', 'palmbark', 256, 72)
+tex('white_plaster_02', 'plaster', 512, 72)

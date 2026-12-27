@@ -11,22 +11,22 @@ var SUN_U=0.5966796875; /* sun column in the source photo */
 var off=SUN_U-Math.atan2(S.z,S.x)/(Math.PI*2);
 L.skyU={
   uSky:{value:null},uHaze:{value:scene.fog.color},uDusk:{value:0},uNight:{value:0},
-  uSunDir:{value:S}
+  uSunDir:{value:S},uOff:{value:off},uGrade:{value:new T.Vector4(1.12,.96,.88,1.30)}
 };
 function f(n){return n.toFixed(6);}
 var sh=Math.hypot(S.x,S.z);
 /* the haze term is shared by sky, fog and water so the horizon never seams */
 var HAZE='vec3 boozHaze(vec3 base,vec3 d){float s=max(dot(normalize(d.xz+1e-5),vec2('+f(S.x/sh)+','+f(S.z/sh)+')),0.0);'+
   'float w=s*s*(0.35+0.65*s*s);return base*mix(vec3(0.78,0.88,1.06),vec3(1.70,1.16,0.70),w);}\n';
-L.skyGLSL='uniform sampler2D uSky;uniform vec3 uHaze;uniform float uDusk;uniform float uNight;\n'+HAZE+
+L.skyGLSL='uniform sampler2D uSky;uniform vec3 uHaze;uniform float uDusk;uniform float uNight;uniform float uOff;uniform vec4 uGrade;\n'+HAZE+
   'vec3 boozSky(vec3 d){'+
   /* photo sun sits at 10deg, ours higher: ease the low sky upward */
   ' float e=asin(clamp(d.y,-1.0,1.0))*0.63661977;'+
   ' float pe=e>0.0?e*mix(0.50,1.0,smoothstep(0.0,0.75,e)):e*0.2;'+
-  ' vec2 uv=vec2(fract(atan(d.z,d.x)*0.15915494+'+f(off)+'),(pe*90.0+6.0)/96.0);'+
+  ' vec2 uv=vec2(fract(atan(d.z,d.x)*0.15915494+uOff),(pe*90.0+6.0)/96.0);'+
   ' vec3 c=texture2D(uSky,uv).rgb;c=c*c*6.0;'+
   ' float l=dot(c,vec3(0.30,0.55,0.15));'+
-  ' c=mix(vec3(l),c,1.30)*vec3(1.12,0.96,0.88);c=0.40*c*(0.72+0.55*c);'+         /* dusty Gujarat evening, less alpine blue */
+  ' c=mix(vec3(l),c,uGrade.w)*uGrade.xyz;c=0.40*c*(0.72+0.55*c);'+         /* dusty Gujarat evening, less alpine blue */
   ' vec3 dk=c*vec3(0.62,0.44,0.62)+vec3(0.030,0.026,0.060);'+
   ' c=mix(c,dk,uDusk);'+
   /* night (festival evenings): the same clouds, moonless blue, city glow low down */
@@ -54,16 +54,21 @@ var skyMat=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,unif
   ' gl_FragColor=vec4(c,1.0);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n'+
   ' float n=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(0.06711056,0.00583715))));'+
   ' gl_FragColor.rgb+=(n-0.5)/255.0;}'});
-var env=null,old=L.skyDome.material;
+var envs={},old=L.skyDome.material;
 var t=L.tex(small?'sky_evening_s.webp':'sky_evening.webp',false,function(tx){
   L.skyU.uSky.value=tx;L.skyDome.material=skyMat;
-  if(L.SOFTWARE_GL)return;
+  bake('evening');
+});
+function bake(id){ /* sky-lit environment, once per mood */
+  if(L.SOFTWARE_GL||envs[id])return;
+  var u=L.skyU,k0=u.uDusk.value,n0=u.uNight.value;u.uDusk.value=0;u.uNight.value=0;
   var es=new T.Scene();
   es.add(new T.Mesh(new T.SphereGeometry(50,32,16),skyMat));
   var g=new T.Mesh(new T.CircleGeometry(49,24),new T.MeshBasicMaterial({color:0x6b5743,fog:false}));
   g.rotation.x=-Math.PI/2;g.position.y=-2;es.add(g);
-  var pm=new T.PMREMGenerator(L.renderer);env=pm.fromScene(es,0.02,0.1,100).texture;pm.dispose();
-});
+  var pm=new T.PMREMGenerator(L.renderer);envs[id]=pm.fromScene(es,0.02,0.1,100).texture;pm.dispose();
+  u.uDusk.value=k0;u.uNight.value=n0;
+}
 t.generateMipmaps=false;t.minFilter=T.LinearFilter;t.wrapT=T.ClampToEdgeWrapping;
 
 var hemi=null;scene.traverse(function(o){if(o.isHemisphereLight)hemi=o;});
@@ -81,10 +86,27 @@ var day=new T.Color(0xbf9c82),dusk=new T.Color(0x6e5570),night=new T.Color(0x1d1
 var lamps=L.MAT.lampHead,glows=[];
 L.sabarmatiRoots.forEach(function(o){if(o.isPoints&&o.material.blending===T.AdditiveBlending)glows.push(o.material);});
 if(L.dust)L.dust.material.size*=.45; /* fine motes, not floating blobs */
+/* moods: which photographed sky a location wakes up under. Loaded on first
+   visit only. Sunrise runs the clock the other way: pink half-light at the
+   start, full morning by the middle of the ride. */
+var EVE={id:'evening',off:off,grade:[1.12,.96,.88,1.30],day:0xbf9c82,dusk:0x6e5570,sun:0xffc48c,low:0xff8a55,tex:t,haze:.00165},
+    MORN={id:'morning',off:0.5775-Math.atan2(S.z,S.x)/(Math.PI*2),grade:[1.62,1.52,1.46,1.16],day:0xc9c4c6,dusk:0xa88f98,sun:0xffd6a6,low:0xff9a68,tex:null,haze:.00125,rise:true},
+    mood=EVE;
+L.moods={nagoa:MORN};
+function setMood(m){
+  if(m!==EVE&&!m.tex){m.tex=L.tex(small?'sky_morning_s.webp':'sky_morning.webp',false,function(){m.ready=true;});
+    m.tex.generateMipmaps=false;m.tex.minFilter=T.LinearFilter;m.tex.wrapT=T.ClampToEdgeWrapping;}
+  if(m!==EVE&&!m.ready)return;
+  mood=m;L.skyU.uSky.value=m.tex;L.skyU.uOff.value=m.off;L.skyU.uGrade.value.fromArray(m.grade);
+  day.set(m.day);dusk.set(m.dusk);s0.set(m.sun);s1.set(m.low);scene.fog.density=m.haze;bake(m.id);
+}
 return {update:function(dt,tm,p){
+  var want=(!L.night&&L.moods[L.level()])||EVE;if(want!==mood)setMood(want);
+  var env=envs[mood.id]||envs.evening;
   if(env&&scene.environment!==env){scene.environment=env;scene.environmentIntensity=1;}
   if(L.sunHalo&&L.sunHalo.visible)L.sunHalo.visible=false;
   var k=Math.max(0,Math.min(1,(p-.30)/.65));k=k*k*(3-2*k);
+  if(mood.rise){k=Math.max(0,1-p/.55);k=.34*k*k*(3-2*k);}
   if(L.duskOverride!=null)k=L.duskOverride;
   L.dusk=k;L.skyU.uDusk.value=k;
   var n=L.night||0;L.skyU.uNight.value=n;

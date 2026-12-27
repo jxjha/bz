@@ -5,7 +5,7 @@ index.html stays the single source of truth: re-run this after every game
 update and the look kit is re-applied. Fails loudly if a hook point moved.
 """
 import pathlib
-MODULES = ['look', 'light', 'surfaces', 'water', 'trees', 'skyline', 'bridge', 'landmarks', 'rider', 'crowd', 'festival', 'missions']
+MODULES = ['look', 'light', 'surfaces', 'water', 'trees', 'skyline', 'bridge', 'landmarks', 'rider', 'nagoa', 'crowd', 'festival', 'missions']
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 s = (ROOT / 'index.html').read_text(encoding='utf-8')
 
@@ -32,7 +32,7 @@ var LOOK={THREE:THREE,scene:scene,camera:camera,renderer:renderer,MAT:MAT,SURF:S
   level:function(){return LEVEL;},tier:function(){return qualityTier;},progress:function(){return P.d/TRACK;},
   playerMesh:function(){return playerMesh;},
   P:function(){return P;},state:function(){return state;},crashed:function(){return gameOver;},bounds:wallBounds,
-  addScore:addScore,sfx:sfx,burst:burstXYZ,obstacles:obstacles,rings:rings,GOLDEN:GOLDEN,reduced:reduced};
+  addScore:addScore,sfx:sfx,burst:burstXYZ,obstacles:obstacles,rings:rings,GOLDEN:GOLDEN,reduced:reduced,nagoaGroup:nagoaGroup,PATH:PATH,nagoaCamels:[[315,15],[1190,14]]};
 if(/[?&]qa=1/.test(location.search))window.__booz={look:LOOK,shot:function(d,lat,first){
   $('homeSheet').classList.add('hidden');$('masthead').style.display='none';$('hud').classList.add('on');
   fpv=!!first;state='count';P.d=d;P.lat=lat||0;P.speed=0;updateHUD();placePlayer(1);
@@ -49,6 +49,67 @@ sub("r.yieldT=2.8;r.yieldSide=r.lat>=P.lat?1:-1;\n    }",
     "r.yieldT=2.8;r.yieldSide=r.lat>=P.lat?1:-1;(P.rung=P.rung||new Set()).add(r);\n    }")
 # first person: the dashboard screen was mounted upside down
 sub("screen.rotation.set(-Math.PI/2+0.5,0,Math.PI);","screen.rotation.set(-Math.PI/2+0.5,0,0);")
+# scooter in true proportions: the live model is 2.7 m long with its pole
+# leaning away from the rider. Here the pole leans back, the wheels clear a
+# shorter deck, and the whole vehicle is scaled to a 1.5 m shared scooter.
+for old, new in (
+    ("var deckLen=model.slim?1.72:1.95,", "var SC=.58,RK=1/SC,deckLen=model.slim?1.12:1.2,"),
+    ("var deckY=W+0.13,frontZ=-deckLen/2-0.06,rearZ=deckLen/2+0.02;", "var deckY=W+0.04,frontZ=-deckLen/2-0.40,rearZ=deckLen/2+0.50;"),
+    ("[[-0.17,-0.72],[0.17,-0.12]].forEach(function(p){\n      var wear", "[[-0.12,-0.17],[0.12,0.34]].forEach(function(p){\n      var wear"),
+    ("[[-1,-0.55],[1,-0.55],[-1,0.78],[1,0.78]]", "[[-1,-0.44],[1,-0.44],[-1,0.60],[1,0.60]]"),
+    ("new THREE.PlaneGeometry(0.24,0.24),\n      new THREE.MeshBasicMaterial({map:qrTexture()}));\n    deckQr", "new THREE.PlaneGeometry(0.17,0.17),\n      new THREE.MeshBasicMaterial({map:qrTexture()}));\n    deckQr"),
+    ("deckY+0.079,-deckLen/2+0.24)", "deckY+0.079,-deckLen/2+0.045)"),
+    ("new THREE.PlaneGeometry(1.05,0.26)", "new THREE.PlaneGeometry(0.72,0.18)"),
+    ("deckY,-deckLen/2+0.3);g.add(amber);", "deckY,-deckLen/2+0.13);g.add(amber);"),
+    ("red.position.z=deckLen/2-0.18;", "red.position.z=deckLen/2+0.02;"),
+    ("deckY+0.01,0.28);", "deckY+0.004,0.10);"),
+    ("new THREE.Vector3(s2*0.13,deckY-0.02,rearZ+0.18)", "new THREE.Vector3(s2*0.11,W,rearZ)"),
+    ("new THREE.Vector3(0,deckY+0.05,-deckLen/2+0.12);", "new THREE.Vector3(0,W+0.45,frontZ+0.086),stemAt=function(y){return frontZ+(y-W)*0.19;};"),
+    ("new THREE.Vector3(0,deckY+1.28,-deckLen/2-0.22);", "new THREE.Vector3(0,W+1.83,frontZ+1.83*0.19);\n  tubeBetween(new THREE.Vector3(0,deckY+0.05,-deckLen/2+0.10),stemBase.clone().add(new THREE.Vector3(0,.04,.02)),0.078,stemPaint);\n  ball(g,stemPaint,.095,.075,.13,0,deckY+.07,-deckLen/2+.10,true);"),
+    ("box(0.2,0.26,0.24,black,stemBase.x,stemBase.y+0.1,stemBase.z+0.02,g);\n  clamp.rotation.x=0.24;", "box(0.15,0.2,0.16,black,stemBase.x,stemBase.y+0.1,stemBase.z+0.02,g);\n  clamp.rotation.x=0.19;"),
+    ("0.125,stemBase.y+0.16,stemBase.z+0.05,g);clampLever.rotation.x=0.5;", "0.098,stemBase.y+0.13,stemBase.z+0.05,g);clampLever.rotation.x=0.19;"),
+    ("new THREE.CylinderGeometry(0.035,0.035,0.26,6)", "new THREE.CylinderGeometry(0.03,0.03,0.2,6)"),
+    ("new THREE.Vector3(0,deckY+0.02,-deckLen/2+0.62);", "new THREE.Vector3(0,deckY+0.06,-deckLen/2+0.26);"),
+    ("new THREE.Vector3(0,deckY+0.78,-deckLen/2-0.1);", "new THREE.Vector3(0,W+0.95,stemAt(W+0.95));"),
+    ("sd.position.set(0,deckY+0.68,-deckLen/2-0.155);sd.rotation.x=0.24;", "sd.position.set(0,W+1.15,stemAt(W+1.15)-0.062);sd.rotation.x=0.19;"),
+    ("clip.rotation.x=Math.PI/2+0.24;", "clip.rotation.x=Math.PI/2+0.19;"),
+    ("new THREE.CylinderGeometry(0.032,0.032,0.98,14)", "new THREE.CylinderGeometry(0.036,0.036,0.98,14)"),
+    ("new THREE.CylinderGeometry(0.052,0.052,0.24,16)", "new THREE.CylinderGeometry(0.066,0.066,0.24,16)"),
+    ("new THREE.TorusGeometry(0.053,0.008,7,20)", "new THREE.TorusGeometry(0.067,0.008,7,20)"),
+    ("new THREE.CylinderGeometry(0.072,0.072,0.018,16)", "new THREE.CylinderGeometry(0.086,0.086,0.018,16)"),
+    ("display.rotation.x=-0.5;", "display.rotation.x=0.5;"),
+    ("screen.position.set(0,barY+0.062,barZ+0.045);", "screen.position.set(0,barY+0.057,barZ+0.065);"),
+    ("[0.1,deckY+0.72,-deckLen/2-0.14],[0.05,deckY+0.3,-deckLen/2-0.02],\n         [0.03,deckY+0.14,-deckLen/2+0.08]]", "[0.09,W+1.1,stemAt(W+1.1)-.06],[0.05,W+.72,stemAt(W+.72)-.07],\n         [0.03,W+.5,stemAt(W+.5)-.05]]"),
+    ("[-0.09,deckY+0.66,-deckLen/2-0.12],[-0.04,deckY+0.26,-deckLen/2-0.01],\n         [-0.03,deckY+0.14,-deckLen/2+0.08]]", "[-0.09,W+1.05,stemAt(W+1.05)-.05],[-0.04,W+.7,stemAt(W+.7)-.07],\n         [-0.03,W+.5,stemAt(W+.5)-.05]]"),
+    ("[[0.05,deckY+0.22,-deckLen/2+0.02],[0.11,deckY+0.02,frontZ+0.14],", "[[0.05,W+.6,stemAt(W+.6)-.05],[0.12,W+.36,frontZ+0.03],"),
+    ("new THREE.Vector3(s*0.095,deckY+0.3,frontZ+0.12)", "new THREE.Vector3(s*0.095,W+.44,stemAt(W+.44))"),
+    ("box(0.17,0.62,0.3,forkPaint,0,W+0.24,frontZ+0.03,steerInner);shroud.rotation.x=0.18;", "box(0.22,0.09,0.13,forkPaint,0,W+0.42,stemAt(W+.42),steerInner);shroud.rotation.x=0.19;"),
+    # other riders and the ghost keep the old body: fit it to the new deck
+    ("var rider=new THREE.Group();g.add(rider);", "var rider=new THREE.Group();g.add(rider);rider.scale.setScalar(RK);rider.position.set(0,(deckY+.1)*(1-RK),.09+.42*RK);"),
+    ("var hand=new THREE.Vector3(s*0.42,barY,barZ);\n", "var hand=new THREE.Vector3(s*0.42,barY,barZ),shoulderB=shoulder;\n    shoulder=shoulder.clone().multiplyScalar(RK).add(rider.position);\n    elbow.copy(shoulder).add(hand).multiplyScalar(.5);elbow.x+=s*.16;elbow.y-=.16;elbow.z+=.05;\n"),
+    ("shoulder.x+s*.015,shoulder.y+.01,shoulder.z,true);       /* deltoid", "shoulderB.x+s*.015,shoulderB.y+.01,shoulderB.z,true);       /* deltoid"),
+    ("dynLimb(founder?0.106:0.10,", "dynLimb(RK*(founder?0.106:0.10),"),
+    ("dynLimb(founder?0.073:0.079,", "dynLimb(RK*(founder?0.073:0.079),"),
+    ("dynLimb(founder?0.096:0.088,", "dynLimb(RK*(founder?0.096:0.088),"),
+    ("ball(armGroup,jacketMat,.082,.085,.082,", "ball(armGroup,jacketMat,.082*RK,.085*RK,.082*RK,"),
+    ("handG.position.copy(hand);steerInner.add(handG);", "handG.position.copy(hand);handG.scale.setScalar(1.35);steerInner.add(handG);"),
+    ("new THREE.Vector3(s*0.24,deckY+0.52,footZ-0.10)", "new THREE.Vector3(s*0.17,deckY+0.52,footZ-0.10)"),
+    ("new THREE.Vector3(s*0.17,deckY+0.24,footZ)", "new THREE.Vector3(s*0.09,deckY+0.24,footZ)"),
+    ("shoe.position.set(s*0.17,deckY+0.12,footZ-0.02);", "shoe.position.set(s*0.09,deckY+0.12,footZ-0.02);"),
+    ("var footZ=s<0?-0.72:-0.12;", "var footZ=s<0?-0.59:-0.27;"),
+    ("  freezeLeaves(g);\n  return g;\n}\n\n/* parked row", "  var out=new THREE.Group(),ud=out.userData=g.userData;g.userData={};g.scale.setScalar(SC);out.add(g);\n  ud.scale=SC;ud.deckTop=(deckY+.118)*SC;['wheelR','barY','barZ','deckY'].forEach(function(k){ud[k]*=SC;});\n  freezeLeaves(out);\n  return out;\n}\n\n/* parked row"),
+    ("_v1.set(0,playerMesh.userData.barY+0.34,playerMesh.userData.barZ+0.42)", "_v1.set(0,playerMesh.userData.barY+0.25,playerMesh.userData.barZ+0.43)"),
+):
+    sub(old, new)
+sub("(innerWidth<560?7.0:6.6)","(innerWidth<560?6.0:5.7)") # the smaller scooter keeps its size in frame
+# Nagoa faces a sunrise in the brief, never a sunset over the sea
+for old, new in (("['SUNSET HEADLAND','ARABIAN SEA']", "['SUNRISE HEADLAND','ARABIAN SEA']"),
+                 ("'SUNSET HEADLAND','DOCK AHEAD'", "'SUNRISE HEADLAND','DOCK AHEAD'"),
+                 ("'SUN LOUNGERS','SUNSET HEADLAND'][gate]", "'SUN LOUNGERS','SUNRISE HEADLAND'][gate]"),
+                 ("'WATER SPORTS · SUNSET OVER THE SEA'", "'WATER SPORTS · MORNING ON THE BAY'"),
+                 ("'Headland to Sunset Headland'", "'Headland to Sunrise Headland'"),
+                 ("'NAGOA BEACH · DIU':k?'KANKARIA LAKEFRONT · SUNSET LOOP'", "'NAGOA BEACH · SUNRISE':k?'KANKARIA LAKEFRONT · SUNSET LOOP'")):
+    sub(old, new)
 # the demo is its own installable app, never touching the live game's cache
 import re
 s, n = re.subn(r"(register\()'/sw\.js'(,\s*\{scope:)'/'", r"\1'sw.js'\2'./'", s)

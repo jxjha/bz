@@ -16,16 +16,18 @@ function scan(m,o){
   m.normalScale.setScalar(o.normal==null?.6:o.normal);
   if(o.env!=null)m.envMapIntensity=o.env;
   m.onBeforeCompile=function(s){
+    if(o.uniforms)for(var k in o.uniforms)s.uniforms[k]=o.uniforms[k];
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWp;varying vec3 vPath;')
      .replace('#include <uv_vertex>',['#include <uv_vertex>',
       'vec4 bw=vec4(position,1.0);vec3 bn=normal;',
       '#ifdef USE_INSTANCING','bw=instanceMatrix*bw;bn=mat3(instanceMatrix)*bn;','#endif',
       'bw=modelMatrix*bw;bn=abs(mat3(modelMatrix)*bn);vWp=bw.xyz;',
+      o.arc?'float pd=(atan(-bw.x,bw.z)+1.744186)*430.0;float pl=430.0-length(bw.xz);vPath=vec3(pl,bw.y,pd);':
       'float pd=-bw.z;float pl=bw.x-(sin(pd*0.0052)*9.0+sin(pd*0.0021+1.2)*5.0);vPath=vec3(pl,bw.y,pd);',
       'vec2 bu=(bn.y>bn.x&&bn.y>bn.z)?vec2(pl,pd):(bn.x>bn.z?vec2(pd,bw.y):vec2(pl,bw.y));',
       'bu/=float('+o.size.toFixed(3)+');',
       'vMapUv=bu;vNormalMapUv=bu;vRoughnessMapUv=bu;'].join('\n'));
-    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWp;varying vec3 vPath;')
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWp;varying vec3 vPath;'+(o.head||''))
      .replace('#include <map_fragment>',['#include <map_fragment>',
       'float mac=dot(texture2D(map,vMapUv*0.137+0.31).rgb,vec3(0.333));',
       'float mav='+(o.mean||.12).toFixed(3)+';',
@@ -35,7 +37,9 @@ function scan(m,o){
   };
   m.customProgramCacheKey=function(){return 'scan'+o.file+o.size+(o.key||'');};
   m.needsUpdate=true;
+  return m;
 }
+L.scan=scan;
 /* dirt gathers at the wall and river edge, feet polish the middle */
 scan(M.slab,{file:'pave',size:6,tint:0xfff2df,mean:.13,macro:.40,normal:.45,env:.9,key:'p',
   extra:'float ed=smoothstep(3.6,6.6,abs(vPath.x));diffuseColor.rgb*=mix(vec3(2.75,2.62,2.42),vec3(2.0,1.84,1.62),ed);',
