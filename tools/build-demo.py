@@ -4,10 +4,19 @@
 index.html stays the single source of truth: re-run this after every game
 update and the look kit is re-applied. Fails loudly if a hook point moved.
 """
-import pathlib
-MODULES = ['look', 'light', 'surfaces', 'water', 'trees', 'skyline', 'bridge', 'landmarks', 'rider', 'nagoa', 'crowd', 'festival', 'missions']
+import hashlib, json, pathlib, re, subprocess
+MODULES = ['look', 'light', 'surfaces', 'water', 'trees', 'skyline', 'bridge', 'landmarks', 'rider', 'nagoa', 'route', 'festival', 'missions']
+LATE = ['crowd']  # fetched after the first picture is up
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 s = (ROOT / 'index.html').read_text(encoding='utf-8')
+
+# published look files (tracked ones, so none can be missing) and their content
+# hashes: the address changes with the content, so browsers may keep each file
+LOOK = subprocess.run(['git', 'ls-files', 'demo/look'], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split()
+def digest(path):
+    return hashlib.sha1((ROOT / path).read_bytes()).hexdigest()[:8]
+V = {f[len('demo/look/'):]: digest(f) for f in LOOK}
+THREE = '/assets/three.min.js?v=' + digest('assets/three.min.js')
 
 def sub(old, new):
     global s
@@ -17,8 +26,11 @@ def sub(old, new):
     s = s.replace(old, new)
 
 sub('<script defer src="/assets/three.min.js"></script>',
-    '<script defer src="/assets/three.min.js"></script>\n'
-        + '\n'.join(f'<script defer src="look/{m}.js"></script>' for m in MODULES))
+    '<script>window.BOOZ_V=' + json.dumps({k: v for k, v in V.items() if k.startswith('img/') or k[:-3] in LATE}, separators=(',', ':'))
+        + ';window.BOOZ_LATE=' + json.dumps([m + '.js' for m in LATE]) + ';</script>\n'
+        + f'<script defer src="{THREE}"></script>\n'
+        + '\n'.join(f'<script defer src="look/{m}.js?v={V[m + ".js"]}"></script>' for m in MODULES))
+sub('<body>\n', '<body>\n' + (ROOT / 'tools/loader.html').read_text(encoding='utf-8'))
 # names so modules can find what they replace
 sub("(function atalBridge(){\n  var g=new THREE.Group();","(function atalBridge(){\n  var g=new THREE.Group();g.name='atalBridge';")
 # ?hq=1 keeps full quality on a software renderer (screenshots only)
@@ -31,7 +43,7 @@ var LOOK={THREE:THREE,scene:scene,camera:camera,renderer:renderer,MAT:MAT,SURF:S
   sunHalo:sunHalo,dust:dust,sabarmatiRoots:sabarmatiRoots,treePositions:treePositions,lampPositions:lampPositions,
   level:function(){return LEVEL;},tier:function(){return qualityTier;},progress:function(){return P.d/TRACK;},
   playerMesh:function(){return playerMesh;},
-  P:function(){return P;},state:function(){return state;},crashed:function(){return gameOver;},bounds:wallBounds,
+  P:function(){return P;},state:function(){return state;},crashed:function(){return gameOver;},setPaused:setPaused,bounds:wallBounds,
   addScore:addScore,sfx:sfx,burst:burstXYZ,obstacles:obstacles,rings:rings,GOLDEN:GOLDEN,reduced:reduced,nagoaGroup:nagoaGroup,PATH:PATH,nagoaCamels:[[315,15],[1190,14]]};
 if(/[?&]qa=1/.test(location.search))window.__booz={look:LOOK,shot:function(d,lat,first){
   $('homeSheet').classList.add('hidden');$('masthead').style.display='none';$('hud').classList.add('on');
@@ -102,6 +114,8 @@ for old, new in (
 ):
     sub(old, new)
 sub("(innerWidth<560?7.0:6.6)","(innerWidth<560?6.0:5.7)") # the smaller scooter keeps its size in frame
+# picker: every card is at least as wide as its own name
+sub("  flex:0 0 calc((100% - 3*var(--carousel-gap,8px))/3.5)}\n.carousel.dragging{", "  flex:0 0 calc((100% - 3*var(--carousel-gap,8px))/3.5)}\n#locRow>.loc-btn{flex:0 0 auto;min-width:calc((100% - 3*var(--carousel-gap,6px))/3.5);padding:0 13px}\n.carousel.dragging{")
 # Nagoa faces a sunrise in the brief, never a sunset over the sea
 for old, new in (("['SUNSET HEADLAND','ARABIAN SEA']", "['SUNRISE HEADLAND','ARABIAN SEA']"),
                  ("'SUNSET HEADLAND','DOCK AHEAD'", "'SUNRISE HEADLAND','DOCK AHEAD'"),
@@ -111,18 +125,23 @@ for old, new in (("['SUNSET HEADLAND','ARABIAN SEA']", "['SUNRISE HEADLAND','ARA
                  ("'NAGOA BEACH · DIU':k?'KANKARIA LAKEFRONT · SUNSET LOOP'", "'NAGOA BEACH · SUNRISE':k?'KANKARIA LAKEFRONT · SUNSET LOOP'")):
     sub(old, new)
 # the demo is its own installable app, never touching the live game's cache
-import re
+# the offline copy is made once the game is up, so it never competes with loading
+sub("    window.addEventListener('load',function(){\n      navigator.serviceWorker", "    window.addEventListener('load',function(){setTimeout(function(){\n      navigator.serviceWorker")
+sub("{scope:'/'}).catch(function(){});\n    });", "{scope:'/'}).catch(function(){});},6000);\n    });")
 s, n = re.subn(r"(register\()'/sw\.js'(,\s*\{scope:)'/'", r"\1'sw.js'\2'./'", s)
 if n != 1: raise SystemExit(f'service worker registration found {n}x')
+sub("},6000);", "navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(function(){});},6000);")
 sub('href="/manifest.webmanifest"', 'href="manifest.webmanifest"')
 (ROOT / 'demo').mkdir(exist_ok=True)
 (ROOT / 'demo' / 'index.html').write_text(s, encoding='utf-8')
-# offline list: every published look file (tracked ones, so none can be missing)
-import subprocess, json
-files = subprocess.run(['git', 'ls-files', 'demo/look'], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split()
-files = ['manifest.webmanifest'] + sorted(f[5:] for f in files)
+# offline list; the cache name follows the content, so every build is a new version
+files = ['./', 'manifest.webmanifest', THREE] + sorted(f'look/{k}?v={v}' for k, v in V.items())
+name = 'booz-preview-' + hashlib.sha1((s + json.dumps(files)).encode()).hexdigest()[:8]
 sw = ROOT / 'demo' / 'sw.js'
-t, n = re.subn(r'var FILES=\[.*?\];', 'var FILES=' + json.dumps(files, separators=(',', ':')) + ';', sw.read_text(encoding='utf-8'))
-if n != 1: raise SystemExit('demo/sw.js: FILES list not found')
+t = sw.read_text(encoding='utf-8')
+for pat, new in ((r'var FILES=\[.*?\];', 'var FILES=' + json.dumps(files, separators=(',', ':')) + ';'),
+                 (r"var VERSION='.*?';", f"var VERSION='{name}';")):
+    t, n = re.subn(pat, lambda m: new, t)
+    if n != 1: raise SystemExit(f'demo/sw.js: {pat} not found')
 sw.write_text(t, encoding='utf-8')
-print('demo/index.html written')
+print('demo/index.html written,', name)

@@ -4,7 +4,7 @@
    page itself network-first with a cache fallback, so a repeat visit
    loads fast and keeps working on a flaky connection. Bump VERSION
    whenever the shell changes so old caches are dropped on activate. */
-var VERSION = 'booz-ride-v5';
+var VERSION = 'booz-ride-v6';
 var SHELL = [
   '/assets/three.min.js',
   '/manifest.webmanifest',
@@ -27,7 +27,8 @@ self.addEventListener('activate', function (event) {
     caches.keys()
       .then(function (keys) {
         return Promise.all(keys.map(function (key) {
-          return key === VERSION ? null : caches.delete(key);
+          /* only this worker's own old copies: /demo/ keeps its own */
+          return key !== VERSION && key.indexOf('booz-ride-') === 0 ? caches.delete(key) : null;
         }));
       })
       .then(function () { return self.clients.claim(); })

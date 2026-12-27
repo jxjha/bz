@@ -8,8 +8,16 @@
 var mods=[],live=[],pending=0,installed=false;
 var only=(/[?&]mods=([\w,]+)/.exec(location.search)||[])[1];
 var base=document.currentScript.src.replace(/[^/]*$/,'');
+/* every file carries its content hash, so a phone can keep it for good */
+function ver(f){var v=(window.BOOZ_V||{})[f];return base+f+(v?'?v='+v:'');}
+function run(m,L){
+  if(only&&(','+only+',').indexOf(','+m.name+',')<0)return;
+  try{live.push(m.build(L)||{});}
+  catch(e){console.error('look module '+m.name+' skipped:',e);}
+}
 var K=window.BoozLook={
-  add:function(name,build){mods.push({name:name,build:build});},
+  add:function(name,build){var m={name:name,build:build};if(installed)run(m,K.L);else mods.push(m);},
+  left:function(){return pending;},
   ready:function(){return installed&&pending===0;},
   install:function(L){
     var T=L.THREE,cache={};
@@ -17,7 +25,7 @@ var K=window.BoozLook={
     L.tex=function(file,srgb,done){
       if(cache[file]){if(done)done(cache[file]);return cache[file];}
       pending++;
-      var t=cache[file]=new T.TextureLoader().load(base+'img/'+file,
+      var t=cache[file]=new T.TextureLoader().load(ver('img/'+file),
         function(x){pending--;if(done)done(x);},undefined,
         function(){pending--;console.error('look: missing image '+file);});
       t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=L.MAX_ANISO;
@@ -31,12 +39,12 @@ var K=window.BoozLook={
     };
     /* roots that belong to one location follow that location's visibility */
     L.sabarmati=function(o){o.visible=L.level()==='sabarmati';L.sabarmatiRoots.push(o);L.scene.add(o);return o;};
-    mods.forEach(function(m){
-      if(only&&(','+only+',').indexOf(','+m.name+',')<0)return;
-      try{var r=m.build(L)||{};live.push(r);}
-      catch(e){console.error('look module '+m.name+' skipped:',e);}
-    });
-    K.L=L;installed=true;
+    K.L=L;mods.forEach(function(m){run(m,L);});installed=true;
+    /* big modules the first picture does not need: fetched once it is up */
+    var late=window.BOOZ_LATE||[];pending+=late.length;
+    if(late.length)requestAnimationFrame(function(){requestAnimationFrame(function(){late.forEach(function(f){
+      var e=document.createElement('script'),end=function(){pending--;};
+      e.onload=end;e.onerror=function(){end();console.error('look: missing module '+f);};e.src=ver(f);document.head.appendChild(e);});});});
   },
   update:function(dt,t){
     for(var i=0;i<live.length;i++)if(live[i].update)live[i].update(dt,t,K.L.progress());

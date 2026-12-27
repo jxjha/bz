@@ -1,19 +1,29 @@
 /* Offline cache for the game at /demo/, which the main address opens. Own
-   cache name and scope. FILES is written by tools/build-demo.py. */
-var VERSION='booz-preview-v2';
-var FILES=["manifest.webmanifest","look/bridge.js","look/crowd.js","look/festival.js","look/img/crowd_atlas.webp","look/img/crowd_normal.webp","look/img/grass_arm.webp","look/img/grass_dif.webp","look/img/grass_nor.webp","look/img/lane_arm.webp","look/img/lane_dif.webp","look/img/lane_nor.webp","look/img/palmbark_arm.webp","look/img/palmbark_dif.webp","look/img/palmbark_nor.webp","look/img/pave_arm.webp","look/img/pave_dif.webp","look/img/pave_nor.webp","look/img/plaster_arm.webp","look/img/plaster_dif.webp","look/img/plaster_nor.webp","look/img/rider_cloth.webp","look/img/rider_cloth_n.webp","look/img/rider_hair.webp","look/img/rider_skin.webp","look/img/sand_arm.webp","look/img/sand_dif.webp","look/img/sand_nor.webp","look/img/sky_bld_aux.webp","look/img/sky_bld_color.webp","look/img/sky_evening.webp","look/img/sky_evening_s.webp","look/img/sky_morning.webp","look/img/sky_morning_s.webp","look/img/thatch_arm.webp","look/img/thatch_dif.webp","look/img/thatch_nor.webp","look/img/tree_atlas.webp","look/img/wall_arm.webp","look/img/wall_dif.webp","look/img/wall_nor.webp","look/img/water_n.webp","look/landmarks.js","look/light.js","look/look.js","look/missions.js","look/nagoa.js","look/rider.js","look/skyline.js","look/surfaces.js","look/trees.js","look/water.js"];
+   cache name and scope. VERSION and FILES are written by tools/build-demo.py. */
+var VERSION='booz-preview-9473f054';
+var FILES=["./","manifest.webmanifest","/assets/three.min.js?v=91787256","look/bridge.js?v=49950756","look/crowd.js?v=0f3b489f","look/festival.js?v=26c44af4","look/img/crowd_atlas.webp?v=ca12c67c","look/img/crowd_normal.webp?v=24d8b22d","look/img/grass_arm.webp?v=974d3523","look/img/grass_dif.webp?v=62837080","look/img/grass_nor.webp?v=5f6f25b2","look/img/lane_arm.webp?v=a8281f56","look/img/lane_dif.webp?v=8f0a4e86","look/img/lane_nor.webp?v=f269d729","look/img/palmbark_arm.webp?v=784b8c43","look/img/palmbark_dif.webp?v=29458eda","look/img/palmbark_nor.webp?v=5c14c3db","look/img/pave_arm.webp?v=8ee1845d","look/img/pave_dif.webp?v=9c467b68","look/img/pave_nor.webp?v=9cb23708","look/img/plaster_arm.webp?v=48375216","look/img/plaster_dif.webp?v=b397bac2","look/img/plaster_nor.webp?v=97aded93","look/img/rider_cloth.webp?v=2c4ce2af","look/img/rider_cloth_n.webp?v=3a83c9de","look/img/rider_hair.webp?v=6c365e97","look/img/rider_skin.webp?v=2c8e1c24","look/img/sand_arm.webp?v=8a0377d6","look/img/sand_dif.webp?v=a91a4ccc","look/img/sand_nor.webp?v=af897c61","look/img/sky_bld_aux.webp?v=79732382","look/img/sky_bld_color.webp?v=e3a19b96","look/img/sky_evening.webp?v=b1eca257","look/img/sky_evening_s.webp?v=9bc4d13c","look/img/sky_morning.webp?v=8dac02e5","look/img/sky_morning_s.webp?v=f3562836","look/img/thatch_arm.webp?v=ede078c1","look/img/thatch_dif.webp?v=074c5511","look/img/thatch_nor.webp?v=89d42940","look/img/tree_atlas.webp?v=c0a87729","look/img/wall_arm.webp?v=293931a1","look/img/wall_dif.webp?v=3f62d5f7","look/img/wall_nor.webp?v=f4b13f86","look/img/water_n.webp?v=cfb103e2","look/landmarks.js?v=aa8e0076","look/light.js?v=937f5e4e","look/look.js?v=0c1290f4","look/missions.js?v=054dedc9","look/nagoa.js?v=77234c9b","look/rider.js?v=f9ceec37","look/route.js?v=339c95ac","look/skyline.js?v=59c6e681","look/surfaces.js?v=27a00ddd","look/trees.js?v=35649635","look/water.js?v=6fa56212"];
 self.addEventListener('install',function(e){
-  e.waitUntil(caches.open(VERSION).then(function(c){return c.addAll(['./','/assets/three.min.js']).then(function(){
-    return Promise.all(FILES.map(function(f){return c.add(f).catch(function(){});}));});}).then(function(){return self.skipWaiting();}));
+  e.waitUntil(caches.open(VERSION).then(function(c){return c.add(FILES[0]).then(function(){
+    return Promise.all(FILES.slice(1).map(function(f){return c.add(f).catch(function(){});}));});}).then(function(){return self.skipWaiting();}));
 });
 self.addEventListener('activate',function(e){
   e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){
     return k.indexOf('booz-preview-')===0&&k!==VERSION?caches.delete(k):null;}));}).then(function(){return self.clients.claim();}));
 });
-/* network first: the game must always show the newest build */
+function keep(r,x){if(x.ok){var y=x.clone();caches.open(VERSION).then(function(c){c.put(r,y);});}return x;}
+function saved(r){return caches.match(r,{ignoreSearch:true});}
 self.addEventListener('fetch',function(e){
-  var r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
-  e.respondWith(fetch(r).then(function(x){
-    if(x.ok){var y=x.clone();caches.open(VERSION).then(function(c){c.put(r,y);});}return x;
-  }).catch(function(){return caches.match(r,{ignoreSearch:true});}));
+  var r=e.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==location.origin)return;
+  /* a file with its hash in the address can never be out of date: no waiting */
+  if(u.searchParams.has('v')){
+    e.respondWith(caches.match(r).then(function(x){return x||fetch(r).then(function(y){return keep(r,y);}).catch(function(){return saved(r);});}));
+    return;
+  }
+  /* the page itself: newest build first, the saved one if the network is
+     gone or takes longer than 3 seconds */
+  var net=fetch(r).then(function(x){return keep(r,x);});
+  e.respondWith(new Promise(function(done,fail){
+    var t=r.mode==='navigate'?setTimeout(function(){saved(r).then(function(x){if(x)done(x);});},3000):0;
+    net.then(function(x){clearTimeout(t);done(x);},function(err){clearTimeout(t);saved(r).then(function(x){x?done(x):fail(err);});});
+  }));
 });

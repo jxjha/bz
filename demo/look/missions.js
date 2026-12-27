@@ -1,7 +1,7 @@
 /* Small missions: three goals per ride. Finishing one earns stars and brings
    in the next. Stars never change score, demo minutes or ghost races, so
-   every ride stays comparable. Shown only at the start, when one is done, in
-   the pause menu and on the end sheets; the riding view stays clear.
+   every ride stays comparable. A button in the top bar opens the list and
+   pauses the ride; × closes it and rides on. Also on the end sheets.
    Cost: DOM only, no draw calls. */
 BoozLook.add('missions',function(L){
 'use strict';
@@ -43,21 +43,29 @@ function list(){
 
 /* ---- UI ---- */
 var css=document.createElement('style');
-css.textContent='#missCard,#missPill{position:absolute;left:50%;top:calc(var(--safe-t) + 96px);transform:translateX(-50%);opacity:0;transition:opacity .3s;pointer-events:none;'+
+css.textContent='#missPill{position:absolute;left:50%;top:calc(var(--safe-t) + 96px);transform:translateX(-50%);opacity:0;transition:opacity .3s;pointer-events:none;'+
  'background:rgba(24,14,34,.72);border:1px solid var(--line);color:#fff}'+
- '#missCard{width:min(330px,calc(100vw - 32px));border-radius:16px;padding:11px 14px}#missPill{border-radius:99px;padding:9px 16px;font-weight:800;font-size:14px;white-space:nowrap;border-color:var(--orange2)}'+
- '#missCard.on,#missPill.on{opacity:1}#missCard h3{margin:0 0 5px;font:700 11.5px "Archivo Narrow",sans-serif;letter-spacing:.2em;color:var(--muted)}'+
+ '#missPill{border-radius:99px;padding:9px 16px;font-weight:800;font-size:14px;white-space:nowrap;border-color:var(--orange2)}'+
+ '#missPill.on{opacity:1}#missBtn{pointer-events:auto;height:46px;padding:0 10px;border-radius:14px;background:rgba(24,14,34,.55);border:1px solid var(--line);color:#fff;font-family:inherit;font-weight:800;font-size:15px;line-height:1.15;text-align:center;cursor:pointer}#missBtn small{display:block;font:700 10px "Archivo Narrow",sans-serif;letter-spacing:.12em;color:var(--muted)}#missSheet{position:fixed;inset:0;z-index:16;display:grid;place-items:center;padding:20px;background:rgba(14,8,22,.5)}#missSheet.hidden{display:none}#missSheet .card{position:relative;width:min(360px,100%);max-height:calc(100dvh - 40px);overflow-y:auto;background:rgba(28,17,40,.96);border:1px solid var(--line);border-radius:20px;padding:18px 18px 16px;color:#fff}#missSheet h2{margin:0 48px 10px 0;font-size:22px;font-weight:900;font-style:italic}#missSheet .miss{padding:9px 0;font-size:15px}#missClose{position:absolute;top:8px;right:8px;width:46px;height:46px;border:0;border-radius:14px;background:rgba(255,255,255,.1);color:#fff;font-size:26px;line-height:1;cursor:pointer}'+
  '.miss{display:flex;justify-content:space-between;gap:12px;padding:4px 0;font-size:14px;line-height:1.3;font-weight:600}.miss i{font-style:normal;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}'+
  '.miss.ok,.miss.ok i{color:var(--orange2)}#missPill b,.miss-rank b{color:var(--orange2)}.miss-rank{font-size:13px;color:var(--muted);margin-top:5px}'+
- '@media (max-height:480px){#missCard,#missPill{top:calc(var(--safe-t) + 88px)}#missCard{left:16px;transform:none;width:300px}#missCard .miss{padding:1px 0;font-size:13px}}';
+ '@media (max-height:480px){#missPill{top:calc(var(--safe-t) + 88px)}}';
 document.head.appendChild(css);
 function el(id,parent){var e=document.createElement('div');e.id=id;parent.appendChild(e);return e;}
-var hud=document.getElementById('hud'),card=el('missCard',hud),pill=el('missPill',hud);
+var hud=document.getElementById('hud'),pill=el('missPill',hud);
 pill.setAttribute('role','status');
-var rule=document.querySelector('#pauseMenu .crash-rule'),lab=document.createElement('div'),box=document.createElement('div');
-lab.className='pause-label';lab.textContent='MISSIONS';
-var before=document.getElementById('festRow');before=before?before.previousSibling:rule;
-before.parentNode.insertBefore(lab,before);before.parentNode.insertBefore(box,before);
+var btn=document.createElement('button');btn.id='missBtn';btn.setAttribute('aria-label','Missions: pause and show the list');
+var pb=document.getElementById('pauseBtn');pb.parentNode.insertBefore(btn,pb);
+var sheet=el('missSheet',document.body);sheet.className='hidden';sheet.setAttribute('role','dialog');sheet.setAttribute('aria-label','Missions');
+sheet.innerHTML='<div class="card"><h2>Missions</h2><button id="missClose" aria-label="Close and keep riding">×</button><div id="missList"></div></div>';
+var open=false;
+function count(){var n=R.list.filter(function(m){return R.done[m.id];}).length,h='<small>MISSIONS</small>'+n+'/'+R.list.length;if(btn.innerHTML!==h)btn.innerHTML=h;}
+function show(){var st=L.state();if(open||(st!=='ride'&&st!=='count'))return;open=true;
+  document.getElementById('missList').innerHTML=rows()+rankLine();sheet.classList.remove('hidden');hold();document.getElementById('missClose').focus({preventScroll:true});}
+/* opened in the countdown: the ride is held the moment it would start */
+function hold(){if(L.state()==='ride'){L.setPaused(true);document.getElementById('pauseMenu').classList.add('hidden');}}
+function hide(){if(!open)return;open=false;sheet.classList.add('hidden');if(L.state()==='pause')L.setPaused(false);}
+btn.addEventListener('click',show);document.getElementById('missClose').addEventListener('click',hide);
 function stars(n){return '★★★'.slice(0,n);}
 function prune(){R.list=R.list.filter(function(m){return !m.f||R.done.fest||(L.fest&&L.fest.id===m.f);});}
 function rows(){var P=L.P();prune();
@@ -67,7 +75,7 @@ function rankLine(){var nx=RANK.filter(function(q){return q[0]>S.stars;})[0];
   return '<div class="miss-rank"><b>★ '+S.stars+' · '+rank()+'</b>'+(nx?' · '+(nx[0]-S.stars)+' more for '+nx[1]:'')+'</div>';}
 var q=[],busy=false;
 function say(h){q.push(h);if(!busy)pump();}
-function pump(){if(!q.length){busy=false;return;}busy=true;card.classList.remove('on');pill.innerHTML=q.shift();pill.classList.add('on');
+function pump(){if(!q.length){busy=false;return;}busy=true;pill.innerHTML=q.shift();pill.classList.add('on');
   setTimeout(function(){pill.classList.remove('on');setTimeout(pump,320);},2100);}
 function win(m){
   if(R.done[m.id])return;
@@ -81,7 +89,7 @@ function win(m){
 function begin(P){
   fill();keep();
   R.P=P;R.lastHit=0;R.hits=0;R.mode=P.modeIdx;R.done={};R.ended=false;R.list=list();
-  q.length=0;card.innerHTML='<h3>MISSIONS</h3>'+rows();card.classList.add('on');R.hideAt=null;
+  q.length=0;count();
 }
 function end(){
   R.ended=true;prune();
@@ -95,19 +103,17 @@ var last='';
 return {update:function(dt,t){
   var P=L.P(),st=L.state();
   if(st!==last){
-    if(st==='pause')box.innerHTML=rows()+rankLine();
-    if(st==='ride'&&last==='count')R.hideAt=t+2.6;
-    if(st==='home')card.classList.remove('on');
-    last=st;
+    if(open){if(st==='ride'&&last==='count')hold();else if(st!=='pause')hide();}
+    last=L.state();
   }
   if(st==='count'&&P!==R.P)begin(P);
   if(P!==R.P)return;
-  if(R.hideAt!=null&&t>R.hideAt){card.classList.remove('on');R.hideAt=null;}
   if(st==='ride'){
     if(P.objectHits>R.hits){R.hits=P.objectHits;R.lastHit=P.d;}
     if(P.modeIdx!==R.mode)R.mode=null; /* mode changed mid-ride */
     prune();
     for(var i=0;i<R.list.length;i++){var m=R.list[i];if(!m.end&&!R.done[m.id]&&m.get(P)>=m.n)win(m);}
+    count();
   }
   if(st==='finish'&&!R.ended)end();
 }};
