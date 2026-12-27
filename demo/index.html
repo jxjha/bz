@@ -129,6 +129,8 @@ button:active{transform:translateY(1px) scale(.99)}
 #countdown{position:fixed;inset:0;display:none;place-items:center;z-index:7;pointer-events:none;
   font-size:clamp(70px,22vw,150px);font-weight:900;font-style:italic;color:#fff;
   text-shadow:0 6px 0 rgba(120,40,0,.5),0 16px 50px rgba(40,10,30,.55)}
+#countdown.pop{animation:cdPop .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes cdPop{0%{transform:scale(1.45);opacity:.4}100%{transform:scale(1);opacity:1}}
 
 /* ---------- sheets ---------- */
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:10;padding:0 10px calc(var(--safe-b) + 10px);
@@ -161,17 +163,25 @@ button:active{transform:translateY(1px) scale(.99)}
 .golden-chip .dot{flex:none;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6c9,#ffd700 55%,#c99300);
   box-shadow:0 0 12px rgba(255,215,0,.8)}
 .golden-chip b{color:#ffe27a}
-/* missions are the main loop: round card sits above the spot picker */
+/* missions are the main loop, but they are not on the start screen:
+   the round card lives in the briefing sheet shown when a round
+   starts, with the RIDE button at its bottom */
 #missionCard{margin-top:10px;padding:10px 12px 9px;border-radius:16px;text-align:left;
   background:linear-gradient(135deg,rgba(240,78,18,.30),rgba(53,196,242,.14));
   border:1px solid rgba(255,154,60,.55)}
 #missionCard .mc-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 #missionCard .mc-head b{font-family:"Archivo Narrow",sans-serif;letter-spacing:.18em;font-size:13px;color:#fff}
 #missionCard .mc-head span{font-weight:900;font-size:13px;color:var(--orange2);white-space:nowrap}
-#missionCard .mc-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px}
-#missionCard .mc-obj{padding:7px 4px;border-radius:11px;text-align:center;font-weight:800;font-size:13px;
-  color:#fff;background:rgba(20,10,30,.45);border:1px solid rgba(255,255,255,.14);white-space:nowrap}
+#missionCard .mc-row{display:grid;grid-template-columns:1fr;gap:6px;margin-top:8px}
+#missionCard .mc-obj{display:flex;justify-content:space-between;align-items:center;gap:12px;
+  padding:10px 12px;border-radius:11px;text-align:left;font-weight:800;font-size:14.5px;line-height:1.25;
+  color:#fff;background:rgba(20,10,30,.45);border:1px solid rgba(255,255,255,.14)}
+#missionCard .mc-obj i{font-style:normal;color:var(--orange2);white-space:nowrap}
 #missionCard .mc-obj.done{background:var(--orange);border-color:var(--orange);color:#fff}
+#missionCard .mc-obj.done i{color:#fff}
+.brief-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#briefBackBtn{height:36px;padding:0 12px;border-radius:11px;background:rgba(255,255,255,.08);
+  border:1px solid var(--line);font-weight:800;font-size:12.5px;color:var(--ink)}
 #missionCard .mc-foot{margin-top:7px;font-size:12px;font-weight:700;color:var(--muted)}
 #missionCard .mc-foot b{color:#fff}
 /* Category carousels (locations, scooters, modes, colours, sensitivity):
@@ -250,7 +260,7 @@ button:active{transform:translateY(1px) scale(.99)}
 .sens-btn{flex:1;height:38px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid var(--line);
   font-weight:800;font-size:12.5px;color:var(--ink)}
 .sens-btn.sel{border-color:var(--orange2);background:rgba(255,176,32,.18)}
-#rideBtn{margin-top:14px;width:100%;height:68px;border-radius:20px;font-size:25px;font-weight:900;font-style:italic;
+#rideBtn,#briefRideBtn{margin-top:14px;width:100%;height:68px;border-radius:20px;font-size:25px;font-weight:900;font-style:italic;
   letter-spacing:.04em;color:#fff;background:linear-gradient(180deg,#ff8a2a,#f04e12);
   box-shadow:0 14px 34px rgba(240,78,18,.45),inset 0 -5px 0 rgba(0,0,0,.25),inset 0 2px 0 rgba(255,255,255,.4)}
 .home-actions{display:flex;gap:8px;margin-top:9px}
@@ -370,7 +380,7 @@ button:active{transform:translateY(1px) scale(.99)}
   .color-btn{width:31px;height:31px}
   #colorRow{--carousel-gap:6px;gap:6px;flex-basis:calc(3.5*31px + 3*6px + 10px)}
   .toggle-btn{min-height:46px;font-size:12.5px;padding:6px 9px}
-  #rideBtn{margin-top:12px;height:56px;font-size:22px;border-radius:17px}
+  #rideBtn,#briefRideBtn{margin-top:12px;height:56px;font-size:22px;border-radius:17px}
   .home-actions{margin-top:7px}.ghost-btn{height:40px;font-size:13px}
   #challengeRow{margin-top:7px}#challengeInput,#loadGhostBtn{height:40px}
   #loadGhostBtn{padding:0 12px;font-size:13.5px}
@@ -386,11 +396,11 @@ button:active{transform:translateY(1px) scale(.99)}
 }
 @media (max-height:700px){
   .model-btn{min-height:72px}
-  #rideBtn{height:56px}
+  #rideBtn,#briefRideBtn{height:56px}
   .sheet .card{max-height:calc(100dvh - var(--safe-b) - 88px)}
 }
 @media (prefers-reduced-motion:reduce){
-  #comboVal.pop{animation:none}
+  #comboVal.pop,#countdown.pop{animation:none}
   #homeSheet .card,.sheet-chev,#rideMiniBtn{transition:none}
   .carousel{scroll-behavior:auto}
   button:active{transform:none}
@@ -484,13 +494,6 @@ document.getElementById('gl').style.backgroundImage='url('+(S[l]||S.sabarmati)+'
     </div>
     <div id="homeOptions">
       <div class="golden-chip"><span class="dot"></span><span id="goldenHint"></span></div>
-      <div id="missionCard" role="status" aria-label="Mission round progress">
-        <div class="mc-head"><b>ROUND 1 · FINISH ALL 3</b><span>★ 0</span></div>
-        <div class="mc-row">
-          <div class="mc-obj">○ Bell</div><div class="mc-obj">○ Overtake</div><div class="mc-obj">○ Rings</div>
-        </div>
-        <div class="mc-foot">Finish all 3 objectives to unlock new spots</div>
-      </div>
       <div class="carousel" id="locRow" role="group" aria-label="Pick your Booz spot"></div>
       <div class="carousel" id="modelRow" role="group" aria-label="Pick your ride"></div>
       <div class="carousel" id="modeRow" role="group" aria-label="Speed mode">
@@ -519,6 +522,27 @@ document.getElementById('gl').style.backgroundImage='url('+(S[l]||S.sabarmati)+'
         <button id="installDismiss" aria-label="Dismiss install prompt">✕</button>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- MISSION BRIEFING: shown when a round starts, never on the start
+     screen; RIDE at the bottom runs the 3..2..1 countdown -->
+<div class="sheet hidden" id="briefSheet" role="dialog" aria-label="Mission briefing">
+  <div class="card">
+    <div class="brief-head">
+      <div class="eyebrow">YOUR MISSION</div>
+      <button id="briefBackBtn">← Change ride</button>
+    </div>
+    <div id="missionCard" role="status" aria-label="Mission round objectives">
+      <div class="mc-head"><b>ROUND 1 · FINISH ALL 3</b><span>★ 0</span></div>
+      <div class="mc-row">
+        <div class="mc-obj"><span>○ Ring the bell for 3 people</span><i>★</i></div>
+        <div class="mc-obj"><span>○ Make 1 clean overtake</span><i>★</i></div>
+        <div class="mc-obj"><span>○ Ride through 3 photo rings</span><i>★</i></div>
+      </div>
+      <div class="mc-foot">Finish all 3 objectives to unlock new spots</div>
+    </div>
+    <button id="briefRideBtn">RIDE ▸</button>
   </div>
 </div>
 
@@ -609,7 +633,7 @@ document.getElementById('gl').style.backgroundImage='url('+(S[l]||S.sabarmati)+'
 <script defer src="look/fuse.js?v=f2cc0029"></script>
 <script defer src="look/route.js?v=ecbeecb1"></script>
 <script defer src="look/festival.js?v=26c44af4"></script>
-<script defer src="look/missions.js?v=4775e193"></script>
+<script defer src="look/missions.js?v=brief1"></script>
 <script>
 /* Sequential location loading: the open spots load first, ONE at a
    time after first paint. After those finish, the locked spots and
@@ -7750,6 +7774,8 @@ function resetRide(){
   updateHUD();placePlayer(0);
 }
 function startRide(){
+  /* a round starts with its mission briefing, not the countdown:
+     objectives first, RIDE at the bottom, then 3..2..1 */
   initAudio();resetRide();
   $('homeSheet').classList.add('hidden');
   $('finishSheet').classList.add('hidden');
@@ -7757,6 +7783,17 @@ function startRide(){
   $('pauseMenu').classList.add('hidden');
   $('pauseBtn').textContent='❚❚';
   $('masthead').style.display='none';
+  $('hud').classList.remove('on');
+  state='brief';
+  $('briefSheet').classList.remove('hidden');
+  tone(660,.12,'triangle',.12);
+  try{$('briefRideBtn').focus({preventScroll:true});}catch(e){}
+}
+function beginCountdown(){
+  if(state!=='brief')return;
+  initAudio();
+  $('briefSheet').classList.add('hidden');
+  try{$('briefRideBtn').blur();}catch(e){}
   $('hud').classList.add('on');
   state='count';
   sfx.unlock();
@@ -7765,7 +7802,9 @@ function startRide(){
   (function step(){
     if(state!=='count'){cd.style.display='none';return;}
     if(document.hidden){setTimeout(step,300);return;} /* hold until visible */
-    cd.textContent=seq[i];sfx.count(seq[i]==='GO');
+    cd.textContent=seq[i];
+    cd.classList.remove('pop');void cd.offsetWidth;cd.classList.add('pop');
+    sfx.count(seq[i]==='GO');
     if(navigator.vibrate)navigator.vibrate(seq[i]==='GO'?60:20);
     i++;
     if(i<seq.length)setTimeout(step,620);
@@ -8207,6 +8246,8 @@ window.addEventListener('keydown',function(e){
   if(e.repeat)return;
   if(k===' '&&state==='ride')ringBell();
   if(k==='Enter'&&state==='home')startRide();
+  else if(k==='Enter'&&state==='brief')beginCountdown();
+  else if(k==='Escape'&&state==='brief')goHomeFromSheet();
   if(state==='home'&&(k==='ArrowUp'||k==='ArrowDown')&&
      $('passportOverlay').classList.contains('hidden')&&
      $('installSheet').classList.contains('hidden'))
@@ -8274,12 +8315,16 @@ $('exitRaceBtn').addEventListener('click',function(){
   refreshHomeMeta();
 });
 $('rideBtn').addEventListener('click',startRide);
+$('briefRideBtn').addEventListener('click',beginCountdown);
+$('briefBackBtn').addEventListener('click',goHomeFromSheet);
 $('againBtn').addEventListener('click',startRide);
 $('crashAgainBtn').addEventListener('click',startRide);
 function goHomeFromSheet(){
   state='home';gameOver=false;P.d=0;P.lat=0;P.speed=0;P.steer=0;P.lean=0;P.drift=0;P.driftVel=0;placePlayer(0);
   $('finishSheet').classList.add('hidden');
   $('gameOverSheet').classList.add('hidden');
+  $('briefSheet').classList.add('hidden');
+  $('hud').classList.remove('on');
   $('homeSheet').classList.remove('hidden');applyHomeSheet(homeSheetStop,false);
   $('masthead').style.display='flex';
   refreshHomeMeta();

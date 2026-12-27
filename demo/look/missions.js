@@ -5,7 +5,9 @@
    done. That completes the round, unlocks the next group of spots
    (Round 1: Expo + Parul, Round 2: Nadabet + Devka, Round 3: Atal
    Sarovar) and brings in the next tier of each category. The round
-   card sits on the home menu; the HUD button opens the full list and
+   card is not on the start screen: it fills the briefing sheet shown
+   when a round starts (RIDE at its bottom, then the countdown); the
+   HUD button opens the full list and
    pauses the ride. Stars never change score, demo minutes or ghosts.
    Cost: DOM only, no draw calls. */
 BoozLook.add('missions',function(L){
@@ -17,7 +19,6 @@ try{saved=JSON.parse(localStorage.getItem(KEY)||'{}');Object.assign(S,saved);}ca
 if(saved.unlocks==null&&S.stars>0){S.unlocks=3;S.round=Math.max(S.round||1,4);}
 if(!Array.isArray(S.doneIds))S.doneIds=[];
 var UNLOCK_GROUPS=[['Expo','Parul'],['Nadabet','Devka'],['Atal Sarovar']];
-var CAT_LABEL={bell:'Bell',over:'Overtake',rings:'Rings'};
 function keep(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 /* cat: bell | over | rings — one active mission per category, always.
    n: target, get: progress this ride. Tiers cycle within a category. */
@@ -75,13 +76,13 @@ function unlockLine(){
   if(S.unlocks>=3)return '<div class="miss-rank">All spots unlocked — finish all 3 for the next round</div>';
   return '<div class="miss-rank">Finish all 3 → unlock <b>'+UNLOCK_GROUPS[S.unlocks].join(' + ')+'</b></div>';
 }
-/* the round card on the home menu: the main thing, above the spots */
+/* the round card in the briefing sheet: full objective lines */
 function renderHome(){
   var card=document.getElementById('missionCard');if(!card)return;
   var done={};S.doneIds.forEach(function(id){done[id]=1;});
   var objs=list().map(function(m){
     var ok=done[m.id];
-    return '<div class="mc-obj'+(ok?' done':'')+'">'+(ok?'✓ ':'○ ')+CAT_LABEL[m.cat]+' ×'+m.n+'</div>';
+    return '<div class="mc-obj'+(ok?' done':'')+'"><span>'+(ok?'✓ ':'○ ')+m.t+'</span><i>'+stars(m.s)+'</i></div>';
   }).join('');
   var foot=S.unlocks>=3?'All spots unlocked · finish all 3 for the next round':
     'Finish all 3 → unlock <b>'+UNLOCK_GROUPS[S.unlocks].join(' + ')+'</b>';
@@ -151,7 +152,7 @@ return {update:function(dt,t){
   var P=L.P(),st=L.state();
   if(st!==last){
     if(open){if(st==='ride'&&last==='count')hold();else if(st!=='pause')hide();}
-    if(st==='home')renderHome();
+    if(st==='home'||st==='brief')renderHome();
     last=L.state();
   }
   if(st==='count'&&P!==R.P)begin(P);
