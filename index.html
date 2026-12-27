@@ -161,15 +161,32 @@ button:active{transform:translateY(1px) scale(.99)}
 .golden-chip .dot{flex:none;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6c9,#ffd700 55%,#c99300);
   box-shadow:0 0 12px rgba(255,215,0,.8)}
 .golden-chip b{color:#ffe27a}
-#locRow{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:10px;
-  background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:16px;padding:5px}
-.loc-btn{height:46px;border-radius:12px;font-weight:900;letter-spacing:.02em;font-size:10.5px;color:var(--muted);padding:0 2px}
+/* Category carousels (locations, scooters, modes, colours, sensitivity):
+   up to 3 items fill the row; from the 4th item on, cards size to fit
+   exactly 3.5 across so half of the next card peeks in and it is obvious
+   the row scrolls. Adding more scooters/modes/locations needs no CSS:
+   the :has() rule switches the row to carousel sizing by itself. */
+.carousel{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;
+  touch-action:pan-x pan-y;scroll-behavior:smooth;cursor:grab}
+.carousel::-webkit-scrollbar{display:none}
+.carousel>*{flex:1 1 0;min-width:0;scroll-snap-align:start;cursor:grab}
+.carousel:has(>:nth-child(4))>*{
+  flex:0 0 calc((100% - 3*var(--carousel-gap,8px))/3.5)}
+.carousel.dragging{scroll-snap-type:none;cursor:grabbing}
+.carousel.dragging>*{cursor:grabbing}
+#locRow{--carousel-gap:6px;gap:6px;margin-top:10px;
+  background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:16px;padding:5px;
+  scroll-padding:0 5px}
+.loc-btn{height:50px;border-radius:12px;font-weight:900;letter-spacing:.01em;
+  font-size:clamp(11px,3.4vw,13.5px);color:var(--muted);padding:0 4px;white-space:nowrap}
 .loc-btn small{display:block;font-family:"Archivo Narrow",sans-serif;font-weight:700;
-  letter-spacing:.14em;font-size:9.5px;margin-top:1px;opacity:.85}
+  letter-spacing:.18em;font-size:10px;margin-top:2px;opacity:.85}
 .loc-btn.sel{background:linear-gradient(180deg,#2ea8d8,#14749e);color:#fff;
   box-shadow:0 6px 16px rgba(53,196,242,.35)}
-#modeRow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:9px;
-  background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:16px;padding:5px}
+#modeRow{--carousel-gap:6px;gap:6px;margin-top:9px;
+  background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:16px;padding:5px;
+  scroll-padding:0 5px}
 .mode-btn{height:48px;border-radius:12px;font-weight:900;letter-spacing:.1em;font-size:13.5px;color:var(--muted)}
 .mode-btn small{display:block;font-family:"Archivo Narrow",sans-serif;font-weight:700;
   letter-spacing:.14em;font-size:10px;margin-top:1px;opacity:.85}
@@ -178,7 +195,7 @@ button:active{transform:translateY(1px) scale(.99)}
 .row-label{margin:14px 0 7px;font-family:"Archivo Narrow",sans-serif;letter-spacing:.26em;font-size:11.5px;font-weight:700;color:var(--muted);
   display:flex;justify-content:space-between;align-items:baseline}
 .row-label .hint{letter-spacing:.04em;font-size:11px;color:rgba(243,217,189,.75);text-transform:none}
-#modelRow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+#modelRow{--carousel-gap:8px;gap:8px;margin-top:8px;padding:4px 2px;scroll-padding:0 2px}
 .model-btn{background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.14);border-radius:16px;
   padding:10px 8px 9px;text-align:left;min-height:70px;transition:border-color .15s,background .15s;color:var(--ink)}
 .model-btn .swatch{width:100%;height:8px;border-radius:99px;margin-bottom:8px}
@@ -190,8 +207,11 @@ button:active{transform:translateY(1px) scale(.99)}
 #nameInput{flex:1;min-width:0;height:48px;border-radius:14px;border:1px solid var(--line);
   background:rgba(255,255,255,.08);color:#fff;font:700 16px Archivo,sans-serif;padding:0 14px}
 #nameInput::placeholder{color:rgba(255,225,195,.55)}
-#colorRow{display:flex;gap:8px}
+/* colour row is capped at 3.5 swatches wide so the 4th always peeks */
+#colorRow{--carousel-gap:8px;gap:8px;flex:0 1 calc(3.5*38px + 3*8px + 10px);min-width:0;
+  padding:5px;scroll-padding:0 5px}
 .color-btn{width:38px;height:38px;border-radius:50%;border:3px solid transparent;flex:none;padding:0}
+#colorRow .color-btn{width:auto;height:auto;aspect-ratio:1}
 .color-btn.sel{border-color:#fff;transform:scale(1.12)}
 .control-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .toggle-btn{min-height:52px;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid var(--line);
@@ -200,7 +220,7 @@ button:active{transform:translateY(1px) scale(.99)}
 .toggle-btn.on{border-color:var(--blue);background:rgba(53,196,242,.16);box-shadow:0 0 0 1px var(--blue)}
 .toggle-btn.on small{color:#bfeaff}
 #tiltNote{margin-top:7px;font-size:12px;color:#ffd9a8;line-height:1.4;display:none}
-#sensRow{display:none;gap:6px;margin-top:8px}
+#sensRow{display:none;--carousel-gap:6px;gap:6px;margin-top:8px}
 #sensRow.show{display:flex}
 .sens-btn{flex:1;height:38px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid var(--line);
   font-weight:800;font-size:12.5px;color:var(--ink)}
@@ -324,7 +344,7 @@ button:active{transform:translateY(1px) scale(.99)}
   .model-btn .mname{font-size:13px}.model-btn .mtrait{font-size:10px}
   #nameInput{height:40px;font-size:15px;padding:0 12px}
   .color-btn{width:31px;height:31px}
-  #colorRow{gap:6px}
+  #colorRow{--carousel-gap:6px;gap:6px;flex-basis:calc(3.5*31px + 3*6px + 10px)}
   .toggle-btn{min-height:46px;font-size:12.5px;padding:6px 9px}
   #rideBtn{margin-top:12px;height:56px;font-size:22px;border-radius:17px}
   .home-actions{margin-top:7px}.ghost-btn{height:40px;font-size:13px}
@@ -348,6 +368,7 @@ button:active{transform:translateY(1px) scale(.99)}
 @media (prefers-reduced-motion:reduce){
   #comboVal.pop{animation:none}
   #homeSheet .card,.sheet-chev,#rideMiniBtn{transition:none}
+  .carousel{scroll-behavior:auto}
   button:active{transform:none}
 }
 </style>
@@ -395,7 +416,7 @@ button:active{transform:translateY(1px) scale(.99)}
       <button class="toggle-btn" id="tiltBtn" aria-pressed="false">Tilt · Off</button>
       <button class="toggle-btn on" id="soundBtn" aria-pressed="true">Sound · On</button>
     </div>
-    <div id="sensRow" role="group" aria-label="Tilt sensitivity">
+    <div class="carousel" id="sensRow" role="group" aria-label="Tilt sensitivity">
       <button class="sens-btn" data-sens="low">Low</button>
       <button class="sens-btn sel" data-sens="normal">Normal</button>
       <button class="sens-btn" data-sens="high">High</button>
@@ -419,9 +440,9 @@ button:active{transform:translateY(1px) scale(.99)}
     </div>
     <div id="homeOptions">
       <div class="golden-chip"><span class="dot"></span><span id="goldenHint"></span></div>
-      <div id="locRow" role="group" aria-label="Pick your Booz spot"></div>
-      <div id="modelRow" role="group" aria-label="Pick your ride"></div>
-      <div id="modeRow" role="group" aria-label="Speed mode">
+      <div class="carousel" id="locRow" role="group" aria-label="Pick your Booz spot"></div>
+      <div class="carousel" id="modelRow" role="group" aria-label="Pick your ride"></div>
+      <div class="carousel" id="modeRow" role="group" aria-label="Speed mode">
         <button class="mode-btn" data-mode="0">ECO<small></small></button>
         <button class="mode-btn sel" data-mode="1">NORMAL<small></small></button>
         <button class="mode-btn" data-mode="2">SPORT<small></small></button>
@@ -430,7 +451,7 @@ button:active{transform:translateY(1px) scale(.99)}
     </div>
     <div id="homeExtras">
       <div class="home-row">
-        <div id="colorRow" role="group" aria-label="Scooter colour"></div>
+        <div class="carousel" id="colorRow" role="group" aria-label="Scooter colour"></div>
         <div style="display:flex;gap:8px">
           <button class="mini-btn" id="passportBtn">Passport</button>
           <button class="mini-btn" id="ghostBtn" aria-expanded="false">Ghost</button>
@@ -6964,6 +6985,7 @@ function setLevel(id,announce){
   document.querySelectorAll('.loc-btn').forEach(function(b){
     var sel=b.getAttribute('data-level')===LEVEL;
     b.classList.toggle('sel',sel);b.setAttribute('aria-pressed',sel?'true':'false');
+    if(sel)revealInRow($('locRow'),b,announce);
   });
   updateCulling();
   if(announce){toast(u?'STATUE OF UNITY':dv?'DEVKA BEACH':at?'ATAL SAROVAR':ng?'NAGOA BEACH':k?'KANKARIA LAKE':'SABARMATI',
@@ -7080,8 +7102,58 @@ $('recenterBtn').addEventListener('click',function(){
 document.querySelectorAll('.sens-btn').forEach(function(b){
   b.addEventListener('click',function(){
     save.sens=b.getAttribute('data-sens');persist();setTiltUI();
+    revealInRow($('sensRow'),b,true);
     tone(720,.1,'triangle',.12);
   });
+});
+
+/* ================= category carousels =================
+   Rows show 3.5 cards (see .carousel CSS); selecting the half-peeking
+   card slides it fully into view, and a remembered selection that
+   starts off-screen is revealed on load. Mouse users can drag or
+   wheel a row sideways; touch scrolling is native. */
+function revealInRow(row,btn,smooth){
+  if(!row||!btn||row.scrollWidth<=row.clientWidth+1)return;
+  var rowRect=row.getBoundingClientRect(),btnRect=btn.getBoundingClientRect();
+  var left=btnRect.left-rowRect.left+row.scrollLeft-row.clientLeft;
+  var right=left+btnRect.width;
+  var pad=parseFloat(getComputedStyle(row).scrollPaddingLeft)||0;
+  if(left>=row.scrollLeft+pad-1&&right<=row.scrollLeft+row.clientWidth-pad+1)return;
+  var target=Math.max(0,Math.min(row.scrollWidth-row.clientWidth,left-pad));
+  if(smooth&&row.scrollTo&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    row.scrollTo({left:target,behavior:'smooth'});
+  }else{
+    row.style.scrollBehavior='auto';row.scrollLeft=target;row.style.scrollBehavior='';
+  }
+}
+document.querySelectorAll('.carousel').forEach(function(row){
+  var drag=null,suppressClick=false;
+  row.addEventListener('pointerdown',function(e){
+    if(e.pointerType!=='mouse'||e.button!==0)return;
+    drag={x:e.clientX,left:row.scrollLeft,moved:false};
+  });
+  window.addEventListener('pointermove',function(e){
+    if(!drag)return;
+    var dx=e.clientX-drag.x;
+    if(Math.abs(dx)>6&&!drag.moved){
+      drag.moved=true;row.classList.add('dragging');row.style.scrollBehavior='auto';
+    }
+    if(drag.moved)row.scrollLeft=drag.left-dx;
+  });
+  window.addEventListener('pointerup',function(){
+    if(!drag)return;
+    if(drag.moved){suppressClick=true;row.classList.remove('dragging');row.style.scrollBehavior='';}
+    drag=null;
+  });
+  row.addEventListener('click',function(e){
+    if(suppressClick){suppressClick=false;e.preventDefault();e.stopPropagation();}
+  },true);
+  row.addEventListener('wheel',function(e){
+    if(row.scrollWidth<=row.clientWidth+1)return;
+    if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){
+      row.scrollLeft+=e.deltaY;e.preventDefault();
+    }
+  },{passive:false});
 });
 
 /* ================= UI build ================= */
@@ -7117,10 +7189,12 @@ MODELS.forEach(function(m){
     initAudio();model=m;save.model=m.id;persist();
     modelRow.querySelectorAll('.model-btn').forEach(function(x){x.classList.remove('sel');});
     b.classList.add('sel');setPlayerMesh();syncModeUI();tone(660,.12,'triangle',.13);
+    revealInRow(modelRow,b,true);
     if(navigator.vibrate)navigator.vibrate(10);
   });
   modelRow.appendChild(b);
 });
+revealInRow(modelRow,modelRow.querySelector('.model-btn.sel'),false);
 function syncModeUI(){
   var idx=(save.modeIdx==null?1:save.modeIdx);
   document.querySelectorAll('.mode-btn').forEach(function(b){
@@ -7137,9 +7211,11 @@ function setMode(idx,announce){
 }
 document.querySelectorAll('.mode-btn').forEach(function(b){
   b.addEventListener('click',function(){initAudio();setMode(+b.getAttribute('data-mode'),false);
+    revealInRow($('modeRow'),b,true);
     tone(520+(+b.getAttribute('data-mode'))*220,.12,'triangle',.13);});
 });
 syncModeUI();
+revealInRow($('modeRow'),document.querySelector('.mode-btn.sel'),false);
 var colorRow=$('colorRow');
 COLORS.forEach(function(c,i){
   var b=document.createElement('button');
@@ -7149,9 +7225,11 @@ COLORS.forEach(function(c,i){
     initAudio();save.color=i;persist();
     colorRow.querySelectorAll('.color-btn').forEach(function(x){x.classList.remove('sel');});
     b.classList.add('sel');setPlayerMesh();tone(880,.1,'triangle',.11);
+    revealInRow(colorRow,b,true);
   });
   colorRow.appendChild(b);
 });
+revealInRow(colorRow,colorRow.querySelector('.color-btn.sel'),false);
 $('nameInput').value=save.name||'';
 $('nameInput').addEventListener('input',function(e){
   save.name=e.target.value.trim();persist();
