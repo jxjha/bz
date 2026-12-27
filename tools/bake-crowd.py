@@ -453,7 +453,8 @@ for s,m in(('L',xs),('R',~xs)):SKT['hand'+s]=bb(HF&m);SKT['arm'+s]=bb(AF&m);SKT[
 def skinpart(b,name,mask,tile,near,far,face=0):
     q=soup(b.V[:NBV],BT,BU,BUV,b.W[:NBV],mask);b0,b1=SKT[tile];part(name,q[0],q[1],q[3],(q[2]-b0)/(b1-b0),q[4],SKIN,tile,near,far,face=face)
 for b in(MEN,WOM):
-    x=b.sex;skinpart(b,'head_'+x,fh,'face',980,220,1);skinpart(b,'neck_'+x,fnk,'neck',110,24)
+    x=b.sex;skinpart(b,'head_'+x,fh,'face',980,220,1);p=PARTS['head_'+x];e_=b.V[BM['joints']['eye.R____head']].mean(0);v=p['V']-e_;p['pal'][(v[:,1]>.015)&(v[:,2]>.10)&(np.abs(v[:,0])<.05)]=HAIR   # no skin through a parting at the back
+    skinpart(b,'neck_'+x,fnk,'neck',110,24)
     for s,m in(('L',xs),('R',~xs)):
         skinpart(b,'hand%s_%s'%(s,x),HF&m,'hand'+s,240,34);skinpart(b,'foot%s_%s'%(s,x),FF&m,'foot'+s,150,30)
         d=(b.V[:NBV]-b.JP[RI_['farm'+s]])@nz(b.JP[RI_['hand'+s]]-b.JP[RI_['farm'+s]]);skinpart(b,'arm%s_%s'%(s,x),AF&m&(d[BT].min(1)>-.16),'arm'+s,150,36);skinpart(b,'fore%s_%s'%(s,x),AF&m&(d[BT].min(1)>(.075 if x=='m' else .005)),'arm'+s,80,20)
@@ -543,13 +544,15 @@ P=lap(13,49,0);W0=np.zeros((13*49,len(RB)));W0[:,RI_['hips']]=1;loft2('lap',P,la
 R=P[-1];Pb=P[-2]*.35+P[-1]*.65;tube('laphem',[Pb[:-1]+[0,.004,0],R[:-1]+[0,.003,0]],'hips',ACC,'sw:plain',96,40)
 # ===================== hair =====================
 def hair(name,src,b,near,far,tail=False,pick=None,tl=None):
-    V,T,U,uv,W=b.proxy(src);cc=comps(T,len(V));lo_=np.array([V[cc==k,1].min() for k in range(cc.max()+1)]);m=np.ones(len(T),bool) if pick is None else pick(lo_)[cc[T[:,0]]];T,U=T[m],U[m];hj=b.JP[RI_['head']];top=b.V[:NBV,1].max();c=np.array([0,top-.115,hj[2]-.02])
+    V,T,U,uv,W=b.proxy(src);cc=comps(T,len(V));lo_=np.array([V[cc==k,1].min() for k in range(cc.max()+1)]);m=np.ones(len(T),bool) if pick is None else pick(lo_,np.bincount(cc[T[:,0]],minlength=len(lo_)))[cc[T[:,0]]];T,U=T[m],U[m];hj=b.JP[RI_['head']];top=b.V[:NBV,1].max();c=np.array([0,top-.115,hj[2]-.02])
     w=np.zeros((len(V),len(RB)));k=sm(b.JP[RI_['neck']][1]+.02,b.JP[RI_['head']][1]+.01,V[:,1]);w[:,RI_['head']]=k;w[:,RI_['chest']]=(1-k)
     cc=comps(T,len(V));q=soup(V,T,U,uv,w);N=q[1]
     n2=q[0]-c;n2[:,1]*=np.where(q[0][:,1]<c[1],.15,1);n2/=np.linalg.norm(n2,axis=1,keepdims=True);N=N*np.sign((N*n2).sum(1,keepdims=True)+1e-9);N=N*.5+n2*.5;N/=np.linalg.norm(N,axis=1,keepdims=True)
     part('hair_'+name,q[0]+n2*.003,N,q[3],q[2],q[4],HAIR,'hair_'+(tl or name),near,far,mode='hair',fl=sm(1.5,1.1,q[0][:,1])*.5 if tail else 0.)
 hair('short','hair_short01',MEN,900,190);hair('curly','hair_culturalibre_hair_05',MEN,1000,210)
-hair('bun','hair_rehmanpolanski_hair_bun_brown',WOM,760,170);hair('slick','hair_ponytail01',WOM,560,120,pick=lambda l:l>1.45,tl='pony');hair('braid','hair_braid01',WOM,520,110,1,pick=lambda l:l<1.45);hair('long','hair_long01',WOM,850,190,1);hair('pony','hair_ponytail01',WOM,950,200,1)
+hair('bun','hair_rehmanpolanski_hair_bun_brown',WOM,760,170);hair('slick','hair_ponytail01',WOM,560,120,pick=lambda l,n:(l>1.45)&(n>200),tl='pony');hair('braid','hair_braid01',WOM,520,110,1,pick=lambda l,n:l<1.45);hair('long','hair_long01',WOM,850,190,1);hair('pony','hair_ponytail01',WOM,950,200,1)
+# short hair under a cap or turban: only what shows below it
+p=PARTS['hair_short'];y=p['V'][p['T']].mean(1);e_=MEN.V[BM['joints']['eye.R____head']].mean(0);m=y[:,1]<e_[1]+.040;PARTS['hair_under']=dict(p,name='hair_under',T=p['T'][m],near=420,far=90)
 # ===================== head wear and props =====================
 for b in(MEN,WOM):
     hv=b.V[:NBV][b.W[:NBV,RI_['head']]>.9];b.top=hv[:,1].max();s=hv[hv[:,1]>b.top-.13];b.hw=np.abs(s[:,0]).max();b.hz0,b.hz1=s[:,2].min(),s[:,2].max();print(b.sex,'head top',b.top,'half width',b.hw,'z',b.hz0,b.hz1,'eyes',b.eye.round(3).tolist())
@@ -635,7 +638,7 @@ ARCH=dict(
  teew=BASE('f')+LR('arm','f')+['tee_w','jeans_w','shoes_f'],
  salwar=BASE('f')+LR('fore','f')+['kameez','piping','salwar','dupatta','bangleL0','bangleL1','bangleR0','bangleR1']+FEET('f'),
  sari=BASE('f')+LR('arm','f')+['blouse','skirt','skirthem','pallu','bangleL0','bangleL1','bangleR0','bangleR1']+FEET('f'))
-HAIRS=dict(short=['hair_short'],curly=['hair_curly'],bun=['hair_bun'],braid=['hair_slick','hair_braid'],long=['hair_long'],pony=['hair_pony'])
+HAIRS=dict(short=['hair_short'],under=['hair_under'],curly=['hair_curly'],bun=['hair_bun'],braid=['hair_slick','hair_braid'],long=['hair_long'],pony=['hair_pony'])
 PROPS=dict(turban=['turban'],cap=['cap','capbrim'],helmet=['helmet','helmetstripe','helmetpeak','strapL','strapR'],phone=['phone','screen'],cup=['cup'],stick=['stick'],bag=['bag','bagstrap'],phone_w=['phone_w','screen_w'],cup_w=['cup_w'],stick_w=['stick_w'],bag_w=['bag_w','bagstrap_w'],glasses=['rim0','rim1','temple0','temple1','bridge'],stool=['stool','stooltop'],pack=['pack','packpocket','packstripe','packstrapL','packstrapR'])
 for p in PARTS.values():
     if p['W'].shape[1]==len(RB):p['W']=np.c_[p['W'],np.zeros(len(p['W']))]

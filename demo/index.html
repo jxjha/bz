@@ -644,9 +644,9 @@ button:active{transform:translateY(1px) scale(.99)}
   <p>Your browser blocked WebGL, so the riverfront cannot load. Try opening this page in Chrome or Safari — no install, no login, straight into the ride.</p>
 </div></div>
 
-<script>window.BOOZ_V={"crowd.js":"0f3b489f","img/crowd_atlas.webp":"ca12c67c","img/crowd_normal.webp":"24d8b22d","img/grass_arm.webp":"974d3523","img/grass_dif.webp":"62837080","img/grass_nor.webp":"5f6f25b2","img/lane_arm.webp":"a8281f56","img/lane_dif.webp":"8f0a4e86","img/lane_nor.webp":"f269d729","img/palmbark_arm.webp":"784b8c43","img/palmbark_dif.webp":"29458eda","img/palmbark_nor.webp":"5c14c3db","img/pave_arm.webp":"8ee1845d","img/pave_dif.webp":"9c467b68","img/pave_nor.webp":"9cb23708","img/plaster_arm.webp":"48375216","img/plaster_dif.webp":"b397bac2","img/plaster_nor.webp":"97aded93","img/rider_cloth.webp":"2c4ce2af","img/rider_cloth_n.webp":"3a83c9de","img/rider_hair.webp":"6c365e97","img/rider_skin.webp":"2c8e1c24","img/sand_arm.webp":"8a0377d6","img/sand_dif.webp":"a91a4ccc","img/sand_nor.webp":"af897c61","img/sky_bld_aux.webp":"79732382","img/sky_bld_color.webp":"e3a19b96","img/sky_evening.webp":"b1eca257","img/sky_evening_s.webp":"9bc4d13c","img/sky_morning.webp":"8dac02e5","img/sky_morning_s.webp":"f3562836","img/thatch_arm.webp":"ede078c1","img/thatch_dif.webp":"074c5511","img/thatch_nor.webp":"89d42940","img/tree_atlas.webp":"c0a87729","img/wall_arm.webp":"293931a1","img/wall_dif.webp":"3f62d5f7","img/wall_nor.webp":"f4b13f86","img/water_n.webp":"cfb103e2"};window.BOOZ_LATE=["crowd.js"];</script>
+<script>window.BOOZ_V={"crowd.js":"e47ef190","img/crowd_atlas.webp":"ca12c67c","img/crowd_normal.webp":"24d8b22d","img/grass_arm.webp":"974d3523","img/grass_dif.webp":"62837080","img/grass_nor.webp":"5f6f25b2","img/lane_arm.webp":"a8281f56","img/lane_dif.webp":"8f0a4e86","img/lane_nor.webp":"f269d729","img/palmbark_arm.webp":"784b8c43","img/palmbark_dif.webp":"29458eda","img/palmbark_nor.webp":"5c14c3db","img/pave_arm.webp":"8ee1845d","img/pave_dif.webp":"9c467b68","img/pave_nor.webp":"9cb23708","img/plaster_arm.webp":"48375216","img/plaster_dif.webp":"b397bac2","img/plaster_nor.webp":"97aded93","img/rider_cloth.webp":"2c4ce2af","img/rider_cloth_n.webp":"3a83c9de","img/rider_hair.webp":"6c365e97","img/rider_skin.webp":"2c8e1c24","img/sand_arm.webp":"8a0377d6","img/sand_dif.webp":"a91a4ccc","img/sand_nor.webp":"af897c61","img/sky_bld_aux.webp":"79732382","img/sky_bld_color.webp":"e3a19b96","img/sky_evening.webp":"b1eca257","img/sky_evening_s.webp":"9bc4d13c","img/sky_morning.webp":"8dac02e5","img/sky_morning_s.webp":"f3562836","img/thatch_arm.webp":"ede078c1","img/thatch_dif.webp":"074c5511","img/thatch_nor.webp":"89d42940","img/tree_atlas.webp":"c0a87729","img/wall_arm.webp":"293931a1","img/wall_dif.webp":"3f62d5f7","img/wall_nor.webp":"f4b13f86","img/water_n.webp":"cfb103e2"};window.BOOZ_LATE=["crowd.js"];</script>
 <script defer src="/assets/three.min.js?v=91787256"></script>
-<script defer src="look/look.js?v=0c1290f4"></script>
+<script defer src="look/look.js?v=33cc422a"></script>
 <script defer src="look/light.js?v=937f5e4e"></script>
 <script defer src="look/surfaces.js?v=27a00ddd"></script>
 <script defer src="look/water.js?v=6fa56212"></script>
@@ -8593,7 +8593,7 @@ function animate(now){
     playerBlob.rotation.z=-playerMesh.rotation.y+0.7;
     /* paused: scene is frozen, render at ~20fps for settings changes only */
     if(!paused||(++pauseFrames%3===0)){
-      renderer.render(scene,camera);
+      if(!(window.BoozLook&&BoozLook.hold))renderer.render(scene,camera);
       renderErrors=0;
       if(perfBox){
         perfTimer+=rawDt;

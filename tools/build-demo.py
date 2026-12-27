@@ -54,6 +54,8 @@ if(window.BoozLook&&!/[?&]look=classic/.test(location.search))BoozLook.install(L
 /* ================= main loop ================= */""")
 sub("    updateCulling();\n    if(goldenMesh.visible){",
     "    updateCulling();\n    if(window.BoozLook&&BoozLook.update)BoozLook.update(animDt,tAnim);\n    if(goldenMesh.visible){")
+# hold drawing while the look kit prepares its materials
+sub("      renderer.render(scene,camera);\n      renderErrors=0;", "      if(!(window.BoozLook&&BoozLook.hold))renderer.render(scene,camera);\n      renderErrors=0;")
 # bell mission: count each person or rider who hears the bell once per ride
 sub("if(o.person&&o.d>P.d&&o.d<P.d+42){o.yieldT=2.6;o.alert=1;}",
     "if(o.person&&o.d>P.d&&o.d<P.d+42){o.yieldT=2.6;o.alert=1;(P.rung=P.rung||new Set()).add(o);}")
