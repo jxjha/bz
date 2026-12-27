@@ -117,4 +117,12 @@ if n != 1: raise SystemExit(f'service worker registration found {n}x')
 sub('href="/manifest.webmanifest"', 'href="manifest.webmanifest"')
 (ROOT / 'demo').mkdir(exist_ok=True)
 (ROOT / 'demo' / 'index.html').write_text(s, encoding='utf-8')
+# offline list: every published look file (tracked ones, so none can be missing)
+import subprocess, json
+files = subprocess.run(['git', 'ls-files', 'demo/look'], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split()
+files = ['manifest.webmanifest'] + sorted(f[5:] for f in files)
+sw = ROOT / 'demo' / 'sw.js'
+t, n = re.subn(r'var FILES=\[.*?\];', 'var FILES=' + json.dumps(files, separators=(',', ':')) + ';', sw.read_text(encoding='utf-8'))
+if n != 1: raise SystemExit('demo/sw.js: FILES list not found')
+sw.write_text(t, encoding='utf-8')
 print('demo/index.html written')

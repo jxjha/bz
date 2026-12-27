@@ -4,10 +4,8 @@
    page itself network-first with a cache fallback, so a repeat visit
    loads fast and keeps working on a flaky connection. Bump VERSION
    whenever the shell changes so old caches are dropped on activate. */
-var VERSION = 'booz-ride-v4';
+var VERSION = 'booz-ride-v5';
 var SHELL = [
-  '/',
-  '/index.html',
   '/assets/three.min.js',
   '/manifest.webmanifest',
   '/icon-192.png',
@@ -41,16 +39,14 @@ self.addEventListener('fetch', function (event) {
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
 
-  /* Page navigations: fresh copy when online, cached shell offline. */
+  /* The main address forwards to the game at /demo/, which keeps its own
+     offline copy. Offline, send the rider there directly. /?classic=1 opens
+     the earlier look and needs a connection. */
   if (req.mode === 'navigate') {
     event.respondWith(
-      fetch(req)
-        .then(function (res) {
-          var copy = res.clone();
-          caches.open(VERSION).then(function (cache) { cache.put('/', copy); });
-          return res;
-        })
-        .catch(function () { return caches.match('/'); })
+      fetch(req).catch(function () {
+        return url.pathname.indexOf('/demo') === 0 ? Response.error() : Response.redirect('/demo/', 302);
+      })
     );
     return;
   }

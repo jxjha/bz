@@ -26,10 +26,10 @@
       "type": "image/png"
     }
   ],
-  "id": "/demo/",
-  "name": "BOOZ Ride — Graphics Preview",
-  "scope": "/demo/",
-  "short_name": "BOOZ Preview",
+  "id": "/",
+  "name": "BOOZ — Ride the City",
+  "scope": "/",
+  "short_name": "BOOZ Ride",
   "start_url": "/demo/",
   "theme_color": "#1d1026"
 }

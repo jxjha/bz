@@ -1,5 +1,18 @@
 {
   "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/",
+      "missing": [
+        {
+          "type": "query",
+          "key": "classic"
+        }
+      ],
+      "destination": "/demo/",
+      "permanent": false
+    }
+  ],
   "headers": [
     {
       "headers": [
