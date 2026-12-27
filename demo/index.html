@@ -185,6 +185,17 @@ button:active{transform:translateY(1px) scale(.99)}
   letter-spacing:.18em;font-size:10px;margin-top:2px;opacity:.85}
 .loc-btn.sel{background:linear-gradient(180deg,#2ea8d8,#14749e);color:#fff;
   box-shadow:0 6px 16px rgba(53,196,242,.35)}
+.loc-btn.locked{color:#8f959d;background:rgba(255,255,255,.04);opacity:.55;
+  filter:grayscale(1);cursor:not-allowed}
+.loc-btn.locked small{letter-spacing:.3em}
+#lockMsg{position:fixed;left:50%;top:calc(var(--safe-t) + 104px);z-index:12;
+  transform:translateX(-50%) translateY(-6px);max-width:calc(100vw - 32px);
+  background:rgba(24,14,34,.88);border:1px solid var(--line);border-radius:99px;
+  padding:10px 18px;font-weight:800;font-size:14px;color:#fff;text-align:center;
+  opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;
+  backdrop-filter:blur(8px)}
+#lockMsg.on{opacity:1;transform:translateX(-50%) translateY(0)}
+#lockMsg b{color:var(--orange2)}
 #modeRow{--carousel-gap:6px;gap:6px;margin-top:9px;
   background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:16px;padding:5px;
   scroll-padding:0 5px}
@@ -211,9 +222,9 @@ button:active{transform:translateY(1px) scale(.99)}
 /* colour row is capped at 3.5 swatches wide so the 4th always peeks */
 #colorRow{--carousel-gap:8px;gap:8px;flex:0 1 calc(3.5*38px + 3*8px + 10px);min-width:0;
   padding:5px;scroll-padding:0 5px}
-.color-btn{width:38px;height:38px;border-radius:50%;border:3px solid transparent;flex:none;padding:0}
+.color-btn{width:38px;height:38px;border-radius:50%;border:3px solid rgba(255,255,255,.35);flex:none;padding:0}
 #colorRow .color-btn{width:auto;height:auto;aspect-ratio:1}
-.color-btn.sel{border-color:#fff;transform:scale(1.12)}
+.color-btn.sel{border-color:var(--orange2);transform:scale(1.12)}
 .control-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .toggle-btn{min-height:52px;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid var(--line);
   font-weight:800;font-size:13.5px;padding:8px 10px;text-align:left;line-height:1.25;color:var(--ink)}
@@ -378,7 +389,8 @@ button:active{transform:translateY(1px) scale(.99)}
 <div id="gl" aria-label="3D scooter ride along Sabarmati Riverfront, Ahmedabad, passing Atal Bridge"></div>
 <style>#gl{background:#c98d76 center/cover no-repeat}#gl canvas{opacity:0;transition:opacity .45s}#gl.on canvas{opacity:1}#locRow{min-height:62px}#modelRow{min-height:74px}</style>
 <script>(function(){var S={"atal":"look/img/still_atal.webp?v=78807668","devka":"look/img/still_devka.webp?v=735f02ca","expo":"look/img/still_expo.webp?v=2d3aced2","kankaria":"look/img/still_kankaria.webp?v=ec4cf410","nadabet":"look/img/still_nadabet.webp?v=b415e9da","nagoa":"look/img/still_nagoa.webp?v=23fe325a","parul":"look/img/still_parul.webp?v=f2ecd720","sabarmati":"look/img/still_sabarmati.webp?v=726caedd"},l=(/[?&]level=(\w+)/.exec(location.search)||[])[1];
-window.BOOZ_STILL=S;try{l=l||JSON.parse(localStorage.getItem('booz-ride-v1')||'{}').level;}catch(e){}
+window.BOOZ_STILL=S;try{l=l||JSON.parse(localStorage.getItem('booz-ride-v1')||'{}').level;
+if(['sabarmati','kankaria','nagoa'].indexOf(l)<0&&!(JSON.parse(localStorage.getItem('booz-missions-v1')||'{}').stars>0))l='sabarmati';}catch(e){}
 document.getElementById('gl').style.backgroundImage='url('+(S[l]||S.sabarmati)+')';})();</script>
 <div id="grade"></div>
 <div id="speedFx"></div>
@@ -410,6 +422,7 @@ document.getElementById('gl').style.backgroundImage='url('+(S[l]||S.sabarmati)+'
   <button id="recenterBtn">◎ RECENTER TILT</button>
   <button class="ride-btn" id="brakeBtn" aria-label="Hold to brake">BRAKE</button>
 </div>
+<div id="lockMsg" role="status" aria-live="polite"></div>
 <div id="countdown"></div>
 <div id="pauseMenu" class="hidden" role="dialog" aria-label="Paused — camera, controls, sound and settings">
   <div class="card">
@@ -564,10 +577,72 @@ document.getElementById('gl').style.backgroundImage='url('+(S[l]||S.sabarmati)+'
 <script defer src="look/landmarks.js?v=aa8e0076"></script>
 <script defer src="look/rider.js?v=f9ceec37"></script>
 <script defer src="look/fuse.js?v=f2cc0029"></script>
-<script defer src="look/nagoa.js?v=77234c9b"></script>
 <script defer src="look/route.js?v=ecbeecb1"></script>
 <script defer src="look/festival.js?v=26c44af4"></script>
-<script defer src="look/missions.js?v=054dedc9"></script>
+<script defer src="look/missions.js?v=d25c78ca"></script>
+<script>
+/* Sequential location loading: Sabarmati, Kankaria and Nagoa load first,
+   ONE at a time after first paint. The locked spots (Expo, Parul,
+   Nadabet, Devka, Atal) do not load at all until one mission is finished
+   and they unlock — then they queue up the same way. Tapping an unlocked
+   location moves its pending items to the front of the queue. */
+(function(){
+var V=window.BOOZ_V||{},S=window.BOOZ_STILL||{};
+function js(f,v){return {src:'look/'+f+(v?'?v='+v:'')};}
+function still(id){return S[id]?{img:S[id]}:null;}
+var byLoc={
+ expo:[js('kit.js',V['kit.js']),js('expo.js',V['expo.js']),still('expo')],
+ kankaria:[still('kankaria')],
+ sabarmati:[still('sabarmati')],
+ parul:[js('kit.js',V['kit.js']),js('parul.js',V['parul.js']),still('parul')],
+ nagoa:[js('nagoa.js','77234c9b'),still('nagoa')],
+ nadabet:[js('kit.js',V['kit.js']),js('nadabet.js',V['nadabet.js']),still('nadabet')],
+ devka:[still('devka')],
+ atal:[still('atal')]
+};
+var OPEN=['sabarmati','kankaria','nagoa'];
+var order=OPEN.concat(['expo','parul','nadabet','devka','atal']);
+function unlocked(){try{return JSON.parse(localStorage.getItem('booz-missions-v1')||'{}').stars>0;}catch(e){return false;}}
+var cur=(/[?&]level=(\w+)/.exec(location.search)||[])[1];
+try{cur=cur||JSON.parse(localStorage.getItem('booz-ride-v1')||'{}').level;}catch(e){}
+if(byLoc[cur]&&(OPEN.indexOf(cur)>=0||unlocked()))
+  order=[cur].concat(order.filter(function(x){return x!==cur;}));
+var queue=[],seen={};
+function push(item,loc){if(!item)return;var k=item.src||item.img;if(seen[k])return;seen[k]=1;item.loc=loc;queue.push(item);}
+function queueLocs(locs){locs.forEach(function(loc){byLoc[loc].forEach(function(it){push(it,loc);});});}
+queueLocs(unlocked()?order:order.filter(function(x){return OPEN.indexOf(x)>=0;}));
+var busy=false;
+function next(){
+  var item=queue.shift();
+  if(!item){busy=false;window.__boozSeqDone=true;
+    try{document.dispatchEvent(new Event('booz-seq-done'));}catch(e){}
+    return;}
+  busy=true;
+  var done=function(){setTimeout(next,60);}; /* yield between locations */
+  if(item.src){
+    var e=document.createElement('script');e.src=item.src;e.onload=done;e.onerror=done;
+    document.head.appendChild(e);
+  }else{
+    var im=new Image();im.onload=done;im.onerror=done;im.src=item.img;
+  }
+}
+function start(){if(!busy&&queue.length)next();}
+document.addEventListener('click',function(e){
+  var b=e.target&&e.target.closest?e.target.closest('.loc-btn'):null;
+  if(!b)return;var loc=b.getAttribute('data-level');
+  var front=queue.filter(function(it){return it.loc===loc;});
+  if(front.length){queue=front.concat(queue.filter(function(it){return it.loc!==loc;}));start();}
+},true);
+document.addEventListener('booz-mission-done',function(){
+  queueLocs(order);start(); /* locked spots unlock + load in the background */
+});
+/* wait for the deferred core modules (BoozLook) before queueing */
+function arm(){if(window.requestIdleCallback)requestIdleCallback(start,{timeout:2500});
+else setTimeout(start,1200);}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',arm);
+else arm();
+})();
+</script>
 <script>
 (function(){
 "use strict";
@@ -587,20 +662,23 @@ var MODELS=[
  {id:'gov1',name:'Go V1',trait:'Sky blue · Eco/Drive/Sport',css:'#7ec8f2',deck:0x7ec8f2,stem:0x191d22,brace:0x7ec8f2,fork:0x191d22,accent:0x7ec8f2,maxSpeed:26,accel:12,steer:1.05,stable:.7,kmh:24,wheel:.30,modes:true},
  {id:'lile',name:'Lil E',trait:'EMotorad campus · slim + low',css:'#f04e23',deck:0xf04e23,stem:0x191d22,brace:0xf04e23,fork:0x191d22,accent:0xffffff,maxSpeed:20,accel:9.5,steer:1.1,stable:.8,kmh:20,wheel:.26,slim:true}
 ];
+/* Sabarmati, Kankaria and Nagoa first (open from the start, loaded
+   first); the rest are grey + locked until one mission is finished */
+var OPEN_LOCS={sabarmati:1,kankaria:1,nagoa:1};
 var LOCATIONS=[
  {id:'sabarmati',name:'Sabarmati Riverfront',seal:'SABAR MATI',note:'Stone slabs · sunset pop',playable:true},
  {id:'kankaria',name:'Kankaria Lakefront',seal:'KANKA RIA',note:'Terracotta pavers · garba groove',playable:true},
+ {id:'nagoa',name:'Nagoa Beach, Diu',seal:'NAGOA BEACH',note:'Hoka palms · island calypso',playable:true},
+ {id:'expo',name:'Vibrant Gujarat Expo',seal:'VIBRANT GJ',note:'VIP shuttle through the crowds',playable:true},
+ {id:'parul',name:'Parul University',seal:'PARUL UNI',note:'Campus rush between lectures',playable:true},
+ {id:'nadabet',name:'Nadabet Seema Darshan',seal:'NADA BET',note:'White salt desert · steady drums',playable:true}, /* built in the look kit: tools/places.json */
  {id:'devka',name:'Devka Beach',seal:'DEVKA BEACH',note:'Wave mosaic · beach marimba',playable:true},
  {id:'atal',name:'Atal Sarovar, Rajkot',seal:'ATAL SAROVAR',note:'Lotus band · tabla folk-pop',playable:true},
- {id:'nagoa',name:'Nagoa Beach, Diu',seal:'NAGOA BEACH',note:'Hoka palms · island calypso',playable:true},
  {id:'unity',name:'Statue of Unity',seal:'STATUE UNITY',note:'Sandstone axis · ceremonial strings',playable:false,hidden:true}, /* hidden for now, code kept */
- {id:'parul',name:'Parul University',seal:'PARUL UNI',note:'Campus rush between lectures',playable:true},
- {id:'expo',name:'Vibrant Gujarat Expo',seal:'VIBRANT GJ',note:'VIP shuttle through the crowds',playable:true},
- {id:'nadabet',name:'Nadabet Seema Darshan',seal:'NADA BET',note:'White salt desert · steady drums',playable:true}, /* built in the look kit: tools/places.json */
  {id:'resort',name:'Resort Escape',seal:'RESORT',note:'Elite guest sunset tour',playable:false}
 ];
-var COLORS=[{css:'#f04e12',hex:0xf04e12},{css:'#35c4f2',hex:0x35c4f2},{css:'#ffd700',hex:0xffd700},
-            {css:'#ff3d7f',hex:0xff3d7f},{css:'#2ee6a8',hex:0x2ee6a8}];
+var COLORS=[{css:'#1b6fd1',hex:0x1b6fd1,name:'Blue'},{css:'#f04e12',hex:0xf04e12,name:'Orange'},
+            {css:'#ffffff',hex:0xffffff,name:'White'}];
 var TRACK=1500,BRIDGE_D=620;
 /* LEVEL: 'sabarmati' linear riverfront sprint, 'kankaria' full lake loop.
    Both share the same d (metres along route) / lat (metres right of centre)
@@ -626,9 +704,12 @@ function goldenHintText(){
 }
 
 /* ================= save ================= */
-var save={name:'',color:0,model:'gov1',best:0,stamps:[],rewardDate:'',rewardCode:'',rewardMinutes:0,
+var save={name:'',color:1,model:'gov1',best:0,stamps:[],rewardDate:'',rewardCode:'',rewardMinutes:0,
           goldenDate:'',tilt:false,sens:'normal',fpv:false,modeIdx:1,level:'sabarmati'};
 try{var raw=localStorage.getItem('booz-ride-v1');if(raw)save=Object.assign(save,JSON.parse(raw));}catch(e){}
+/* colour list is now blue/orange/white: map an old saved index across */
+if(save.colorV!==2){save.color=[1,0,2,1,1][save.color]!=null?[1,0,2,1,1][save.color]:1;save.colorV=2;}
+if(!(save.color>=0&&save.color<COLORS.length))save.color=1;
 function persist(){try{localStorage.setItem('booz-ride-v1',JSON.stringify(save));}catch(e){}}
 
 /* ================= audio: buses, motor, wind, tyre, crowd, river, birds ================= */
@@ -3833,7 +3914,7 @@ var traffic=[];
 (function spawnTraffic(){
   var plan=[ /* d, lane, cruise m/s, model, colour */
     [300,-2.4,8.2,0,0],[520,2.6,9.4,2,1],[740,-1.2,7.6,1,2],
-    [960,3.1,10.2,3,4],[1170,-3.0,8.8,2,3],[1360,1.4,9.0,0,1]];
+    [960,3.1,10.2,3,0],[1170,-3.0,8.8,2,2],[1360,1.4,9.0,0,1]];
   var idx=0;
   (function batch(){
     for(var k=0;k<2&&idx<plan.length;k++,idx++){
@@ -6870,7 +6951,7 @@ var model=MODELS.filter(function(m){return m.id===save.model;})[0]||MODELS[2];
 var playerMesh=null,ghostMesh=null,ghostData=null;
 var P={d:0,lat:0,speed:0,steer:0,lean:0,time:0,score:0,combo:1,rings:0,cleanTime:0,
        invuln:0,golden:false,modeIdx:1,braking:false,brakingInput:false,screech:0,accel:0,
-       skidDist:0,screechBuzz:0,record:[],recTimer:0,hits:0,near:0,overtakes:0,lastJoint:0,slowT:0,objectHits:0,penaltyPts:0,wallArm:true};
+       skidDist:0,screechBuzz:0,drift:0,driftVel:0,record:[],recTimer:0,hits:0,near:0,overtakes:0,lastJoint:0,slowT:0,objectHits:0,penaltyPts:0,wallArm:true};
 var MODES=[{name:'ECO',mult:.55},{name:'NORMAL',mult:.78},{name:'SPORT',mult:1}]; /* every ride, not just Go V1 */
 var keys={},dragging=false,dragX=0,steerTarget=0,shake=0,finished=false,gameOver=false,audioTick=0;
 var OBJECT_PENALTY=150; /* points lost per object hit: cone, tree, pole, wall, bench... */
@@ -6887,7 +6968,7 @@ function placePlayer(t,dtP){
   if(!playerMesh)return;
   var bob=state==='ride'?Math.sin(t*15)*0.014*Math.min(1,P.speed/14):Math.sin(t*1.6)*0.015;
   trackPosInto(playerMesh.position,P.d,P.lat,bob);
-  playerMesh.rotation.y=trackYaw(P.d)-P.steer*0.26;
+  playerMesh.rotation.y=trackYaw(P.d)-P.steer*0.26-(P.driftVel||0)*0.05; /* rear steps out in a drift */
   playerMesh.rotation.z=P.lean;
   var ud=playerMesh.userData;
   dtP=dtP||0; /* explicit frame dt: wheels/bell freeze while paused */
@@ -6991,7 +7072,7 @@ function setLevel(id,announce){
   });
   resetTraffic();
   skidPool.forEach(function(sk){sk.life=0;sk.mesh.visible=false;sk.mesh.position.y=-10;});
-  P.d=0;P.lat=0;P.speed=0;P.steer=0;P.lean=0;placePlayer(0);
+  P.d=0;P.lat=0;P.speed=0;P.steer=0;P.lean=0;P.drift=0;P.driftVel=0;placePlayer(0);
   aerialCam(0,0,0);camera.position.copy(_v1);_homeLook.copy(_v2);camera.lookAt(_homeLook);
   /* labels follow the spot */
   $('mastLoc').textContent=u?'STATUE OF UNITY · EKTA NAGAR':dv?'DEVKA BEACH · NAMO PATH':at?'ATAL SAROVAR · RAJKOT':ng?'NAGOA BEACH · SUNRISE':k?'KANKARIA LAKEFRONT · SUNSET LOOP':'SABARMATI RIVERFRONT · SUNSET';
@@ -7190,30 +7271,70 @@ $('goldenHint').innerHTML=goldenHintText();
 $('goldenMark').style.left=(GOLDEN.d/TRACK*100)+'%';
 $('bridgeMark').style.left=(BRIDGE_D/TRACK*100)+'%';
 var locRow=$('locRow');
-[['sabarmati','SABARMATI','RIVERFRONT'],['kankaria','KANKARIA','LAKE LOOP'],['devka','DEVKA','BEACH'],['atal','ATAL','SAROVAR'],['nagoa','NAGOA','BEACH · DIU']].concat(Object.keys(XLS).map(function(k){return [k,XLS[k].btn[0],XLS[k].btn[1]];})).forEach(function(cfg){
+/* Sabarmati, Kankaria and Nagoa first and open; the rest sit grey and
+   locked until one mission is finished (mission stars in storage). */
+function locUnlocked(id){
+  if(OPEN_LOCS[id])return true;
+  try{return JSON.parse(localStorage.getItem('booz-missions-v1')||'{}').stars>0;}
+  catch(e){return false;}
+}
+var lockMsgTimer=null;
+function showLockMsg(name){
+  var el=$('lockMsg');
+  el.innerHTML='<b>'+name+'</b> unlocks after you finish one mission';
+  el.classList.add('on');
+  clearTimeout(lockMsgTimer);
+  lockMsgTimer=setTimeout(function(){el.classList.remove('on');},2600);
+}
+function refreshLocLocks(){
+  locRow.querySelectorAll('.loc-btn').forEach(function(b){
+    var id=b.getAttribute('data-level'),locked=!locUnlocked(id);
+    b.classList.toggle('locked',locked);
+    b.setAttribute('aria-disabled',locked?'true':'false');
+    b.querySelector('small').textContent=locked?'LOCKED':b.getAttribute('data-sub');
+    b.setAttribute('aria-label',locked?
+      b.getAttribute('data-name')+', locked. Finish one mission to unlock.':
+      'Ride at '+b.getAttribute('data-name').toLowerCase());
+  });
+}
+document.addEventListener('booz-mission-done',refreshLocLocks);
+[['sabarmati','SABARMATI','RIVERFRONT'],['kankaria','KANKARIA','LAKE LOOP'],
+ ['nagoa','NAGOA','BEACH · DIU'],['expo','EXPO','GANDHINAGAR'],
+ ['parul','PARUL','UNIVERSITY'],['nadabet','NADABET','SALT DESERT'],
+ ['devka','DEVKA','BEACH'],['atal','ATAL','SAROVAR']].forEach(function(cfg){
   var b=document.createElement('button');
   b.className='loc-btn';b.setAttribute('data-level',cfg[0]);
-  b.setAttribute('aria-label','Ride at '+cfg[1].toLowerCase());
+  b.setAttribute('data-name',cfg[1]);b.setAttribute('data-sub',cfg[2]);
   b.innerHTML=cfg[1]+'<small>'+cfg[2]+'</small>';
   b.addEventListener('click',function(){
     initAudio();
+    if(!locUnlocked(cfg[0])){ /* grey + not selectable, just the message */
+      showLockMsg(cfg[1].charAt(0)+cfg[1].slice(1).toLowerCase());
+      if(navigator.vibrate)navigator.vibrate([12,40,12]);
+      return;
+    }
     if(LEVEL!==cfg[0])setLevel(cfg[0],true);
     if(navigator.vibrate)navigator.vibrate(10);
   });
   locRow.appendChild(b);
 });
+refreshLocLocks();
 /* initial level: ?level=devka for QA/share links, else remembered spot.
    Statue of Unity is hidden from the picker (code kept, ?level=unity
    still opens it for dev); a saved Unity selection falls back. */
 var _levelParam=new URLSearchParams(location.search).get('level');
-setLevel(_levelParam||(save.level==='unity'?'sabarmati':save.level)||'sabarmati',false);
+var _startLevel=_levelParam||save.level||'sabarmati';
+if(_startLevel!=='unity'&&!locUnlocked(_startLevel))_startLevel='sabarmati';
+setLevel(_startLevel==='unity'&&_levelParam!=='unity'?'sabarmati':_startLevel,false);
 var modelRow=$('modelRow');
-MODELS.forEach(function(m){
+/* picker order left to right by top speed: slowest first, fastest last
+   (MODELS itself stays put — traffic plans index into it) */
+MODELS.slice().sort(function(a,b){return (a.kmh-b.kmh)||(a.maxSpeed-b.maxSpeed);}).forEach(function(m){
   var b=document.createElement('button');
   b.className='model-btn'+(m.id===model.id?' sel':'');
-  b.setAttribute('aria-label',m.name+' — '+m.trait);
+  b.setAttribute('aria-label',m.name+', top speed '+m.kmh+' km/h — '+m.trait);
   b.innerHTML='<div class="swatch" style="background:'+m.css+'"></div><div class="mname">'+m.name+
-    '</div><div class="mspeed">'+m.kmh+' KM/H</div>';
+    '</div><div class="mspeed">TOP '+m.kmh+' KM/H</div>';
   b.addEventListener('click',function(){
     initAudio();model=m;save.model=m.id;persist();
     modelRow.querySelectorAll('.model-btn').forEach(function(x){x.classList.remove('sel');});
@@ -7249,7 +7370,7 @@ var colorRow=$('colorRow');
 COLORS.forEach(function(c,i){
   var b=document.createElement('button');
   b.className='color-btn'+(i===save.color?' sel':'');
-  b.style.background=c.css;b.setAttribute('aria-label','Scooter colour');
+  b.style.background=c.css;b.setAttribute('aria-label','Scooter colour '+c.name);
   b.addEventListener('click',function(){
     initAudio();save.color=i;persist();
     colorRow.querySelectorAll('.color-btn').forEach(function(x){x.classList.remove('sel');});
@@ -7412,7 +7533,7 @@ try{
 function resetRide(){
   P={d:0,lat:0,speed:0,steer:0,lean:0,time:0,score:0,combo:1,rings:0,cleanTime:0,
      invuln:0,golden:false,modeIdx:(save.modeIdx==null?1:save.modeIdx),
-     braking:false,brakingInput:false,screech:0,accel:0,skidDist:0,screechBuzz:0,
+     braking:false,brakingInput:false,screech:0,accel:0,skidDist:0,screechBuzz:0,drift:0,driftVel:0,
      record:[],recTimer:0,hits:0,near:0,overtakes:0,lastJoint:0,slowT:0,objectHits:0,penaltyPts:0,wallArm:true};
   finished=false;gameOver=false;steerTarget=0;shake=0;
   $('scoreVal').classList.remove('penalty');$('speedBox').classList.remove('slowed');
@@ -7855,6 +7976,7 @@ function renderPassport(){
     div.className='stamp '+(earned?'earned':'locked');
     div.innerHTML='<div class="seal">'+loc.seal.replace(' ','<br>')+'</div><h3>'+loc.name+'</h3><p>'+
       loc.note+(earned?'<br><b style="color:#7adfff">Stamp earned</b>':
+      !locUnlocked(loc.id)?'<br>Locked — finish one mission to unlock':
       loc.playable?'<br>Finish the ride to earn it':'<br>Coming soon — ride it in real life first')+'</p>';
     grid.appendChild(div);
   });
@@ -7941,7 +8063,7 @@ $('pauseBtn').addEventListener('click',function(){
 });
 $('resumeBtn').addEventListener('click',function(){setPaused(false);});
 $('exitRaceBtn').addEventListener('click',function(){
-  state='home';P.d=0;P.lat=0;P.speed=0;P.steer=0;P.lean=0;placePlayer(0);
+  state='home';P.d=0;P.lat=0;P.speed=0;P.steer=0;P.lean=0;P.drift=0;P.driftVel=0;placePlayer(0);
   $('pauseMenu').classList.add('hidden');
   $('pauseBtn').textContent='❚❚';
   $('hud').classList.remove('on');
@@ -7960,7 +8082,7 @@ $('rideBtn').addEventListener('click',startRide);
 $('againBtn').addEventListener('click',startRide);
 $('crashAgainBtn').addEventListener('click',startRide);
 function goHomeFromSheet(){
-  state='home';gameOver=false;P.d=0;P.lat=0;P.speed=0;P.steer=0;P.lean=0;placePlayer(0);
+  state='home';gameOver=false;P.d=0;P.lat=0;P.speed=0;P.steer=0;P.lean=0;P.drift=0;P.driftVel=0;placePlayer(0);
   $('finishSheet').classList.add('hidden');
   $('gameOverSheet').classList.add('hidden');
   $('homeSheet').classList.remove('hidden');applyHomeSheet(homeSheetStop,false);
@@ -8037,7 +8159,23 @@ function stepRide(dt,t){
   }
   else steerTarget*=Math.pow(0.02,dt);
   P.steer+=(steerTarget-P.steer)*Math.min(1,dt*7);
-  var latVel=P.steer*model.steer*7.5*(0.35+0.65*Math.min(1,P.speed/16));
+  /* drift on sharp turns: hard steering at speed breaks the rear loose —
+     the scooter yaws into the turn, slides sideways with momentum that
+     outlasts the steering input, scrubs a little speed, and leaves the
+     screech/skid marks below. Gentle steering never drifts; drifting
+     into a wall is still an object hit. */
+  var sharp=Math.max(0,(Math.abs(P.steer)-0.6)/0.4)*
+            Math.max(0,(P.speed/model.maxSpeed-0.42)/0.58);
+  P.drift+=((sharp>0.12?Math.min(1,sharp*1.7):0)-P.drift)*
+            Math.min(1,dt*(sharp>0.12?5:2.2));
+  if(P.drift>0.05){
+    P.driftVel+=P.steer*P.drift*5*dt;
+    P.speed=Math.max(4,P.speed-P.drift*3.2*dt);
+  }
+  P.driftVel*=Math.pow(0.1,dt); /* grip returns */
+  if(Math.abs(P.driftVel)<0.02)P.driftVel=0;
+  var latVel=P.steer*model.steer*7.5*(0.35+0.65*Math.min(1,P.speed/16))*
+             (1+P.drift*0.12)+P.driftVel;
   P.lat+=latVel*dt;
   /* the lane edge is a wall now, not an invisible clamp: gentle contact
      slides along it, ramming it at lateral speed is an object hit
@@ -8058,7 +8196,7 @@ function stepRide(dt,t){
     }else P.lat=wb.min;
   }
   var wobble=(1-model.stable)*Math.sin(t*9)*0.028*Math.min(1,P.speed/18);
-  P.lean+=((-P.steer*0.4+wobble)-P.lean)*Math.min(1,dt*8);
+  P.lean+=((-P.steer*0.4-P.driftVel*0.035+wobble)-P.lean)*Math.min(1,dt*8);
 
   /* tyre screech from grip demand: hard braking, or a sudden/hard turn
      at speed. Normal steering and gentle braking stay quiet. */
@@ -8070,7 +8208,7 @@ function stepRide(dt,t){
   var hardTurn=clamp01((Math.abs(P.steer)-0.58)/0.42)*clamp01((sfRide-0.36)/0.5);
   var suddenTurn=clamp01((steerRate-1.5)/3.0)*clamp01((sfRide-0.3)/0.5)*
     clamp01(Math.abs(P.steer)/0.65);
-  var turnScreech=Math.max(hardTurn*0.9,suddenTurn);
+  var turnScreech=Math.max(hardTurn*0.9,suddenTurn,P.drift*0.92);
   P.screech=Math.max(brakeScreech,turnScreech);
   setScreech(P.screech>0.12?P.screech:0);
   /* tyre rubbing on the stone: audible scrub from any real braking at
@@ -8580,9 +8718,15 @@ else bootAfterPaint();
   function showBar(){if(!standalone&&!dismissed)bar.classList.add('on');}
   function hideBar(){bar.classList.remove('on');}
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
-    window.addEventListener('load',function(){setTimeout(function(){
-      navigator.serviceWorker.register('sw.js', {scope:'./'}).catch(function(){});navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(function(){});},6000);
-    });
+    /* register only after sequential location loading has finished, so
+       the (also sequential) offline precache never competes with it */
+    var registerSW=function(){setTimeout(function(){
+      navigator.serviceWorker.register('sw.js',{scope:'./'});navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(function(){});},15000);};
+    if(window.__boozSeqDone)registerSW();
+    else{
+      document.addEventListener('booz-seq-done',registerSW,{once:true});
+      setTimeout(registerSW,90000); /* fallback if the queue stalls */
+    }
   }
   window.addEventListener('beforeinstallprompt',function(e){
     e.preventDefault();deferred=e;showBar();

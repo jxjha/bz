@@ -1,45 +1,47 @@
-/* Small missions: three goals per ride. Finishing one earns stars and brings
-   in the next. Stars never change score, demo minutes or ghost races, so
-   every ride stays comparable. A button in the top bar opens the list and
-   pauses the ride; × closes it and rides on. Also on the end sheets.
+/* Missions: always exactly three, one per category — Bell, Overtake,
+   Rings. Never two of a kind (no 3-bell + 9-bell in the same set):
+   finishing one brings in the next target of that same category only.
+   Stars never change score, demo minutes or ghost races. The first
+   finished mission also unlocks the grey locations. A button in the top
+   bar opens the list and pauses the ride; × closes it and rides on.
    Cost: DOM only, no draw calls. */
 BoozLook.add('missions',function(L){
 'use strict';
-var KEY='booz-missions-v1',S={stars:0,active:[],next:0,festDay:''};
+var KEY='booz-missions-v1',S={stars:0,active:[],next:{}};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){}
 function keep(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
-/* n: target, get: progress this ride. end:true is judged at the dock only. */
+/* cat: bell | over | rings — one active mission per category, always.
+   n: target, get: progress this ride. Tiers cycle within a category. */
 var M=[
- {id:'bell5',t:'Ring the bell for 5 people',n:5,s:1,get:function(P){return P.rung?P.rung.size:0;}},
- {id:'rings4',t:'Ride through 4 photo rings',n:4,s:1,get:function(P){return P.rings;}},
- {id:'over2',t:'Make 2 clean overtakes',n:2,s:1,get:function(P){return P.overtakes;}},
- {id:'combo5',t:'Reach combo ×5',n:5,s:1,get:function(P){return P.combo;}},
- {id:'far700',t:'Ride 700 m without hitting anything',n:700,s:1,unit:' m',get:function(P){return Math.floor(P.d-R.lastHit);}},
- {id:'dock',t:'Finish the ride',n:1,s:1,end:true,get:function(){return 1;}},
- {id:'rings6',t:'Ride through 6 photo rings',n:6,s:2,get:function(P){return P.rings;}},
- {id:'bell9',t:'Ring the bell for 9 people',n:9,s:2,get:function(P){return P.rung?P.rung.size:0;}},
- {id:'gold',t:'Find the golden scooter',n:1,s:2,get:function(P){return P.golden?1:0;}},
- {id:'over3',t:'Make 3 clean overtakes',n:3,s:2,get:function(P){return P.overtakes;}},
- {id:'clean',t:'Finish without hitting anything',n:1,s:2,end:true,get:function(P){return P.objectHits?0:1;}},
- {id:'eco',t:'Finish a whole ride in Eco',n:1,s:2,end:true,get:function(){return R.mode===0?1:0;}},
- {id:'combo8',t:'Reach combo ×8',n:8,s:3,get:function(P){return P.combo;}},
- {id:'park',t:'Dock with 85% precision',n:1,s:3,end:true,get:function(){var l=window._lastRun;return l&&l.dock>=85?1:0;}},
- {id:'rings8',t:'Ride through all 8 photo rings',n:8,s:3,get:function(P){return P.rings;}}];
+ {id:'bell3',cat:'bell',t:'Ring the bell for 3 people',n:3,s:1,get:function(P){return P.rung?P.rung.size:0;}},
+ {id:'bell6',cat:'bell',t:'Ring the bell for 6 people',n:6,s:2,get:function(P){return P.rung?P.rung.size:0;}},
+ {id:'bell9',cat:'bell',t:'Ring the bell for 9 people',n:9,s:3,get:function(P){return P.rung?P.rung.size:0;}},
+ {id:'over1',cat:'over',t:'Make 1 clean overtake',n:1,s:1,get:function(P){return P.overtakes;}},
+ {id:'over2',cat:'over',t:'Make 2 clean overtakes',n:2,s:2,get:function(P){return P.overtakes;}},
+ {id:'over3',cat:'over',t:'Make 3 clean overtakes',n:3,s:3,get:function(P){return P.overtakes;}},
+ {id:'rings3',cat:'rings',t:'Ride through 3 photo rings',n:3,s:1,get:function(P){return P.rings;}},
+ {id:'rings5',cat:'rings',t:'Ride through 5 photo rings',n:5,s:2,get:function(P){return P.rings;}},
+ {id:'rings8',cat:'rings',t:'Ride through all 8 photo rings',n:8,s:3,get:function(P){return P.rings;}}];
+var CATS=['bell','over','rings'];
 var by={};M.forEach(function(m){by[m.id]=m;});
 var RANK=[[0,'Learner'],[5,'City Rider'],[15,'Smooth Rider'],[30,'Street Star'],[60,'Booz Legend']];
 function rank(){var r=RANK[0];RANK.forEach(function(q){if(S.stars>=q[0])r=q;});return r[1];}
-var R={P:null,lastHit:0,hits:0,mode:null,done:{},list:[],ended:false};
+var R={P:null,done:{},list:[],ended:false};
+/* exactly one Bell, one Overtake, one Rings — in that order. An old
+   saved set (any other mix) is rebuilt category by category. */
 function fill(){
-  S.active=(Array.isArray(S.active)?S.active:[]).filter(function(i,k,a){return by[i]&&a.indexOf(i)===k;}).slice(0,3);
-  if(!(S.next>=0))S.next=0;
-  while(S.active.length<3){var m=M[S.next%M.length];S.next++;if(S.active.indexOf(m.id)<0)S.active.push(m.id);}
+  if(!S.next||typeof S.next!=='object')S.next={};
+  var kept=Array.isArray(S.active)?S.active:[];
+  S.active=CATS.map(function(cat){
+    var cur=kept.filter(function(i){return by[i]&&by[i].cat===cat;})[0];
+    if(cur)return cur;
+    var tiers=M.filter(function(m){return m.cat===cat;});
+    var idx=(S.next[cat]>=0?S.next[cat]:0)%tiers.length;
+    S.next[cat]=idx+1;
+    return tiers[idx].id;
+  });
 }
-function dayKey(){var d=new Date();return L.fest.id+d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate();}
-function list(){
-  var l=S.active.map(function(i){return by[i];});
-  if(L.fest&&(S.festDay!==dayKey()||R.done.fest))l.push({id:'fest',f:L.fest.id,t:'Collect 6 '+L.fest.item,n:6,s:2,get:function(){return L.fest?L.fest.got:0;}});
-  return l;
-}
+function list(){return S.active.map(function(i){return by[i];});}
 
 /* ---- UI ---- */
 var css=document.createElement('style');
@@ -67,9 +69,8 @@ function hold(){if(L.state()==='ride'){L.setPaused(true);document.getElementById
 function hide(){if(!open)return;open=false;sheet.classList.add('hidden');if(L.state()==='pause')L.setPaused(false);}
 btn.addEventListener('click',show);document.getElementById('missClose').addEventListener('click',hide);
 function stars(n){return '★★★'.slice(0,n);}
-function prune(){R.list=R.list.filter(function(m){return !m.f||R.done.fest||(L.fest&&L.fest.id===m.f);});}
-function rows(){var P=L.P();prune();
-  return R.list.map(function(m){var ok=R.done[m.id],v=Math.max(0,Math.min(m.n,m.end?0:m.get(P)));
+function rows(){var P=L.P();
+  return R.list.map(function(m){var ok=R.done[m.id],v=Math.max(0,Math.min(m.n,m.get(P)));
     return '<div class="miss'+(ok?' ok':'')+'"><span>'+(ok?'✓ ':'')+m.t+'</span><i>'+(ok||m.n===1?stars(m.s):v+'/'+m.n+(m.unit||''))+'</i></div>';}).join('');}
 function rankLine(){var nx=RANK.filter(function(q){return q[0]>S.stars;})[0];
   return '<div class="miss-rank"><b>★ '+S.stars+' · '+rank()+'</b>'+(nx?' · '+(nx[0]-S.stars)+' more for '+nx[1]:'')+'</div>';}
@@ -79,22 +80,24 @@ function pump(){if(!q.length){busy=false;return;}busy=true;pill.innerHTML=q.shif
   setTimeout(function(){pill.classList.remove('on');setTimeout(pump,320);},2100);}
 function win(m){
   if(R.done[m.id])return;
-  var was=rank();R.done[m.id]=1;S.stars+=m.s;
-  if(m.id==='fest')S.festDay=dayKey();else S.active.splice(S.active.indexOf(m.id),1);
+  var was=rank(),first=S.stars===0;
+  R.done[m.id]=1;S.stars+=m.s;
+  S.active.splice(S.active.indexOf(m.id),1); /* next ride: next tier, same category */
   keep();
-  if(m.end)return; /* shown on the finish sheet instead */
-  say('Mission done <b>'+stars(m.s)+'</b>');if(rank()!==was)say('New rank: <b>'+rank()+'</b>');
+  try{document.dispatchEvent(new Event('booz-mission-done'));}catch(e){}
+  say('Mission done <b>'+stars(m.s)+'</b>');
+  if(first)say('<b>New spots unlocked</b>');
+  if(rank()!==was)say('New rank: <b>'+rank()+'</b>');
   L.sfx.combo();
 }
 function begin(P){
   fill();keep();
-  R.P=P;R.lastHit=0;R.hits=0;R.mode=P.modeIdx;R.done={};R.ended=false;R.list=list();
+  R.P=P;R.done={};R.ended=false;R.list=list();
   q.length=0;count();
 }
 function end(){
-  R.ended=true;prune();
+  R.ended=true;
   var crashed=L.crashed(),b=document.getElementById(crashed?'crashBreakdown':'breakdown');
-  if(!crashed)R.list.forEach(function(m){if(m.end&&m.get(L.P())>=m.n)win(m);});
   var w=document.createElement('section');w.style.paddingTop='10px';w.innerHTML='<div class="pause-label" style="display:block;border:0;margin:0;padding:0 0 2px">MISSIONS</div>'+rows()+rankLine();
   [].forEach.call(w.querySelectorAll('div'),function(d){d.style.borderBottom='0';});
   b.appendChild(w);
@@ -109,10 +112,7 @@ return {update:function(dt,t){
   if(st==='count'&&P!==R.P)begin(P);
   if(P!==R.P)return;
   if(st==='ride'){
-    if(P.objectHits>R.hits){R.hits=P.objectHits;R.lastHit=P.d;}
-    if(P.modeIdx!==R.mode)R.mode=null; /* mode changed mid-ride */
-    prune();
-    for(var i=0;i<R.list.length;i++){var m=R.list[i];if(!m.end&&!R.done[m.id]&&m.get(P)>=m.n)win(m);}
+    for(var i=0;i<R.list.length;i++){var m=R.list[i];if(!R.done[m.id]&&m.get(P)>=m.n)win(m);}
     count();
   }
   if(st==='finish'&&!R.ended)end();
