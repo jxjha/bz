@@ -49,6 +49,7 @@ Do not run `tools/build-demo.py`. It rebuilds `demo/` from the earlier look and 
 - One coupon per mobile number per day is enforced by the database itself, as is single use.
 - `api/_lib/` holds shared code: `schema.sql` (tables and starting data), `core.js` (database, signing, limits), `auth.js` (staff sign-in).
 - `demo/play/rewards.js` holds coupons, sharing and admin mode. `demo/play/i18n.js` holds the Gujarati text.
+- Resort Escape has its own route: turns, heights, forks and ramps are in `demo/look/path.js`, the scenery in `demo/look/resort.js`. Night Glow is `demo/look/night.js`.
 - A place's 3D files download only when a player opens it. Nadabet, Parul University and the Expo keep their words and route data in `tools/places.json` and `demo/index.html`.
 
 Licences of third-party assets and code: [docs/ASSETS.md](docs/ASSETS.md).

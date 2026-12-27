@@ -150,7 +150,7 @@ function terms(){
 
 /* ================= challenge a friend: one short link ================= */
 function share(run){
-  var P=L.P(),ghost=P.record.map(function(s){return [Math.round(s.lat*100),Math.round(s.d)];}),out=SS.body;
+  var P=L.P(),ghost=P.record.map(function(s){return [Math.round(s.lat*100/(L.path()?3:1)),Math.round(s.d)];}),out=SS.body;
   out.innerHTML='<div class="rw plain" style="margin-top:14px">Making your link…</div>';SS.open();
   function show(link,text){
     out.innerHTML='<p style="font-size:14.5px;line-height:1.5;color:var(--muted)">Your friend rides the same place against your ghost.</p>'+
@@ -188,7 +188,12 @@ count('open');if(SHARE&&newPlayer)count('share_new');
    A manager opens a signed link from the admin app. The server turns it into a pass
    for this phone. Every place opens, and coupons are TEST coupons without limits.
    The pass is what the server trusts; unlocking places on the phone is worth nothing. */
+/* A branch preview on Vercel (or this computer) can open admin mode without the
+   database: places, Night Glow and "no crashes" only, no coupons. The public
+   site has a different address, so ?admin=preview does nothing there. */
+var PREVIEW=/^(localhost|127\.0\.0\.1)$|^booz-game-.+\.vercel\.app$/.test(location.hostname);
 function enter(link){
+  if(link==='preview'&&PREVIEW){store('booz-admin-v1',{name:'Preview',until:Date.now()+30*864e5});query.delete('admin');location.replace('/demo/'+(query.toString()?'?'+query:''));return;}
   history.replaceState(null,'','/demo/');note('<span>Opening admin mode…</span>',9000);
   api('pass',{link:link}).then(function(d){store('booz-admin-v1',{pass:d.pass,name:d.name,until:Date.now()+d.days*864e5});location.replace('/demo/');},
     function(e){note('<span>'+(e.error==='link_ended'?'This admin link has ended. Make a new one in the admin app.':say(e.error))+'</span>',6000);});
@@ -201,9 +206,9 @@ function adminPanel(){
   chip.id='adminChip';chip.textContent='ADMIN';chip.setAttribute('aria-label','Admin mode');document.body.appendChild(chip);
   function row(a,t,s,v){return '<button class="rw-row" data-a="'+a+'"><span>'+t+'<small>'+s+'</small></span>'+(v==null?'':'<i>'+(v?'ON':'OFF')+'</i>')+'</button>';}
   function render(){
-    AS.body.innerHTML='<p style="margin:12px 0 4px;font-size:14px;line-height:1.5;color:var(--muted)">Every place is open. Coupons made here are test coupons: no daily limit, no real ride, not counted in reports.</p>'+
-      row('win','Win a mission now','Opens the reward step without riding')+
-      row('golden','Golden coupon','Every win gives the Golden coupon',opt.golden)+
+    AS.body.innerHTML='<p style="margin:12px 0 4px;font-size:14px;line-height:1.5;color:var(--muted)">Every place is open. '+(ADMIN.pass?'Coupons made here are test coupons: no daily limit, no real ride, not counted in reports.':'This is a preview, so there are no coupons.')+'</p>'+
+      (ADMIN.pass?row('win','Win a mission now','Opens the reward step without riding')+
+      row('golden','Golden coupon','Every win gives the Golden coupon',opt.golden):'')+
       row('crash','No crashes','Ride through people without ending the ride',opt.crash)+
       row('reset','Start as a new player','Clears missions, stamps and best score on this phone')+
       row('leave','Leave admin mode','Back to the normal game');

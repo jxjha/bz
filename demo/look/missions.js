@@ -74,8 +74,11 @@ sheet.innerHTML='<div class="card"><h2 id="missTitle">Round 1 missions</h2><butt
 var open=false;
 function count(){var n=R.list.filter(function(m){return R.done[m.id];}).length,h='<small>ROUND '+R.round+'</small>'+n+'/3';if(btn.innerHTML!==h)btn.innerHTML=h;}
 function allOpen(){return S.unlocks>=3||!!(window.boozAdmin&&boozAdmin());}
+/* the last place is earned by riding clean, not by rounds */
+function openFoot(s){return boozLocOpen('resort')?'All spots unlocked'+s+'finish all 3 for the next round':
+  'Ride all 8 places without a hit'+s+'unlock <b>Resort Escape</b> ('+boozClean()+'/8)';}
 function unlockLine(){
-  if(allOpen())return '<div class="miss-rank">All spots unlocked — finish all 3 for the next round</div>';
+  if(allOpen())return '<div class="miss-rank">'+openFoot(' — ')+'</div>';
   return '<div class="miss-rank">Finish all 3 → unlock <b>'+UNLOCK_GROUPS[S.unlocks].join(' + ')+'</b></div>';
 }
 /* the round card in the briefing sheet: full objective lines */
@@ -86,7 +89,7 @@ function renderHome(){
     var ok=done[m.id];
     return '<div class="mc-obj'+(ok?' done':'')+'"><span>'+(ok?'✓ ':'○ ')+m.t+'</span><i>'+stars(m.s)+'</i></div>';
   }).join('');
-  var foot=allOpen()?'All spots unlocked · finish all 3 for the next round':
+  var foot=allOpen()?openFoot(' · '):
     'Finish all 3 → unlock <b>'+UNLOCK_GROUPS[S.unlocks].join(' + ')+'</b>';
   card.innerHTML='<div class="mc-head"><b>ROUND '+S.round+' · FINISH ALL 3</b><span>★ '+S.stars+'</span></div>'+
     '<div class="mc-row">'+objs+'</div><div class="mc-foot">'+foot+'</div>';

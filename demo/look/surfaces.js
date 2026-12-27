@@ -22,6 +22,7 @@ function scan(m,o){
       'vec4 bw=vec4(position,1.0);vec3 bn=normal;',
       '#ifdef USE_INSTANCING','bw=instanceMatrix*bw;bn=mat3(instanceMatrix)*bn;','#endif',
       'bw=modelMatrix*bw;bn=abs(mat3(modelMatrix)*bn);vWp=bw.xyz;',
+      o.uv?'float pd=uv.y;float pl=uv.x;vPath=vec3(pl,bw.y,pd);': /* metres carried by the strip itself */
       o.arc?'float pd=(atan(-bw.x,bw.z)+1.744186)*430.0;float pl=430.0-length(bw.xz);vPath=vec3(pl,bw.y,pd);':
       'float pd=-bw.z;float pl=bw.x-(sin(pd*0.0052)*9.0+sin(pd*0.0021+1.2)*5.0);vPath=vec3(pl,bw.y,pd);',
       'vec2 bu=(bn.y>bn.x&&bn.y>bn.z)?vec2(pl,pd):(bn.x>bn.z?vec2(pd,bw.y):vec2(pl,bw.y));',

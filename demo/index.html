@@ -405,12 +405,14 @@ button:active{transform:translateY(1px) scale(.99)}
 <body>
 <div id="gl" aria-label="3D scooter ride along Sabarmati Riverfront, Ahmedabad, passing Atal Bridge"></div>
 <style>#gl{background:#c98d76 center/cover no-repeat}#gl canvas{opacity:0;transition:opacity .45s}#gl.on canvas{opacity:1}#locRow{min-height:62px}#modelRow{min-height:74px}</style>
-<script>(function(){var S={"atal":"look/img/still_atal.webp?v=78807668","devka":"look/img/still_devka.webp?v=735f02ca","expo":"look/img/still_expo.webp?v=2d3aced2","kankaria":"look/img/still_kankaria.webp?v=ec4cf410","nadabet":"look/img/still_nadabet.webp?v=b415e9da","nagoa":"look/img/still_nagoa.webp?v=23fe325a","parul":"look/img/still_parul.webp?v=f2ecd720","sabarmati":"look/img/still_sabarmati.webp?v=726caedd"},l=(/[?&]level=(\w+)/.exec(location.search)||[])[1];
+<script>(function(){var S={"atal":"look/img/still_atal.webp?v=78807668","devka":"look/img/still_devka.webp?v=735f02ca","expo":"look/img/still_expo.webp?v=2d3aced2","kankaria":"look/img/still_kankaria.webp?v=ec4cf410","nadabet":"look/img/still_nadabet.webp?v=b415e9da","nagoa":"look/img/still_nagoa.webp?v=23fe325a","parul":"look/img/still_parul.webp?v=f2ecd720","resort":"look/img/still_resort.webp?v=93a21f8f","sabarmati":"look/img/still_sabarmati.webp?v=726caedd"},l=(/[?&]level=(\w+)/.exec(location.search)||[])[1];
 window.BOOZ_STILL=S;
 /* Mission rounds unlock spots in groups: finish all 3 objectives of
    Round 1 for Expo + Parul, Round 2 for Nadabet + Devka, Round 3 for
    Atal Sarovar. Saves from before rounds (stars, no unlock count)
-   keep everything they already had open. */
+   keep everything they already had open.
+   Resort Escape, the stunt round, is earned another way: one ride with
+   no hit at all in each of the eight city places. */
 window.BOOZ_LOC_ROUND={expo:1,parul:1,nadabet:2,devka:2,atal:3};
 window.boozUnlocks=function(){try{
   var m=JSON.parse(localStorage.getItem('booz-missions-v1')||'{}');
@@ -420,7 +422,11 @@ window.boozUnlocks=function(){try{
 var adminOn=false,guest=/[?&]s=\w{8}(&|$)/.test(location.search)?l:null;
 try{adminOn=(JSON.parse(localStorage.getItem('booz-admin-v1')||'{}').until||0)>Date.now();}catch(e){}
 window.boozAdmin=function(){return adminOn;};
+window.BOOZ_CLEAN=['sabarmati','kankaria','nagoa','expo','parul','nadabet','devka','atal'];
+window.boozClean=function(){try{var c=JSON.parse(localStorage.getItem('booz-ride-v1')||'{}').clean||{};
+  return window.BOOZ_CLEAN.filter(function(id){return c[id];}).length;}catch(e){return 0;}};
 window.boozLocOpen=function(id){
+  if(id==='resort')return adminOn||id===guest||window.boozClean()>=window.BOOZ_CLEAN.length;
   return adminOn||id===guest||['sabarmati','kankaria','nagoa'].indexOf(id)>=0||
     window.boozUnlocks()>=(window.BOOZ_LOC_ROUND[id]||99);
 };
@@ -611,11 +617,12 @@ document.getElementById('gl').style.backgroundImage='url('+(S[l]||S.sabarmati)+'
   <p>Your browser blocked WebGL, so the riverfront cannot load. Try opening this page in another browser — no install, no login, straight into the ride.</p>
 </div></div>
 
-<script>window.BOOZ_V={"crowd.js":"1965a6fc","expo.js":"455b09fc","img/crowd_atlas.webp":"a1c496ca","img/crowd_normal.webp":"24d8b22d","img/grass_arm.webp":"974d3523","img/grass_dif.webp":"62837080","img/grass_nor.webp":"5f6f25b2","img/lane_arm.webp":"a8281f56","img/lane_dif.webp":"8f0a4e86","img/lane_nor.webp":"f269d729","img/palmbark_arm.webp":"784b8c43","img/palmbark_dif.webp":"29458eda","img/palmbark_nor.webp":"5c14c3db","img/pave_arm.webp":"8ee1845d","img/pave_dif.webp":"9c467b68","img/pave_nor.webp":"9cb23708","img/plaster_arm.webp":"48375216","img/plaster_dif.webp":"b397bac2","img/plaster_nor.webp":"97aded93","img/rider_cloth.webp":"2c4ce2af","img/rider_cloth_n.webp":"3a83c9de","img/rider_hair.webp":"6c365e97","img/rider_skin.webp":"2c8e1c24","img/salt_arm.webp":"18c2e125","img/salt_dif.webp":"d8d7ecab","img/salt_nor.webp":"ff0cdbcd","img/sand_arm.webp":"8a0377d6","img/sand_dif.webp":"a91a4ccc","img/sand_nor.webp":"af897c61","img/sky_bld_aux.webp":"79732382","img/sky_bld_color.webp":"e3a19b96","img/sky_evening.webp":"b1eca257","img/sky_evening_s.webp":"9bc4d13c","img/sky_morning.webp":"8dac02e5","img/sky_morning_s.webp":"f3562836","img/still_atal.webp":"78807668","img/still_devka.webp":"735f02ca","img/still_expo.webp":"2d3aced2","img/still_kankaria.webp":"ec4cf410","img/still_nadabet.webp":"b415e9da","img/still_nagoa.webp":"23fe325a","img/still_parul.webp":"f2ecd720","img/still_sabarmati.webp":"726caedd","img/thatch_arm.webp":"ede078c1","img/thatch_dif.webp":"074c5511","img/thatch_nor.webp":"89d42940","img/tree_atlas.webp":"c0a87729","img/wall_arm.webp":"293931a1","img/wall_dif.webp":"3f62d5f7","img/wall_nor.webp":"f4b13f86","img/water_n.webp":"cfb103e2","kit.js":"66a58127","nadabet.js":"20cfb28f","parul.js":"3acbe8bb"};window.BOOZ_LATE=["crowd.js"];</script>
+<script>window.BOOZ_V={"crowd.js":"1965a6fc","expo.js":"455b09fc","img/crowd_atlas.webp":"a1c496ca","img/crowd_normal.webp":"24d8b22d","img/grass_arm.webp":"974d3523","img/grass_dif.webp":"62837080","img/grass_nor.webp":"5f6f25b2","img/lane_arm.webp":"a8281f56","img/lane_dif.webp":"8f0a4e86","img/lane_nor.webp":"f269d729","img/palmbark_arm.webp":"784b8c43","img/palmbark_dif.webp":"29458eda","img/palmbark_nor.webp":"5c14c3db","img/pave_arm.webp":"8ee1845d","img/pave_dif.webp":"9c467b68","img/pave_nor.webp":"9cb23708","img/plaster_arm.webp":"48375216","img/plaster_dif.webp":"b397bac2","img/plaster_nor.webp":"97aded93","img/rider_cloth.webp":"2c4ce2af","img/rider_cloth_n.webp":"3a83c9de","img/rider_hair.webp":"6c365e97","img/rider_skin.webp":"2c8e1c24","img/salt_arm.webp":"18c2e125","img/salt_dif.webp":"d8d7ecab","img/salt_nor.webp":"ff0cdbcd","img/sand_arm.webp":"8a0377d6","img/sand_dif.webp":"a91a4ccc","img/sand_nor.webp":"af897c61","img/sky_bld_aux.webp":"79732382","img/sky_bld_color.webp":"e3a19b96","img/sky_evening.webp":"b1eca257","img/sky_evening_s.webp":"9bc4d13c","img/sky_morning.webp":"8dac02e5","img/sky_morning_s.webp":"f3562836","img/still_atal.webp":"78807668","img/still_devka.webp":"735f02ca","img/still_expo.webp":"2d3aced2","img/still_kankaria.webp":"ec4cf410","img/still_nadabet.webp":"b415e9da","img/still_nagoa.webp":"23fe325a","img/still_parul.webp":"f2ecd720","img/still_resort.webp":"93a21f8f","img/still_sabarmati.webp":"726caedd","img/thatch_arm.webp":"ede078c1","img/thatch_dif.webp":"074c5511","img/thatch_nor.webp":"89d42940","img/tree_atlas.webp":"c0a87729","img/wall_arm.webp":"293931a1","img/wall_dif.webp":"3f62d5f7","img/wall_nor.webp":"f4b13f86","img/water_n.webp":"cfb103e2","kit.js":"09a5ed5f","nadabet.js":"20cfb28f","parul.js":"3acbe8bb","resort.js":"4dfee320"};window.BOOZ_LATE=["crowd.js"];</script>
 <script defer src="/assets/three.min.js?v=91787256"></script>
 <script defer src="look/look.js?v=5aa2d6af"></script>
+<script defer src="look/path.js?v=1350cecb"></script>
 <script defer src="look/light.js?v=0329fc4f"></script>
-<script defer src="look/surfaces.js?v=27a00ddd"></script>
+<script defer src="look/surfaces.js?v=f2c2335f"></script>
 <script defer src="look/water.js?v=6fa56212"></script>
 <script defer src="look/trees.js?v=baf03c00"></script>
 <script defer src="look/skyline.js?v=59c6e681"></script>
@@ -623,11 +630,12 @@ document.getElementById('gl').style.backgroundImage='url('+(S[l]||S.sabarmati)+'
 <script defer src="look/landmarks.js?v=aa8e0076"></script>
 <script defer src="look/rider.js?v=f9ceec37"></script>
 <script defer src="look/fuse.js?v=f2cc0029"></script>
-<script defer src="look/route.js?v=ecbeecb1"></script>
-<script defer src="look/festival.js?v=26c44af4"></script>
-<script defer src="play/i18n.js?v=724dfd73"></script>
-<script defer src="look/missions.js?v=bfb1e6dc"></script>
-<script defer src="play/rewards.js?v=4f8c85dd"></script>
+<script defer src="look/route.js?v=bb40a62a"></script>
+<script defer src="look/festival.js?v=b1f6ee64"></script>
+<script defer src="look/night.js?v=7bcf2ba6"></script>
+<script defer src="play/i18n.js?v=fabf151c"></script>
+<script defer src="look/missions.js?v=83807695"></script>
+<script defer src="play/rewards.js?v=f391d251"></script>
 <script>
 /* Sequential location loading: the open spots load first, ONE at a
    time after first paint. After those finish, the locked spots and
@@ -648,10 +656,11 @@ var byLoc={
  nagoa:[still('nagoa')], /* its module is part of the core set; loading it twice would build it twice */
  nadabet:[js('kit.js',V['kit.js']),js('nadabet.js',V['nadabet.js']),still('nadabet')],
  devka:[still('devka')],
- atal:[still('atal')]
+ atal:[still('atal')],
+ resort:[js('kit.js',V['kit.js']),js('resort.js',V['resort.js']),still('resort')]
 };
 var OPEN=['sabarmati','kankaria','nagoa'];
-var order=OPEN.concat(['expo','parul','nadabet','devka','atal']);
+var order=OPEN.concat(['expo','parul','nadabet','devka','atal','resort']);
 var cur=(/[?&]level=(\w+)/.exec(location.search)||[])[1];
 try{cur=cur||JSON.parse(localStorage.getItem('booz-ride-v1')||'{}').level;}catch(e){}
 if(byLoc[cur]&&window.boozLocOpen(cur))
@@ -762,7 +771,7 @@ var LOCATIONS=[
  {id:'devka',name:'Devka Beach',seal:'DEVKA BEACH',note:'Wave mosaic · beach marimba',playable:true},
  {id:'atal',name:'Atal Sarovar, Rajkot',seal:'ATAL SAROVAR',note:'Lotus band · tabla folk-pop',playable:true},
  {id:'unity',name:'Statue of Unity',seal:'STATUE UNITY',note:'Sandstone axis · ceremonial strings',playable:false,hidden:true}, /* hidden for now, code kept */
- {id:'resort',name:'Resort Escape',seal:'RESORT',note:'Elite guest sunset tour',playable:false}
+ {id:'resort',name:'Resort Escape',seal:'RESORT',note:'Stunt round · flyover, forks, ramps',playable:true} /* route: look/path.js */
 ];
 var COLORS=[{css:'#1b6fd1',hex:0x1b6fd1,name:'Blue'},{css:'#f04e12',hex:0xf04e12,name:'Orange'},
             {css:'#ffffff',hex:0xffffff,name:'White'}];
@@ -772,7 +781,7 @@ var TRACK=1500,BRIDGE_D=620;
    ride model, so scooter, traffic, rings, ghost, sound and HUD carry over;
    only trackPos/trackYaw mapping and the static world swap. Kankaria loop
    length = TRACK, so a full lap docks back at the start gate. */
-var LEVEL='sabarmati',XL=null,XP=[],XLS={"nadabet":{"name":"Nadabet Seema Darshan","btn":["NADABET","SALT DESERT"],"seal":"NADA<br>BET","stamp":"Nadabet","mast":"NADABET SEEMA DARSHAN · WHITE RANN","tag":"WHITE SALT · <b>VIEWING PLAZA</b>","eyebrow":"NADABET SEEMA DARSHAN","aria":"3D scooter ride through the Nadabet Seema Darshan visitor park and along the causeway over the white salt desert to the public viewing plaza","toast":["NADABET","SALT DESERT · STEADY DRUMS"],"lm":600,"lmName":"Nadeshwari temple","lmToast":["NADESHWARI MATA TEMPLE","GUARDED BY SOLDIERS · OPEN TO ALL"],"gates":["VISITOR PARK","SARHAD GATHA MUSEUM","SALT CAUSEWAY","FLAMINGO DECK","WHITE RANN","VIEWING PLAZA"],"finish":"Visitor park to viewing plaza","poster":"N A D A B E T   ·   W H I T E   R A N N","air":[[-24,-8,7.6,20,1,1.6],[-26,-9,9.2,-7.1,0.5,0],[-31,-13,14,-11,0,0]],"bounds":{"min":-5.36,"minLabel":"KERB HIT · SLOWED DOWN","max":5.36,"maxLabel":"KERB HIT · SLOWED DOWN"},"music":{"bpm":96,"echo":0.312,"lp":4600,"wave":"triangle","harm":0.3,"decay":0.55,"pluckVel":0.03,"padVel":0.012,"padWave":"triangle","padLp":900,"kickHz":108,"kickVel":0.032,"extra":"tabla","chords":[{"root":38,"tones":[62,66,69,74]},{"root":43,"tones":[59,62,67,71]},{"root":45,"tones":[61,64,69,73]},{"root":38,"tones":[62,66,69,74]}],"pat":[0,-1,-1,1,2,-1,1,-1,3,-1,2,1,-1,-1,0,-1,0,-1,1,2,-1,3,2,-1,1,-1,2,-1,0,-1,-1,-1],"bassPat":[0,-1,-1,-1,7,-1,0,-1],"kickPat":[1,0,0,1,1,0,0,0],"shakerPat":[0.006,0.003,0.008,0.003,0.006,0.003,0.008,0.004]}},"parul":{"name":"Parul University","btn":["PARUL","UNIVERSITY"],"seal":"PARUL<br>UNI","stamp":"Parul University","mast":"PARUL UNIVERSITY · VADODARA","tag":"CAMPUS RUSH · <b>FIRST LECTURE</b>","eyebrow":"PARUL UNIVERSITY","aria":"3D scooter ride through the Parul University campus near Vadodara, from the main gate past the library, PU Circle, the temple, the food court and the hostels","toast":["PARUL UNIVERSITY","CAMPUS MORNING · INDIE STRINGS"],"lm":440,"lmName":"PU Circle","lmToast":["PU CIRCLE","CENTRE OF CAMPUS"],"gates":["MAIN GATE","ACADEMIC BLOCKS","PU CIRCLE","FOOD COURT","SPORTS GROUND","HOSPITAL ROAD"],"finish":"Main gate to hospital road","poster":"P A R U L   U N I V E R S I T Y","air":[[-24,-8,7.6,20,1,1.6],[-26,-9,9.2,-7.1,0.5,0],[-31,-13,14,-11,0,0]],"bounds":{"min":-5.36,"minLabel":"KERB HIT · SLOWED DOWN","max":5.36,"maxLabel":"KERB HIT · SLOWED DOWN"},"music":{"bpm":116,"echo":0.26,"lp":5400,"wave":"triangle","harm":0.4,"decay":0.36,"pluckVel":0.032,"padVel":0.008,"padWave":"triangle","padLp":1000,"kickHz":120,"kickVel":0.03,"strum":true,"chords":[{"root":43,"tones":[59,62,67,71]},{"root":50,"tones":[62,66,69,74]},{"root":40,"tones":[59,64,67,71]},{"root":48,"tones":[60,64,67,72]}],"pat":[0,-1,2,-1,3,-1,2,1,0,-1,2,3,-1,2,-1,1,0,-1,2,-1,3,2,-1,1,2,-1,3,-1,2,1,0,-1],"bassPat":[0,-1,0,-1,7,-1,0,-1],"kickPat":[1,0,0,0,1,0,0,1],"clapPat":[0,0,1,0,0,0,1,0],"shakerPat":[0.007,0.004,0.01,0.004,0.007,0.004,0.01,0.006]}},"expo":{"name":"Vibrant Gujarat Expo","btn":["EXPO","GANDHINAGAR"],"seal":"VIBRANT<br>GJ","stamp":"Vibrant Gujarat Expo","mast":"VIBRANT GUJARAT EXPO · GANDHINAGAR","tag":"13 HALLS · <b>DANDI KUTIR</b>","eyebrow":"VIBRANT GUJARAT EXPO","aria":"3D scooter ride through the Vibrant Gujarat trade show in Gandhinagar, past Mahatma Mandir, Dandi Kutir, the themed exhibition halls and the culture stage","toast":["VIBRANT EXPO","13 HALLS · EVENING CROWD"],"lm":750,"lmName":"the central plaza","lmToast":["CENTRAL PLAZA","FOUNTAIN · HALLS 1-13"],"gates":["MAHATMA MANDIR","DANDI KUTIR","EXHIBITION AVENUE","CENTRAL PLAZA","INNOVATION HALLS","FOOD ZONE"],"finish":"Mahatma Mandir to culture stage","poster":"V I B R A N T   G U J A R A T   E X P O","air":[[-24,-8,7.6,20,1,1.6],[-26,-9,9.2,-7.1,0.5,0],[-31,-13,14,-11,0,0]],"bounds":{"min":-5.36,"minLabel":"KERB HIT · SLOWED DOWN","max":5.36,"maxLabel":"KERB HIT · SLOWED DOWN"},"music":{"bpm":122,"echo":0.246,"lp":5800,"wave":"triangle","harm":0.32,"decay":0.32,"pluckVel":0.03,"padVel":0.01,"padWave":"sawtooth","padLp":800,"kickHz":124,"kickVel":0.034,"chords":[{"root":45,"tones":[57,60,64,69]},{"root":41,"tones":[57,60,65,69]},{"root":48,"tones":[60,64,67,72]},{"root":43,"tones":[59,62,67,71]}],"pat":[0,2,-1,3,-1,2,0,-1,1,2,-1,3,-1,2,1,-1,0,2,-1,3,-1,2,0,-1,1,3,-1,2,3,-1,1,-1],"bassPat":[0,-1,0,0,-1,7,-1,0],"kickPat":[1,0,1,0,1,0,1,0],"clapPat":[0,0,1,0,0,0,1,0],"shakerPat":[0.006,0.004,0.011,0.004,0.006,0.004,0.011,0.006]}}};
+var LEVEL='sabarmati',XPATH=null,XL=null,XP=[],XLS={"nadabet":{"name":"Nadabet Seema Darshan","btn":["NADABET","SALT DESERT"],"seal":"NADA<br>BET","stamp":"Nadabet","mast":"NADABET SEEMA DARSHAN · WHITE RANN","tag":"WHITE SALT · <b>VIEWING PLAZA</b>","eyebrow":"NADABET SEEMA DARSHAN","aria":"3D scooter ride through the Nadabet Seema Darshan visitor park and along the causeway over the white salt desert to the public viewing plaza","toast":["NADABET","SALT DESERT · STEADY DRUMS"],"lm":600,"lmName":"Nadeshwari temple","lmToast":["NADESHWARI MATA TEMPLE","GUARDED BY SOLDIERS · OPEN TO ALL"],"gates":["VISITOR PARK","SARHAD GATHA MUSEUM","SALT CAUSEWAY","FLAMINGO DECK","WHITE RANN","VIEWING PLAZA"],"finish":"Visitor park to viewing plaza","poster":"N A D A B E T   ·   W H I T E   R A N N","air":[[-24,-8,7.6,20,1,1.6],[-26,-9,9.2,-7.1,0.5,0],[-31,-13,14,-11,0,0]],"bounds":{"min":-5.36,"minLabel":"KERB HIT · SLOWED DOWN","max":5.36,"maxLabel":"KERB HIT · SLOWED DOWN"},"music":{"bpm":96,"echo":0.312,"lp":4600,"wave":"triangle","harm":0.3,"decay":0.55,"pluckVel":0.03,"padVel":0.012,"padWave":"triangle","padLp":900,"kickHz":108,"kickVel":0.032,"extra":"tabla","chords":[{"root":38,"tones":[62,66,69,74]},{"root":43,"tones":[59,62,67,71]},{"root":45,"tones":[61,64,69,73]},{"root":38,"tones":[62,66,69,74]}],"pat":[0,-1,-1,1,2,-1,1,-1,3,-1,2,1,-1,-1,0,-1,0,-1,1,2,-1,3,2,-1,1,-1,2,-1,0,-1,-1,-1],"bassPat":[0,-1,-1,-1,7,-1,0,-1],"kickPat":[1,0,0,1,1,0,0,0],"shakerPat":[0.006,0.003,0.008,0.003,0.006,0.003,0.008,0.004]}},"parul":{"name":"Parul University","btn":["PARUL","UNIVERSITY"],"seal":"PARUL<br>UNI","stamp":"Parul University","mast":"PARUL UNIVERSITY · VADODARA","tag":"CAMPUS RUSH · <b>FIRST LECTURE</b>","eyebrow":"PARUL UNIVERSITY","aria":"3D scooter ride through the Parul University campus near Vadodara, from the main gate past the library, PU Circle, the temple, the food court and the hostels","toast":["PARUL UNIVERSITY","CAMPUS MORNING · INDIE STRINGS"],"lm":440,"lmName":"PU Circle","lmToast":["PU CIRCLE","CENTRE OF CAMPUS"],"gates":["MAIN GATE","ACADEMIC BLOCKS","PU CIRCLE","FOOD COURT","SPORTS GROUND","HOSPITAL ROAD"],"finish":"Main gate to hospital road","poster":"P A R U L   U N I V E R S I T Y","air":[[-24,-8,7.6,20,1,1.6],[-26,-9,9.2,-7.1,0.5,0],[-31,-13,14,-11,0,0]],"bounds":{"min":-5.36,"minLabel":"KERB HIT · SLOWED DOWN","max":5.36,"maxLabel":"KERB HIT · SLOWED DOWN"},"music":{"bpm":116,"echo":0.26,"lp":5400,"wave":"triangle","harm":0.4,"decay":0.36,"pluckVel":0.032,"padVel":0.008,"padWave":"triangle","padLp":1000,"kickHz":120,"kickVel":0.03,"strum":true,"chords":[{"root":43,"tones":[59,62,67,71]},{"root":50,"tones":[62,66,69,74]},{"root":40,"tones":[59,64,67,71]},{"root":48,"tones":[60,64,67,72]}],"pat":[0,-1,2,-1,3,-1,2,1,0,-1,2,3,-1,2,-1,1,0,-1,2,-1,3,2,-1,1,2,-1,3,-1,2,1,0,-1],"bassPat":[0,-1,0,-1,7,-1,0,-1],"kickPat":[1,0,0,0,1,0,0,1],"clapPat":[0,0,1,0,0,0,1,0],"shakerPat":[0.007,0.004,0.01,0.004,0.007,0.004,0.01,0.006]}},"expo":{"name":"Vibrant Gujarat Expo","btn":["EXPO","GANDHINAGAR"],"seal":"VIBRANT<br>GJ","stamp":"Vibrant Gujarat Expo","mast":"VIBRANT GUJARAT EXPO · GANDHINAGAR","tag":"13 HALLS · <b>DANDI KUTIR</b>","eyebrow":"VIBRANT GUJARAT EXPO","aria":"3D scooter ride through the Vibrant Gujarat trade show in Gandhinagar, past Mahatma Mandir, Dandi Kutir, the themed exhibition halls and the culture stage","toast":["VIBRANT EXPO","13 HALLS · EVENING CROWD"],"lm":750,"lmName":"the central plaza","lmToast":["CENTRAL PLAZA","FOUNTAIN · HALLS 1-13"],"gates":["MAHATMA MANDIR","DANDI KUTIR","EXHIBITION AVENUE","CENTRAL PLAZA","INNOVATION HALLS","FOOD ZONE"],"finish":"Mahatma Mandir to culture stage","poster":"V I B R A N T   G U J A R A T   E X P O","air":[[-24,-8,7.6,20,1,1.6],[-26,-9,9.2,-7.1,0.5,0],[-31,-13,14,-11,0,0]],"bounds":{"min":-5.36,"minLabel":"KERB HIT · SLOWED DOWN","max":5.36,"maxLabel":"KERB HIT · SLOWED DOWN"},"music":{"bpm":122,"echo":0.246,"lp":5800,"wave":"triangle","harm":0.32,"decay":0.32,"pluckVel":0.03,"padVel":0.01,"padWave":"sawtooth","padLp":800,"kickHz":124,"kickVel":0.034,"chords":[{"root":45,"tones":[57,60,64,69]},{"root":41,"tones":[57,60,65,69]},{"root":48,"tones":[60,64,67,72]},{"root":43,"tones":[59,62,67,71]}],"pat":[0,2,-1,3,-1,2,0,-1,1,2,-1,3,-1,2,1,-1,0,2,-1,3,-1,2,0,-1,1,3,-1,2,3,-1,1,-1],"bassPat":[0,-1,0,0,-1,7,-1,0],"kickPat":[1,0,1,0,1,0,1,0],"clapPat":[0,0,1,0,0,0,1,0],"shakerPat":[0.006,0.004,0.011,0.004,0.006,0.004,0.011,0.006]}},"resort":{"name":"Resort Escape","btn":["RESORT","STUNT ROUND"],"seal":"RESORT<br>ESCAPE","stamp":"Resort Escape","mast":"RESORT ESCAPE · STUNT ROUND","tag":"PICK A ROUTE · <b>JUMP · FLYOVER</b>","eyebrow":"RESORT ESCAPE","aria":"3D scooter stunt round through a lagoon resort: wide bends, a spiral flyover, bridges, a choice of routes, jump ramps and a sunset pier","toast":["RESORT ESCAPE","STUNT ROUND · LAGOON LOUNGE"],"lm":610,"lmName":"Spiral flyover","lmToast":["SPIRAL FLYOVER","270 DEGREES · HOLD YOUR LINE"],"gates":["GUEST LOBBY","GARDEN VILLAS","SPIRAL FLYOVER","SKY BRIDGE","STUNT YARD","SUNSET PIER"],"finish":"Lobby to sunset pier","poster":"R E S O R T   E S C A P E","air":[[-26,-20,17,60,9,2],[-30,-22,24,14,5,0],[-37,-26,35,-10,3,0]],"bounds":{"min":-4.88,"minLabel":"KERB HIT · SLOWED DOWN","max":4.88,"maxLabel":"KERB HIT · SLOWED DOWN"},"music":{"bpm":104,"echo":0.3,"lp":4200,"wave":"triangle","harm":0.3,"decay":0.5,"pluckVel":0.03,"padVel":0.012,"padWave":"sine","padLp":900,"kickHz":98,"kickVel":0.045,"chords":[{"root":41,"tones":[60,64,67,69]},{"root":38,"tones":[60,65,69,72]},{"root":43,"tones":[59,65,67,71]},{"root":36,"tones":[59,64,67,71]}],"pat":[0,-1,-1,2,-1,1,-1,3,-1,-1,2,-1,1,-1,0,-1,0,-1,-1,3,-1,2,-1,1,-1,-1,3,-1,2,-1,1,-1],"bassPat":[0,-1,-1,0,-1,7,-1,12],"kickPat":[1,0,0,1,0,0,1,0],"clapPat":[0,0,1,0,0,0,1,0],"shakerPat":[0.006,0.004,0.009,0.004,0.006,0.004,0.009,0.005]}}};
 function isKankaria(){return LEVEL==='kankaria';}
 function isUnity(){return LEVEL==='unity';}
 function isDevka(){return LEVEL==='devka';}
@@ -1373,12 +1382,14 @@ function nPos(d,lat,y){
 }
 function nYaw(d){return Math.PI/2-nTheta(d);}
 function trackPos(d,lat,y){
+  if(XPATH)return XPATH.pos(new THREE.Vector3(),d,lat,y); /* bends, bridges, forks: look/path.js */
   if(isKankaria()||isAtal())return kPos(d,lat,y); /* Atal: promenade encircles the lake, lake right */
   if(isNagoa())return nPos(d,lat,y); /* crescent bay, sea right */
   if(isUnity()||isDevka())return uPos(d,lat,y);
   return new THREE.Vector3(cx(d)+lat,y||0,-d);
 }
 function trackPosInto(out,d,lat,y){
+  if(XPATH)return XPATH.pos(out,d,lat,y);
   if(isKankaria()||isAtal()){var th=d/K_R,r=K_R-(lat||0);
     out.set(-r*Math.sin(th),y||0,r*Math.cos(th));return out;}
   if(isNagoa()){var nth=nTheta(d),nr=N_R-(lat||0);
@@ -1387,7 +1398,7 @@ function trackPosInto(out,d,lat,y){
   out.set(cx(d)+lat,y||0,-d);return out;
 }
 var _v1=new THREE.Vector3(),_v2=new THREE.Vector3(),_v3=new THREE.Vector3(),_upY=new THREE.Vector3(0,1,0);
-function trackYaw(d){return (isKankaria()||isAtal())?kYaw(d):isNagoa()?nYaw(d):(isUnity()||isDevka())?uYaw(d):-Math.atan(cxSlope(d));}
+function trackYaw(d){return XPATH?XPATH.yaw(d):(isKankaria()||isAtal())?kYaw(d):isNagoa()?nYaw(d):(isUnity()||isDevka())?uYaw(d):-Math.atan(cxSlope(d));}
 var rngState=987654321;
 function rnd(){rngState=(rngState*1103515245+12345)%2147483648;return rngState/2147483648;}
 
@@ -4172,11 +4183,11 @@ function updateTraffic(dt,t){
     var prevLat=r.lat;
     r.lat+=(want-r.lat)*Math.min(1,dt*(r.yieldT>0?1.15:.5));
     r.lat=Math.max(-4.7,Math.min(4.7,r.lat));
-    var latVel=(r.lat-prevLat)/Math.max(dt,.001);
+    var latVel=(r.lat-prevLat)/Math.max(dt,.001),rl=XPATH?XPATH.carry(r.d,r.lat):r.lat;
     r.lean+=((-latVel*.09)-r.lean)*Math.min(1,dt*5);
     if(ahead>-60&&ahead<270){ /* beyond that the culling pass hides them */
       var bob=Math.sin(t*13+r.phase)*.011*Math.min(1,r.speed/10);
-      trackPosInto(r.mesh.position,r.d,r.lat,bob);
+      trackPosInto(r.mesh.position,r.d,rl,bob);
       r.mesh.rotation.y=trackYaw(r.d)-latVel*.045;
       r.mesh.rotation.z=r.lean;
     }
@@ -4188,14 +4199,14 @@ function updateTraffic(dt,t){
     /* shoulder check as you close in behind them */
     var rp=Math.abs(ahead)<60?ud.riderParts:null;
     if(rp){
-      var check=(state==='ride'&&ahead>0&&ahead<17&&Math.abs(r.lat-P.lat)<2.6)?
+      var check=(state==='ride'&&ahead>0&&ahead<17&&Math.abs(rl-P.lat)<2.6)?
         Math.max(0,1-ahead/17):0;
-      rp.head.rotation.y+=(check*.85*(P.lat>=r.lat?1:-1)-rp.head.rotation.y)*Math.min(1,dt*6);
+      rp.head.rotation.y+=(check*.85*(P.lat>=rl?1:-1)-rp.head.rotation.y)*Math.min(1,dt*6);
       rp.head.rotation.z=-r.lean*.3;
       rp.torso.rotation.z=r.lean*.32;
     }
-    if(state!=='ride')continue;
-    var dl=Math.abs(r.lat-P.lat);
+    if(state!=='ride'||P.air>.9)continue;
+    var dl=Math.abs(rl-P.lat);
     /* clean overtake: crossed their line close, at real closing speed */
     if(!r.passed&&ahead<0&&ahead>-5){
       r.passed=true;
@@ -4208,7 +4219,7 @@ function updateTraffic(dt,t){
     }
     if(r.mesh.visible&&Math.abs(ahead)<1.7&&dl<0.95){
       /* another rider is a person: hitting one ends the ride */
-      r.hit=true;r.yieldT=2.2;r.yieldSide=r.lat>=P.lat?1:-1; /* they pull aside, startled */
+      r.hit=true;r.yieldT=2.2;r.yieldSide=rl>=P.lat?1:-1; /* they pull aside, startled */
       crashRide('You clipped <b>another rider</b>. Everyone gets home safe — so the ride ends here.');
     }
   }
@@ -4318,6 +4329,7 @@ function laySkidSegment(d,lat,yaw,opacity){
   trackPosInto(s.mesh.position,d,lat,.04+(skidCursor%5)*.0016);skidActive=1;
   s.mesh.rotation.z=-yaw;
   s.life=9;s.base=opacity;s.mesh.material.opacity=opacity;s.mesh.visible=true;
+  if(LOOK.onSkid)LOOK.onSkid(s.mesh.position,yaw,opacity); /* Night Glow sets the marks on fire */
 }
 function laySkid(intensity,braking){
   var yaw=trackYaw(P.d)-P.steer*.3;
@@ -7189,12 +7201,22 @@ function shuffleScooterColor(){
   save.color=others[Math.floor(Math.random()*others.length)];
   persist();setPlayerMesh();
 }
+/* routes with height: nose follows the slope, and in the air the scooter
+   turns about its middle, not about the tyres */
+function posePlayer3D(){
+  var r=playerMesh.rotation,p=playerMesh.position,f=P.flip||0;r.order='YXZ';
+  r.x=XPATH?Math.atan((XPATH.height(P.d+.6,P.lat)-XPATH.height(P.d-.6,P.lat))/1.2)*(P.fly?0:1)+(P.pitch||0)+f:0;
+  if(!XPATH)return;
+  p.y+=(P.air||0)+.85*(1-Math.cos(f));var b=-.85*Math.sin(f);p.x+=Math.sin(r.y)*b;p.z+=Math.cos(r.y)*b;
+  r.y+=P.spin||0;r.z+=P.bank||0;
+}
 function placePlayer(t,dtP){
   if(!playerMesh)return;
   var bob=state==='ride'?Math.sin(t*15)*0.014*Math.min(1,P.speed/14):Math.sin(t*1.6)*0.015;
   trackPosInto(playerMesh.position,P.d,P.lat,bob);
   playerMesh.rotation.y=trackYaw(P.d)-P.steer*0.26-(P.driftVel||0)*0.05; /* rear steps out in a drift */
   playerMesh.rotation.z=P.lean;
+  if(XPATH||playerMesh.rotation.x)posePlayer3D();
   var ud=playerMesh.userData;
   dtP=dtP||0; /* explicit frame dt: wheels/bell freeze while paused */
   /* front assembly turns around the stem axis; hands/forearms follow.
@@ -7272,6 +7294,7 @@ function aerialCam(swayD,swayLat,bob){
 function levelName(){return XL?XL.name:isUnity()?'Statue of Unity':isDevka()?'Devka Beach':isAtal()?'Atal Sarovar, Rajkot':isNagoa()?'Nagoa Beach, Diu':isKankaria()?'Kankaria Lakefront':'Sabarmati Riverfront';}
 function setLevel(id,announce){
   XL=XLS.hasOwnProperty(id)?XLS[id]:null;LEVEL=(XL||id==='kankaria'||id==='unity'||id==='devka'||id==='atal'||id==='nagoa')?id:'sabarmati';
+  XPATH=(window.BOOZ_PATHS||{})[LEVEL]||null;
   save.level=LEVEL;persist();
   switchMusicTrack(LEVEL); /* BGM changes with the spot */
   var k=isKankaria(),u=isUnity(),dv=isDevka(),at=isAtal(),ng=isNagoa();
@@ -7284,20 +7307,23 @@ function setLevel(id,announce){
   riverMist.visible=!XL&&!k&&!u&&!dv&&!at&&!ng;
   /* shared ride kit re-seats onto the new route mapping */
   rings.forEach(function(r){
-    r.mesh.position.copy(trackPos(r.d,r.lat,1.65));
+    r.tl=XPATH?XPATH.seat(r.d,r.lat):r.lat;
+    r.mesh.position.copy(trackPos(r.d,r.tl,1.65));r.y=r.mesh.position.y;
     r.mesh.rotation.y=trackYaw(r.d);
     r.glow.position.copy(r.mesh.position);
   });
-  goldenMesh.position.copy(trackPos(GOLDEN.d,GOLDEN.lat,0.12));
-  goldenGlow.position.copy(trackPos(GOLDEN.d,GOLDEN.lat,1.2));
-  goldenRing.position.copy(trackPos(GOLDEN.d,GOLDEN.lat,0.1));
+  GOLDEN.tl=XPATH?XPATH.seat(GOLDEN.d,GOLDEN.lat):GOLDEN.lat;
+  goldenMesh.position.copy(trackPos(GOLDEN.d,GOLDEN.tl,0.12));GOLDEN.y=goldenMesh.position.y;
+  goldenGlow.position.copy(trackPos(GOLDEN.d,GOLDEN.tl,1.2));
+  goldenRing.position.copy(trackPos(GOLDEN.d,GOLDEN.tl,0.1));
   obstacles.forEach(function(o){
+    o.skip=!!XPATH&&XPATH.quiet(o.d); /* no strollers on a flyover or where people land */
     o.mesh.position.copy(trackPos(o.d,o.lat,0));
     o.mesh.rotation.y=trackYaw(o.d);
   });
   resetTraffic();
   skidPool.forEach(function(sk){sk.life=0;sk.mesh.visible=false;sk.mesh.position.y=-10;});
-  P.d=0;P.lat=0;P.speed=0;P.steer=0;P.lean=0;P.drift=0;P.driftVel=0;placePlayer(0);
+  P.d=0;P.lat=0;P.speed=0;P.steer=0;P.lean=0;P.drift=0;P.driftVel=0;P.air=P.flip=P.spin=P.pitch=P.bank=0;P.fly=false;placePlayer(0);
   aerialCam(0,0,0);camera.position.copy(_v1);_homeLook.copy(_v2);camera.lookAt(_homeLook);
   /* labels follow the spot */
   $('mastLoc').textContent=u?'STATUE OF UNITY · EKTA NAGAR':dv?'DEVKA BEACH · NAMO PATH':at?'ATAL SAROVAR · RAJKOT':ng?'NAGOA BEACH · SUNRISE':k?'KANKARIA LAKEFRONT · SUNSET LOOP':'SABARMATI RIVERFRONT · SUNSET';
@@ -7502,7 +7528,8 @@ function locUnlocked(id){return window.boozLocOpen(id);}
 var lockMsgTimer=null;
 function showLockMsg(name,id){
   var el=$('lockMsg'),round=window.BOOZ_LOC_ROUND[id]||1;
-  el.innerHTML='<b>'+name+'</b> unlocks after Round '+round+' — finish all 3 objectives';
+  el.innerHTML=id==='resort'?'<b>Resort Escape</b> unlocks after a clean ride in all 8 places — '+window.boozClean()+' of 8 done':
+    '<b>'+name+'</b> unlocks after Round '+round+' — finish all 3 objectives';
   el.classList.add('on');
   clearTimeout(lockMsgTimer);
   lockMsgTimer=setTimeout(function(){el.classList.remove('on');},2600);
@@ -7513,7 +7540,7 @@ function refreshLocLocks(){
     b.classList.toggle('locked',locked);
     b.setAttribute('aria-disabled',locked?'true':'false');
     b.querySelector('small').textContent=locked?'LOCKED':b.getAttribute('data-sub');
-    b.setAttribute('aria-label',locked?
+    b.setAttribute('aria-label',locked&&id==='resort'?'Resort Escape, locked. Ride all 8 places without a hit to unlock.':locked?
       b.getAttribute('data-name')+', locked. Finish Round '+(window.BOOZ_LOC_ROUND[id]||1)+
         ', all 3 objectives, to unlock.':
       'Ride at '+b.getAttribute('data-name').toLowerCase());
@@ -7523,7 +7550,8 @@ document.addEventListener('booz-mission-done',refreshLocLocks);
 [['sabarmati','SABARMATI','RIVERFRONT'],['kankaria','KANKARIA','LAKE LOOP'],
  ['nagoa','NAGOA','BEACH · DIU'],['expo','EXPO','GANDHINAGAR'],
  ['parul','PARUL','UNIVERSITY'],['nadabet','NADABET','SALT DESERT'],
- ['devka','DEVKA','BEACH'],['atal','ATAL','SAROVAR']].concat(window.boozAdmin()?[['unity','UNITY','STATUE']]:[]).forEach(function(cfg){
+ ['devka','DEVKA','BEACH'],['atal','ATAL','SAROVAR'],
+ ['resort','RESORT','STUNT ROUND']].concat(window.boozAdmin()?[['unity','UNITY','STATUE']]:[]).forEach(function(cfg){
   var b=document.createElement('button');
   b.className='loc-btn';b.setAttribute('data-level',cfg[0]);
   b.setAttribute('data-name',cfg[1]);b.setAttribute('data-sub',cfg[2]);
@@ -7704,7 +7732,7 @@ if(save.tilt){
 function encodeGhost(){
   var bytes=[];
   P.record.forEach(function(s){
-    bytes.push(Math.max(0,Math.min(255,Math.round((s.lat+6)*20))));
+    bytes.push(Math.max(0,Math.min(255,Math.round((s.lat/(XPATH?3:1)+6)*20))));
     bytes.push(Math.max(0,Math.min(255,Math.round(s.d/5))));
   });
   var bin='';bytes.forEach(function(b){bin+=String.fromCharCode(b);});
@@ -7992,14 +8020,14 @@ var WALL_BOUNDS={
   nagoa:{min:-5.36,minLabel:'KERB HIT · SLOWED DOWN',max:5.36,maxLabel:'LEDGE HIT · SLOWED DOWN'}
 };
 Object.keys(XLS).forEach(function(k){WALL_BOUNDS[k]=XLS[k].bounds;sceneryColliders[k]=[];MUSIC_TRACKS[k]=XLS[k].music;});
-function wallBounds(){return WALL_BOUNDS[LEVEL]||WALL_BOUNDS.sabarmati;}
+function wallBounds(){return XPATH?XPATH.bounds(P.d,P.lat):WALL_BOUNDS[LEVEL]||WALL_BOUNDS.sabarmati;}
 function resetSceneryColliders(){
   Object.keys(sceneryColliders).forEach(function(k){
     sceneryColliders[k].forEach(function(c){c.cool=0;});
   });
 }
 function checkSceneryCollision(){
-  if(state!=='ride'||P.invuln>0)return;
+  if(state!=='ride'||P.invuln>0||P.air>.9)return;
   var list=sceneryColliders[LEVEL]||sceneryColliders.sabarmati;
   for(var i=0;i<list.length;i++){
     var c=list[i],dd=P.d-c.d;
@@ -8030,7 +8058,7 @@ function checkSceneryCollision(){
    further into the lane. No invulnerability window: a person is a
    person even right after an object hit. */
 function checkAmbientPeopleCollision(){
-  if(state!=='ride')return;
+  if(state!=='ride'||P.air>.9)return;
   var list=XL?XP:LEVEL==='kankaria'?kankariaPeople:
            LEVEL==='atal'?atalPeople:
            LEVEL==='devka'?devkaPeople:
@@ -8065,9 +8093,11 @@ function finishRide(){
   var stampId=XL?LEVEL:isUnity()?'unity':isDevka()?'devka':isAtal()?'atal':isNagoa()?'nagoa':isKankaria()?'kankaria':'sabarmati';
   var newStamp=save.stamps.indexOf(stampId)<0;
   if(newStamp)save.stamps.push(stampId);
+  var clean=!P.hits,wasOpen=locUnlocked('resort'),cityRide=window.BOOZ_CLEAN.indexOf(stampId)>=0;
+  if(clean){save.clean=save.clean||{};save.clean[stampId]=1;}
   if(finalScore>save.best)save.best=finalScore;
-  persist();refreshHomeMeta();
-  var ghostLine='';
+  persist();refreshHomeMeta();refreshLocLocks();
+  var resortNew=!wasOpen&&locUnlocked('resort'),ghostLine='';
   if(ghostData){
     ghostLine=finalScore>ghostData.score?
       '<div><span>Ghost race vs '+escapeHtml(ghostData.name)+'</span><b style="color:#2ee6a8">YOU WIN</b></div>':
@@ -8078,7 +8108,9 @@ function finishRide(){
     '<div><span>Time · '+(XL?XL.finish:isUnity()?'Valley to statue plaza':isDevka()?'Namo Path to Sunset Point':isAtal()?'Full Atal Sarovar loop':isNagoa()?'Headland to Sunrise Headland':isKankaria()?'Full Kankaria loop':'Atal Bridge crossed')+'</span><b>'+P.time.toFixed(1)+'s</b></div>'+
     '<div><span>Photo rings</span><b>'+P.rings+'/8</b></div>'+
     (P.overtakes?'<div><span>Clean overtakes</span><b>'+P.overtakes+'</b></div>':'')+
+    (P.jumps?'<div><span>Jumps · tricks landed</span><b>'+P.jumps+' · '+(P.stunts||0)+'</b></div>':'')+
     (P.objectHits?'<div><span>Object hits</span><b>'+P.objectHits+' · −'+P.penaltyPts+' pts</b></div>':'')+
+    '<div><span>Clean ride</span><b>'+(clean?'YES':'NO')+(cityRide&&!wasOpen?' · '+window.boozClean()+'/8 for Resort Escape':'')+'</b></div>'+
     '<div><span>Docking precision</span><b>'+dockPrecision+'% · +'+dockPts+'</b></div>'+
     '<div><span>Golden Scooter</span><b>'+(P.golden?'FOUND · +500':'Still hiding')+'</b></div>'+
     ghostLine;
@@ -8086,6 +8118,8 @@ function finishRide(){
   $('stampText').innerHTML=newStamp?
     '<b>'+stampName+' stamp earned.</b><br><span style="color:var(--muted)">'+save.stamps.length+' of 9 in your Booz Passport.</span>':
     '<b>'+stampName+' stamp already in your Passport.</b><br><span style="color:var(--muted)">'+save.stamps.length+' of 9 collected.</span>';
+  if(resortNew)$('stampText').innerHTML+='<br><b style="color:#2ee6a8">Resort Escape unlocked.</b> <span style="color:var(--muted)">Eight clean rides — the stunt round is open.</span>';
+  if(newStamp&&save.stamps.filter(function(q){return q!=='unity';}).length===9)$('stampText').innerHTML+='<br><b style="color:#7adfff">Night Glow unlocked.</b> <span style="color:var(--muted)">Turn it on in the pause menu or the Passport.</span>';
   $('finishNote').textContent='';
   window._lastRun={score:finalScore,time:P.time,
     rings:P.rings,golden:P.golden,dock:dockPrecision};
@@ -8185,14 +8219,16 @@ function renderPassport(){
     var div=document.createElement('div');
     div.className='stamp '+(earned?'earned':'locked');
     div.innerHTML='<div class="seal">'+loc.seal.replace(' ','<br>')+'</div><h3>'+loc.name+'</h3><p>'+
-      loc.note+(earned?'<br><b style="color:#7adfff">Stamp earned</b>':
+      loc.note+(earned?'<br><b style="color:#7adfff">Stamp earned</b>'+(save.clean&&save.clean[loc.id]?'<br><b style="color:#2ee6a8">Clean ride</b>':''):
+      !locUnlocked(loc.id)&&loc.id==='resort'?'<br>Locked — ride all 8 places without a hit ('+window.boozClean()+' of 8 done)':
       !locUnlocked(loc.id)?'<br>Locked — finish Round '+(window.BOOZ_LOC_ROUND[loc.id]||1)+' (all 3 objectives) to unlock':
       loc.playable?'<br>Finish the ride to earn it':'<br>Coming soon — ride it in real life first')+'</p>';
     grid.appendChild(div);
   });
   $('passFoot').innerHTML=save.stamps.length>=9?
-    '<b>Passport complete.</b> Night mode unlocked in the full game.':
-    'Collect all 9 stamps to unlock <b>Night Glow mode</b>. '+LOCATIONS.filter(function(l){return l.playable;}).length+' of them are live now — the rest open as Booz worlds launch.';
+    '<b>Passport complete.</b> Night Glow is yours.':
+    'Collect all 9 stamps to unlock <b>Night Glow</b>. Eight open with mission rounds. The ninth, Resort Escape, opens after a clean ride in each of them.';
+  document.dispatchEvent(new Event('booz-passport'));
 }
 
 /* ================= controls ================= */
@@ -8275,7 +8311,7 @@ $('pauseBtn').addEventListener('click',function(){
 });
 $('resumeBtn').addEventListener('click',function(){setPaused(false);});
 $('exitRaceBtn').addEventListener('click',function(){
-  state='home';P.d=0;P.lat=0;P.speed=0;P.steer=0;P.lean=0;P.drift=0;P.driftVel=0;placePlayer(0);
+  state='home';P.d=0;P.lat=0;P.speed=0;P.steer=0;P.lean=0;P.drift=0;P.driftVel=0;P.air=P.flip=P.spin=P.pitch=P.bank=0;P.fly=false;placePlayer(0);
   $('pauseMenu').classList.add('hidden');
   $('pauseBtn').textContent='❚❚';
   $('hud').classList.remove('on');
@@ -8296,7 +8332,7 @@ $('briefBackBtn').addEventListener('click',goHomeFromSheet);
 $('againBtn').addEventListener('click',startRide);
 $('crashAgainBtn').addEventListener('click',startRide);
 function goHomeFromSheet(){
-  state='home';gameOver=false;P.d=0;P.lat=0;P.speed=0;P.steer=0;P.lean=0;P.drift=0;P.driftVel=0;placePlayer(0);
+  state='home';gameOver=false;P.d=0;P.lat=0;P.speed=0;P.steer=0;P.lean=0;P.drift=0;P.driftVel=0;P.air=P.flip=P.spin=P.pitch=P.bank=0;P.fly=false;placePlayer(0);
   $('finishSheet').classList.add('hidden');
   $('gameOverSheet').classList.add('hidden');
   $('briefSheet').classList.add('hidden');
@@ -8350,6 +8386,9 @@ $('passportOverlay').addEventListener('click',function(e){
 });
 
 /* ================= simulation ================= */
+/* what a route with ramps may use of the game */
+var RIDE_IO={steer:0,brake:false,score:addScore,toast:toast,sfx:sfx,thump:thump,hit:hitObject,
+  burst:function(p,n,col){var q=playerMesh.position;burstXYZ(q.x,q.y+.2,q.z,n,3,1.6,col);}};
 function stepRide(dt,t){
   P.time+=dt;
   var modeMult=MODES[P.modeIdx].mult;
@@ -8357,11 +8396,14 @@ function stepRide(dt,t){
   if(P.slowT>0){P.slowT-=dt;target=Math.min(target,model.maxSpeed*0.38);} /* recovering from an object hit */
   if(P.d>TRACK-70)target=Math.min(target,Math.max(6,(TRACK-P.d)*0.35));
   P.brakingInput=!!(P.braking||keys['ArrowDown']||keys['s']);
+  RIDE_IO.brake=P.brakingInput;if(P.fly)P.brakingInput=false; /* in the air the brake is a trick */
+  if(P.boost>0)target=Math.max(target,18.5);
   if(P.brakingInput)target=Math.min(target,5);
   var prevSpeed=P.speed,prevSteer=P.steer;
   var rate=P.speed<target?model.accel*(0.6+0.4*modeMult):26; /* Eco pulls away gently */
   P.speed+=(target-P.speed)*Math.min(1,rate*dt/Math.max(6,Math.abs(target-P.speed)+4));
   if(P.brakingInput)P.speed=Math.max(4,P.speed-30*dt);
+  if(P.fly)P.speed=prevSpeed;
   var accel=(P.speed-prevSpeed)/Math.max(dt,0.001);
   P.accel=accel;
 
@@ -8381,7 +8423,7 @@ function stepRide(dt,t){
      outlasts the steering input, scrubs a little speed, and leaves the
      screech/skid marks below. Gentle steering never drifts; drifting
      into a wall is still an object hit. */
-  var sharp=Math.max(0,(Math.abs(P.steer)-0.6)/0.4)*
+  var sharp=P.fly?0:Math.max(0,(Math.abs(P.steer)-0.6)/0.4)*
             Math.max(0,(P.speed/model.maxSpeed-0.42)/0.58);
   P.drift+=((sharp>0.12?Math.min(1,sharp*1.7):0)-P.drift)*
             Math.min(1,dt*(sharp>0.12?5:2.2));
@@ -8393,7 +8435,9 @@ function stepRide(dt,t){
   if(Math.abs(P.driftVel)<0.02)P.driftVel=0;
   var latVel=P.steer*model.steer*7.5*(0.35+0.65*Math.min(1,P.speed/16))*
              (1+P.drift*0.12)+P.driftVel;
+  if(P.fly)latVel*=.3;
   P.lat+=latVel*dt;
+  if(XPATH){RIDE_IO.steer=steerTarget;XPATH.ride(P,dt,RIDE_IO);}
   /* the lane edge is a wall now, not an invisible clamp: gentle contact
      slides along it, ramming it at lateral speed is an object hit
      (slow + points off, pushed back into the lane). wallArm stops a
@@ -8425,7 +8469,7 @@ function stepRide(dt,t){
   var hardTurn=clamp01((Math.abs(P.steer)-0.58)/0.42)*clamp01((sfRide-0.36)/0.5);
   var suddenTurn=clamp01((steerRate-1.5)/3.0)*clamp01((sfRide-0.3)/0.5)*
     clamp01(Math.abs(P.steer)/0.65);
-  var turnScreech=Math.max(hardTurn*0.9,suddenTurn,P.drift*0.92);
+  var turnScreech=P.fly?0:Math.max(hardTurn*0.9,suddenTurn,P.drift*0.92);
   P.screech=Math.max(brakeScreech,turnScreech);
   setScreech(P.screech>0.12?P.screech:0);
   /* tyre rubbing on the stone: audible scrub from any real braking at
@@ -8455,7 +8499,7 @@ function stepRide(dt,t){
 
   /* expansion-joint thumps every 12m */
   var joint=Math.floor(P.d/12);
-  if(joint>P.lastJoint){P.lastJoint=joint;if(P.speed>6)thump(0.05+Math.min(0.09,P.speed/model.maxSpeed*0.09));}
+  if(joint>P.lastJoint){P.lastJoint=joint;if(P.speed>6&&!P.fly)thump(0.05+Math.min(0.09,P.speed/model.maxSpeed*0.09));}
 
   P.recTimer+=dt;
   if(P.recTimer>=0.5){P.recTimer=0;P.record.push({lat:P.lat,d:P.d});}
@@ -8493,22 +8537,23 @@ function stepRide(dt,t){
   rings.forEach(function(r){
     if(r.taken)return;
     r.mesh.rotation.z+=dt*1.3;
-    if(Math.abs(P.d-r.d)<2.2&&Math.abs(P.lat-r.lat)<1.7){
+    if(Math.abs(P.d-r.d)<2.2&&Math.abs(P.lat-r.tl)<1.7){
       r.taken=true;r.mesh.visible=false;r.glow.visible=false;P.rings++;
       addScore(150,'PHOTO RING '+P.rings+'/8');bumpCombo();P.cleanTime=0;
       sfx.ring(P.combo);if(navigator.vibrate)navigator.vibrate(25);
       burst(r.mesh.position,46,5,4,0x35c4f2);
     }
   });
-  if(!P.golden&&Math.abs(P.d-GOLDEN.d)<3&&Math.abs(P.lat-GOLDEN.lat)<2.1){
+  if(!P.golden&&Math.abs(P.d-GOLDEN.d)<3&&Math.abs(P.lat-GOLDEN.tl)<2.1){
     P.golden=true;goldenMesh.visible=false;goldenRing.visible=false;goldenGlow.visible=false;
     addScore(500,'GOLDEN SCOOTER FOUND');sfx.golden();
     if(navigator.vibrate)navigator.vibrate([50,40,50,40,120]);
-    trackPosInto(_v1,GOLDEN.d,GOLDEN.lat,1.6);burstXYZ(_v1.x,_v1.y,_v1.z,120,8,7,0xffd700);
+    trackPosInto(_v1,GOLDEN.d,GOLDEN.tl,1.6);burstXYZ(_v1.x,_v1.y,_v1.z,120,8,7,0xffd700);
     toast('GOLDEN SCOOTER!',goldenHere()?'FINISH THE MISSION FOR THE LUCKY DRAW':'+500 POINTS');
   }
   var nearestCrowd=1e9,crowdPanVal=0;
   obstacles.forEach(function(o){
+    if(o.skip)return;
     if(o.person){
       /* Step 7: they notice you coming. Head turns first, then a
          natural step aside out of your line — earlier and further if
@@ -8536,7 +8581,7 @@ function stepRide(dt,t){
       var dist=Math.abs(o.d-P.d);
       if(dist<nearestCrowd){nearestCrowd=dist;crowdPanVal=Math.max(-0.8,Math.min(0.8,(o.lat-P.lat)/6));}
     }
-    if(state!=='ride')return; /* ride already ended this frame */
+    if(state!=='ride'||P.air>.9)return; /* ride already ended this frame, or flying over */
     var dd=o.d-P.d,dl=Math.abs(o.lat-P.lat);
     if(!o.nearChecked&&dd<0&&dd>-4){
       o.nearChecked=true;
@@ -8599,7 +8644,7 @@ function setVis(obj,v){if(obj.visible!==v)obj.visible=v;}
 function updateCulling(){
   var i,rel;
   for(i=0;i<obstacles.length;i++){rel=obstacles[i].d-P.d;
-    setVis(obstacles[i].mesh,rel<210&&rel>-55);}
+    setVis(obstacles[i].mesh,rel<210&&rel>-55&&!obstacles[i].skip);}
   for(i=0;i<ambientPeople.length;i++){rel=ambientPeople[i].d-P.d;
     setVis(ambientPeople[i].g,LEVEL==='sabarmati'&&rel<205&&rel>-55);}
   for(i=0;i<traffic.length;i++){rel=traffic[i].d-P.d;
@@ -8682,7 +8727,7 @@ var LOOK={THREE:THREE,scene:scene,camera:camera,renderer:renderer,MAT:MAT,SURF:S
   makePerson:makePerson,outfitPerson:outfitPerson,animatePerson:animatePerson,
   level:function(){return LEVEL;},tier:function(){return qualityTier;},progress:function(){return P.d/TRACK;},
   playerMesh:function(){return playerMesh;},
-  loadGhost:loadGhost,model:function(){return model;},levelName:levelName,riderName:function(){return save.name;},P:function(){return P;},state:function(){return state;},crashed:function(){return gameOver;},setPaused:setPaused,bounds:wallBounds,
+  loadGhost:loadGhost,model:function(){return model;},levelName:levelName,riderName:function(){return save.name;},P:function(){return P;},state:function(){return state;},crashed:function(){return gameOver;},setPaused:setPaused,path:function(){return XPATH;},bounds:function(){return WALL_BOUNDS[LEVEL]||WALL_BOUNDS.sabarmati;},
   addScore:addScore,sfx:sfx,burst:burstXYZ,obstacles:obstacles,rings:rings,GOLDEN:GOLDEN,reduced:reduced,nagoaGroup:nagoaGroup,PATH:PATH,nagoaCamels:[[315,15],[1190,14]]};
 if(/[?&]qa=1/.test(location.search))window.__booz={look:LOOK,shot:function(d,lat,first){
   $('homeSheet').classList.add('hidden');$('masthead').style.display='none';$('hud').classList.add('on');
@@ -8719,14 +8764,14 @@ function animate(now){
     if(window.BoozLook&&BoozLook.update)BoozLook.update(animDt,tAnim);
     if(goldenMesh.visible){
       goldenMesh.rotation.y+=animDt*1.05;
-      goldenMesh.position.y=0.12+Math.sin(tAnim*2.2)*0.13;
+      goldenMesh.position.y=(GOLDEN.y==null?0.12:GOLDEN.y)+Math.sin(tAnim*2.2)*0.13;
       goldenRing.scale.setScalar(1+Math.sin(tAnim*3)*0.14);
       goldenGlow.material.opacity=0.6+Math.sin(tAnim*3)*0.22;
     }
     for(var ri2=0;ri2<rings.length;ri2++){
       var rr=rings[ri2];
       if(rr.mesh.visible){
-        rr.mesh.position.y=1.65+Math.sin(tAnim*2+rr.d)*0.13;
+        rr.mesh.position.y=(rr.y==null?1.65:rr.y)+Math.sin(tAnim*2+rr.d)*0.13;
         rr.glow.position.y=rr.mesh.position.y;
       }
     }
@@ -8749,6 +8794,7 @@ function animate(now){
     if(animDt>0){updateAtmosphere(animDt,tAnim);updateKankaria(animDt,tAnim);updateUnity(animDt,tAnim);updateDevka(animDt,tAnim);updateAtal(animDt,tAnim);updateNagoa(animDt,tAnim);}
     if(state==='finish'){
       P.speed=Math.max(0,P.speed-14*dt);
+      if(P.air>0){P.air=Math.max(0,P.air-4*dt);P.flip=P.spin=P.pitch=0;}
       P.d=Math.min(TRACK+14,P.d+P.speed*dt);
       if(AC&&motorGain&&!muted){
         motorGain.gain.setTargetAtTime(0,AC.currentTime,0.2);
@@ -8775,7 +8821,7 @@ function animate(now){
       var gp=(state==='ride'||state==='finish')?ghostAt(P.time):null;
       ghostMesh.visible=!!gp&&gp.d<TRACK+10;
       if(gp){
-        trackPosInto(ghostMesh.position,gp.d,gp.lat,0.04);
+        trackPosInto(ghostMesh.position,gp.d,gp.lat*(XPATH?3:1),0.04);
         ghostMesh.rotation.y=trackYaw(gp.d);
         for(var gw=0;gw<ghostMesh.userData.wheels.length;gw++)ghostMesh.userData.wheels[gw].rotation.x-=dt*21;
       }
@@ -8803,14 +8849,14 @@ function animate(now){
       var yaw=trackYaw(P.d)-P.steer*0.2;
       _v3.set(-Math.sin(yaw),0,-Math.cos(yaw)); /* forward is -z rotated by yaw */
       _v1.set(0,playerMesh.userData.barY+0.25,playerMesh.userData.barZ+0.43)
-        .applyAxisAngle(_upY,playerMesh.rotation.y).add(pp);
+        .applyAxisAngle(_upY,playerMesh.rotation.y-(P.spin||0)).add(pp);
       _v1.y+=Math.sin(tAnim*13)*0.008*Math.min(1,P.speed/16)*(reduced?0.3:1);
       camera.position.lerp(_v1,Math.min(1,dt*18));
       if(shake>0){shake-=dt*1.6;
         camera.position.x+=(Math.random()-.5)*shake*0.4;
         camera.position.y+=(Math.random()-.5)*shake*0.3;}
       _v2.copy(_v1).addScaledVector(_v3,18);
-      _v2.x+=P.steer*3.2;_v2.y=1.45;
+      _v2.x+=P.steer*3.2;_v2.y=XPATH?XPATH.height(P.d+18,XPATH.hold(P.d+18,P.lat,P.d,P.lat))+1.45+(P.air||0):1.45;
       camera.lookAt(_v2);
       camera.rotateZ(P.lean*0.75);
       var fpvSf=Math.min(1,P.speed/model.maxSpeed);
@@ -8840,7 +8886,7 @@ function animate(now){
       }
       var back=((innerWidth<560?6.0:5.7)+sfCam*sfCam*0.6)/unityZoom;
       var up=3.28+(1-unityZoom)*3.4;
-      trackPosInto(_v1,P.d-back,P.lat-P.steer*0.35,up);
+      trackPosInto(_v1,P.d-back,XPATH?XPATH.hold(P.d-back,P.lat-P.steer*0.35,P.d,P.lat):P.lat-P.steer*0.35,up+(P.air||0)*.55);
       camera.position.lerp(_v1,Math.min(1,dt*7));
       if(state==='ride'&&!reduced&&sfCam>0.45){ /* fine road buzz at speed */
         camera.position.x+=Math.sin(tAnim*23.7)*0.011*sfCam*sfCam;
@@ -8849,7 +8895,7 @@ function animate(now){
       if(shake>0){shake-=dt*1.6;
         camera.position.x+=(Math.random()-.5)*shake*0.65;
         camera.position.y+=(Math.random()-.5)*shake*0.45;}
-      trackPosInto(_v2,P.d+13.5,P.lat+P.steer*1.15,1.18+unityLookUp);
+      trackPosInto(_v2,P.d+13.5,XPATH?XPATH.hold(P.d+13.5,P.lat+P.steer*1.15,P.d,P.lat):P.lat+P.steer*1.15,1.18+unityLookUp+(P.air||0)*.6);
       camera.lookAt(_v2);
       camera.rotateZ(P.lean*0.22);
       var accelKick=Math.max(-1.6,Math.min(3,(P.accel||0)*0.22));
@@ -8861,7 +8907,7 @@ function animate(now){
     sunLight.target.position.copy(pp);
     riverFill.position.set(pp.x+70,34,pp.z+18);
     riverFill.target.position.copy(pp);
-    playerBlob.position.set(pp.x+0.34,0.035,pp.z+0.4);
+    playerBlob.position.set(pp.x+0.34,0.035+(XPATH?XPATH.height(P.d,P.lat):0),pp.z+0.4);
     playerBlob.rotation.z=-playerMesh.rotation.y+0.7;
     /* paused: scene is frozen, render at ~20fps for settings changes only */
     if(!paused||(++pauseFrames%3===0)){

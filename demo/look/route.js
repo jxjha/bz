@@ -43,12 +43,14 @@ function flat(o){return Object.assign({transparent:true,depthWrite:false,polygon
 var mat=new T.MeshStandardMaterial(flat({map:tex,roughness:.88,metalness:0,envMapIntensity:.6}));
 var mesh=null,cache={};
 /* per place: half width of the rideable strip, tactile strip, tree litter */
-var PLACE={sabarmati:{w:5.6,tact:5.15,leaf:1,sym:1},kankaria:{w:5,leaf:.8,sym:0},devka:{w:5,leaf:.25,sym:0},atal:{w:5,leaf:.5,sym:0},nagoa:{w:4.9,leaf:.35,sym:1},nadabet:{w:4.9,leaf:.15,sym:1},parul:{w:4.9,leaf:.8,sym:1},expo:{w:4.9,leaf:.12,sym:0}};
+var PLACE={sabarmati:{w:5.6,tact:5.15,leaf:1,sym:1},kankaria:{w:5,leaf:.8,sym:0},devka:{w:5,leaf:.25,sym:0},atal:{w:5,leaf:.5,sym:0},nagoa:{w:4.9,leaf:.35,sym:1},nadabet:{w:4.9,leaf:.15,sym:1},parul:{w:4.9,leaf:.8,sym:1},expo:{w:4.9,leaf:.12,sym:0},resort:{w:4.9,leaf:.4,sym:1}};
 function build(id){
   var c=PLACE[id]||PLACE.kankaria,P=[],N=[],U=[],I=[],v;seed=5;
+  var W=L.path();
   function quad(d,lat,w,len,cell,rot,uv){
+    if(W&&W.fork(d))return;
     var yw=L.trackYaw(d)+(rot||0),ct=L.trackPos(d,lat,0),cs=Math.cos(yw),sn=Math.sin(yw),b=P.length/3,u=uv||[cell[0]*.25+.004,1-(cell[1]+1)*.25+.004,.242,.242];
-    [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(function(q){var x=q[0]*w/2,z=-q[1]*len/2;P.push(ct.x+x*cs+z*sn,.045,ct.z-x*sn+z*cs);N.push(0,1,0);U.push(u[0]+(q[0]+1)/2*u[2],u[1]+(q[1]+1)/2*u[3]);});
+    [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(function(q){var x=q[0]*w/2,z=-q[1]*len/2;P.push(ct.x+x*cs+z*sn,(W?L.trackPos(d-x*Math.sin(rot||0)-z*Math.cos(rot||0),lat,0).y:0)+.045,ct.z-x*sn+z*cs);N.push(0,1,0);U.push(u[0]+(q[0]+1)/2*u[2],u[1]+(q[1]+1)/2*u[3]);});
     I.push(b,b+1,b+2,b,b+2,b+3);}
   var d,s;
   if(c.tact)for(d=2;d<L.TRACK;d+=4){quad(d,c.tact,.6,4.02,[0,0]);v=U.length-8;
@@ -80,7 +82,7 @@ return {update:function(dt,t){
   for(var i=0;i<who.length&&n<MAX;i++){var g=who[i];g.getWorldPosition(w);
     if((w.x-pp.x)*(w.x-pp.x)+(w.z-pp.z)*(w.z-pp.z)>4200||!shown(g))continue;
     var sco=g.userData.barY;g.getWorldQuaternion(q);e.setFromQuaternion(q,'YXZ');
-    o.position.set(w.x,(sco?0:w.y)+.05,w.z);o.rotation.set(0,e.y,0);o.scale.set(sco?.62:.78,1,sco?1.9:.7);o.updateMatrix();blobs.setMatrixAt(n++,o.matrix);}
+    o.position.set(w.x,(sco?L.path()?w.y-(g===me?L.P().air||0:0):0:w.y)+.05,w.z);o.rotation.set(0,e.y,0);o.scale.set(sco?.62:.78,1,sco?1.9:.7);o.updateMatrix();blobs.setMatrixAt(n++,o.matrix);}
   blobs.count=n;blobs.instanceMatrix.needsUpdate=true;
 }};
 });

@@ -151,7 +151,8 @@ insert into booz.locations (id, name, name_gu, participating, sort) values
   ('nadabet', 'Nadabet Seema Darshan', 'નડાબેટ સીમા દર્શન', false, 6),
   ('devka', 'Devka Beach', 'દેવકા બીચ', false, 7),
   ('atal', 'Atal Sarovar, Rajkot', 'અટલ સરોવર, રાજકોટ', false, 8),
-  ('unity', 'Statue of Unity', 'સ્ટેચ્યુ ઓફ યુનિટી', false, 9)
+  ('resort', 'Resort Escape', 'રિસોર્ટ એસ્કેપ', false, 9),
+  ('unity', 'Statue of Unity', 'સ્ટેચ્યુ ઓફ યુનિટી', false, 10)
 on conflict (id) do nothing;
 
 insert into booz.offers (kind, title, title_gu, paid_minutes, free_minutes, valid_days, chance)

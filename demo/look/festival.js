@@ -29,6 +29,8 @@ function today(){
   for(var i=0;i<DATES.length;i++)if(v>=num(DATES[i][1])&&v<=num(DATES[i][2]))return DATES[i][0];
   return null;
 }
+/* where the road splits there is no single edge to decorate */
+function off(d){var w=L.path();return !!(w&&(w.fork(d)||w.fork(d+30)||w.fork(d-4)));}
 function current(){return pick==='off'?null:pick==='auto'?today():pick;}
 
 /* ---- helpers ---- */
@@ -112,7 +114,7 @@ function strings(cols,drape){
     for(var k=1;k<=cnt;k++){var t=k/cnt,x=A.clone().lerp(B,t);x.y-=Math.sin(t*Math.PI)*sag;
       wire.push(prev.x,prev.y,prev.z,x.x,x.y,x.z);prev=x;
       if(k<cnt){c.set(cols[k%cols.length]);bp.push(x.x,x.y-.07,x.z);bc.push(c.r,c.g,c.b);if(hang)drape(x,k,dp,dc,A,B);}}}
-  for(var i=0;i<=n;i++){var d=12+i*GAP,A=v(d,l,H),B=v(d,r,H);
+  for(var i=0;i<=n;i++){var d=12+i*GAP;if(off(d))continue;var A=v(d,l,H),B=v(d,r,H);
     [l,r].forEach(function(x){o.position.copy(v(d,x,H/2));o.rotation.set(0,0,0);o.scale.set(1,1,1);o.updateMatrix();pole.push(o.matrix.clone());});
     span(A,B,.75,22,true);
     if(i<n){span(A,v(d+GAP,l,H),.8,18);span(B,v(d+GAP,r,H),.8,18);}}
@@ -124,7 +126,7 @@ function strings(cols,drape){
 }
 function flames(p,n){ /* clay lamps along both edges, just past the kerb line */
   var b=L.bounds(),pos=[],col=[],M=[];
-  for(var i=0;i<n;i++)[b.min-.30,b.max+.18].forEach(function(x){
+  for(var i=0;i<n;i++)if(!off(4+i*L.TRACK/n))[b.min-.30,b.max+.18].forEach(function(x){
     var q=v(4+i*L.TRACK/n,x,.0);o.position.copy(q);o.rotation.set(0,rnd()*TAU,0);o.scale.setScalar(1);o.updateMatrix();M.push(o.matrix.clone());
     pos.push(q.x,q.y+.15,q.z);c.set(0xffa53a);col.push(c.r,c.g,c.b);});
   var im=add(new T.InstancedMesh(diyaGeo(1),new T.MeshStandardMaterial({color:p,roughness:.85}),M.length));
@@ -141,7 +143,7 @@ function rangoli(pal,r,gap){
     g.fillStyle=pal[0];g.beginPath();g.arc(0,0,30,0,TAU);g.fill();g.strokeStyle='#fff6e6';g.lineWidth=4;g.stroke();});
   var n=Math.floor((L.TRACK-60)/gap),im=new T.InstancedMesh(new T.PlaneGeometry(r*2,r*2).rotateX(-Math.PI/2),
     new T.MeshStandardMaterial({map:tx,transparent:true,opacity:.86,roughness:.95,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}),n);
-  for(var i=0;i<n;i++){var d=40+i*gap;o.position.copy(v(d,0,.045));o.rotation.set(0,L.trackYaw(d),0);o.scale.setScalar(1);o.updateMatrix();im.setMatrixAt(i,o.matrix);}
+  for(var i=0;i<n;i++){var d=40+i*gap;if(off(d))d=40;o.position.copy(v(d,0,.045));o.rotation.set(0,L.trackYaw(d),0);o.scale.setScalar(1);o.updateMatrix();im.setMatrixAt(i,o.matrix);}
   im.receiveShadow=true;add(im);
 }
 function navratri(){
@@ -192,7 +194,7 @@ function place(geo){
   itemMesh=add(new T.InstancedMesh(geo,new T.MeshStandardMaterial({color:0xffffff,vertexColors:!!geo.attributes.color,side:T.DoubleSide,roughness:.6,
     emissive:built.indexOf('diwali')===0?0x7a2c08:0x2a2420,map:built.indexOf('uttarayan')===0?kiteTex():null}),N));
   for(var i=0;i<N;i++){var d=95+i*136,g=0;
-    while(g++<30&&taken.some(function(q){return Math.abs(q[0]-d)<q[1];}))d+=6;
+    while(g++<44&&(off(d)||taken.some(function(q){return Math.abs(q[0]-d)<q[1];})))d+=6;
     items.push({d:d,lat:Math.sin(i*2.1+.6)*2.3,got:false});
     if(built.indexOf('uttarayan')===0)itemMesh.setColorAt(i,c.set(KITE[i%9]));}
 }

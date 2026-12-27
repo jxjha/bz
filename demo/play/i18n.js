@@ -24,6 +24,14 @@ var D={
 'CONE HIT · SLOWED DOWN':'કોનને અથડાયા · ઝડપ ઘટી','DRAG STEERING':'ખેંચીને વાળો','TILT UNAVAILABLE HERE':'અહીં ટિલ્ટ નથી','TILT RECENTERED':'ટિલ્ટ સરખું થયું','HOLD IT HOW YOU RIDE':'રાઇડની જેમ ફોન પકડો','NOT LOADED':'લોડ થયું નહીં','CHECK YOUR CONNECTION':'ઇન્ટરનેટ તપાસો',
 'CODE NOT VALID':'કોડ માન્ય નથી','PASTE THE FULL BOOZ1 CODE':'આખો BOOZ1 કોડ પેસ્ટ કરો','GHOST LOADED':'ઘોસ્ટ તૈયાર','Objective done ':'લક્ષ્ય પૂરું ','Unlocked ':'ખૂલ્યું ','New rank: ':'નવો રેન્ક: ',
 'Learner':'શીખાઉ','City Rider':'સિટી રાઇડર','Smooth Rider':'સ્મૂધ રાઇડર','Street Star':'સ્ટ્રીટ સ્ટાર','Booz Legend':'બૂઝ લેજન્ડ',
+/* Resort Escape and Night Glow */
+'RESORT':'રિસોર્ટ','STUNT ROUND':'સ્ટંટ રાઉન્ડ','Resort Escape':'રિસોર્ટ એસ્કેપ','Stunt round · flyover, forks, ramps':'સ્ટંટ રાઉન્ડ · ફ્લાયઓવર, રસ્તા, રેમ્પ','PICK A ROUTE':'રસ્તો પસંદ કરો','LEFT: POOL BRIDGE · RIGHT: JUMP GARDEN':'ડાબે: પૂલ બ્રિજ · જમણે: જમ્પ ગાર્ડન','LEFT: SKYWAY · MIDDLE: STUNTS · RIGHT: PALM WALK':'ડાબે: સ્કાયવે · વચ્ચે: સ્ટંટ · જમણે: પામ વૉક',
+'IN THE AIR':'હવામાં!','STEER = 360 SPIN · BRAKE = BACKFLIP':'વાળો = 360 સ્પિન · બ્રેક = બેકફ્લિપ','ROUGH LANDING · FINISH THE TRICK':'લેન્ડિંગ બગડ્યું · ટ્રિક પૂરી કરો','RAIL HIT · SLOWED DOWN':'રેલિંગને અથડાયા · ઝડપ ઘટી',
+'POOL BRIDGE':'પૂલ બ્રિજ','JUMP GARDEN':'જમ્પ ગાર્ડન','SKYWAY':'સ્કાયવે','STUNT LINE':'સ્ટંટ લાઇન','PALM WALK':'પામ વૉક','BACKFLIP':'બેકફ્લિપ','360 SPIN':'360 સ્પિન','BIG AIR':'મોટો જમ્પ',
+'Jumps · tricks landed':'જમ્પ · પૂરી ટ્રિક','Clean ride':'અથડામણ વગરની રાઇડ','YES':'હા','NO':'ના','Resort Escape unlocked.':'રિસોર્ટ એસ્કેપ ખૂલ્યું.','Eight clean rides — the stunt round is open.':'અથડામણ વગરની આઠ રાઇડ. સ્ટંટ રાઉન્ડ ખુલ્લો છે.','Passport complete.':'પાસપોર્ટ પૂરો.','Night Glow is yours.':'નાઇટ ગ્લો તમારું છે.',
+'Ride all 8 places without a hit':'8 જગ્યાએ અથડાયા વગર રાઇડ કરો','Collect all 9 stamps to unlock':'બધા 9 સ્ટેમ્પ મેળવો અને ખોલો',
+'. Eight open with mission rounds. The ninth, Resort Escape, opens after a clean ride in each of them.':'. આઠ જગ્યા મિશન રાઉન્ડથી ખૂલે છે. નવમી, રિસોર્ટ એસ્કેપ, એ દરેકમાં અથડામણ વગરની રાઇડ પછી ખૂલે છે.',
+'NIGHT GLOW':'નાઇટ ગ્લો','Night Glow':'નાઇટ ગ્લો','Night Glow · On':'નાઇટ ગ્લો · ચાલુ','Night Glow · Off':'નાઇટ ગ્લો · બંધ','NEON · HEADLIGHT · BURNING TYRES':'નિયોન · હેડલાઇટ · સળગતાં ટાયર','Night Glow unlocked.':'નાઇટ ગ્લો ખૂલ્યું.','Turn it on in the pause menu or the Passport.':'થોભાવો મેનુ કે પાસપોર્ટમાંથી ચાલુ કરો.',
 /* pause */
 'Paused':'થોભાવ્યું','RESUME ▸':'ચાલુ રાખો ▸','Exit':'બહાર નીકળો','Camera · Chase':'કૅમેરા · પાછળ','Camera · FPV':'કૅમેરા · ફર્સ્ટ પર્સન','Tilt · Off':'ટિલ્ટ · બંધ','Tilt · On':'ટિલ્ટ · ચાલુ','Sound · On':'અવાજ · ચાલુ','Sound · Off':'અવાજ · બંધ','Low':'ઓછું','Normal':'સામાન્ય','High':'વધુ',
 'People end the ride':'કોઈને અથડાશો તો રાઇડ પૂરી',' — sitting, standing, walking or riding. Cones, trees, poles and walls slow you down and cost ':' — બેઠેલા, ઊભેલા, ચાલતા કે રાઇડ કરતા. કોન, ઝાડ, થાંભલા અને દીવાલ ઝડપ ઘટાડે છે અને કપાય છે ',' — sitting, standing, walking or riding. Cones, trees, poles and walls only slow you down and cost ':' — બેઠેલા, ઊભેલા, ચાલતા કે રાઇડ કરતા. કોન, ઝાડ, થાંભલા અને દીવાલ ફક્ત ઝડપ ઘટાડે છે અને કપાય છે ',
@@ -60,6 +68,7 @@ var R=[
 [/^★ (\d+) · (.+)$/,function(m){return '★ '+m[1]+' · '+T(m[2]);}],[/^ · (\d+) more for (.+)$/,function(m){return ' · '+T(m[2])+' માટે બીજા '+m[1];}],
 [/^TOP (\d+) KM\/H$/,'મહત્તમ $1 KM/H'],[/^Time · (.+)$/,'સમય · $1'],[/^COMBO ×(\d+)$/,'કોમ્બો ×$1'],[/^−(\d+) PTS$/,'−$1 પોઇન્ટ'],[/^(.+) HIT · SLOWED DOWN$/,'અથડાયા · ઝડપ ઘટી'],[/^RIDE OVER · (.+)$/,'રાઇડ પૂરી · $1'],
 [/^(.+) stamp earned\.$/,'$1 સ્ટેમ્પ મળ્યો.'],[/^(.+) stamp already in your Passport\.$/,'$1 સ્ટેમ્પ તમારા પાસપોર્ટમાં છે.'],[/^(\d+) of 9 in your Booz Passport\.$/,'તમારા Booz પાસપોર્ટમાં 9 માંથી $1.'],[/^(\d+) of 9 collected\.$/,'9 માંથી $1 મળ્યા.'],
+[/^ unlocks after a clean ride in all 8 places — (\d) of 8 done$/,' બધી 8 જગ્યાએ અથડામણ વગરની રાઇડ પછી ખૂલશે: 8 માંથી $1 થઈ'],[/^Locked · (\d+) of 9 stamps$/,'લૉક છે · 9 માંથી $1 સ્ટેમ્પ'],[/^(YES|NO) · (\d)\/8 for Resort Escape$/,function(m){return T(m[1])+' · રિસોર્ટ એસ્કેપ માટે '+m[2]+'/8';}],
 [/^Valid (\d+) days\.$/,'$1 દિવસ માન્ય.'],[/^Golden scooter · (before|at|past) (.+) · $/,function(m){return 'ગોલ્ડન સ્કૂટર · '+T(m[2])+({before:' પહેલાં',at:' પાસે',past:' પછી'})[m[1]]+' · ';}],[/^DOCKED · BOOZ SPOT · (.+)$/,'પાર્ક થયું · BOOZ સ્પોટ · $1'],
 [/^(before|at|past) (.+) · $/,function(m){return m[2]+({before:' પહેલાં',at:' પાસે',past:' પછી'})[m[1]]+' · ';}]
 ];

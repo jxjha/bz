@@ -72,7 +72,18 @@ If a coupon says DEMO or TEST, do not give a free ride.
 | Lost staff password | *Team > Edit* |
 | Lost owner password | First-time setup again, with the setup key and the **same username** |
 
-**Admin mode in the game.** *Play as admin* makes a private link. Open it on a phone and the game shows an ADMIN button: all nine places open, instant win, Golden on demand, no crashes, no coupon limits. Its coupons say TEST and never count in reports. The link works for the time you choose, and the phone then keeps admin mode for up to 30 days. Do not share the link publicly.
+**Admin mode in the game.** *Play as admin* makes a private link. Open it on a phone and the game shows an ADMIN button: all ten places open (Resort Escape included), Night Glow available, instant win, Golden on demand, no crashes, no coupon limits. Its coupons say TEST and never count in reports. The link works for the time you choose, and the phone then keeps admin mode for up to 30 days. Do not share the link publicly.
+
+**What players unlock.**
+
+| Extra | How a player gets it |
+|---|---|
+| Resort Escape, the stunt round | One ride without a hit in each of the other 8 places |
+| Night Glow | All 9 passport stamps. The switch is in the pause menu and the Passport |
+
+Night Glow is a look, not a place. It works in every place and adds no downloads.
+
+**Admin mode on a preview.** On a Vercel branch preview (addresses that start with `booz-game-`) add `/demo/?admin=preview` to open every place and Night Glow without the database. There are no coupons there. It does nothing on the public address. If you rename the Vercel project, change `PREVIEW` in `demo/play/rewards.js`.
 
 ## 6. Backup and deletion
 
@@ -106,6 +117,5 @@ After an update that changes `api/_lib/schema.sql`, run first-time setup again w
 
 - The server cannot prove that a ride was really played. Limits and the staff check are what protect the offer.
 - Mobile numbers are not verified by OTP, because each SMS costs money. If misuse appears, add it.
-- "Resort Escape" and "Night Glow" from the plan are not in the game yet, so admin mode cannot open them.
 - The Gujarati text, above all the terms, needs a check by a native speaker.
 - The terms need approval from Booz before going live.
