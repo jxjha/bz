@@ -1,14 +1,23 @@
-/* Missions: always exactly three, one per category — Bell, Overtake,
-   Rings. Never two of a kind (no 3-bell + 9-bell in the same set):
-   finishing one brings in the next target of that same category only.
-   Stars never change score, demo minutes or ghost races. The first
-   finished mission also unlocks the grey locations. A button in the top
-   bar opens the list and pauses the ride; × closes it and rides on.
+/* Missions are the main loop. A round is exactly three objectives,
+   one per category — Bell, Overtake, Rings (never two of a kind, no
+   3-bell + 9-bell in the same set). Objectives stay for the whole
+   round: finished ones stay ticked across rides until all three are
+   done. That completes the round, unlocks the next group of spots
+   (Round 1: Expo + Parul, Round 2: Nadabet + Devka, Round 3: Atal
+   Sarovar) and brings in the next tier of each category. The round
+   card sits on the home menu; the HUD button opens the full list and
+   pauses the ride. Stars never change score, demo minutes or ghosts.
    Cost: DOM only, no draw calls. */
 BoozLook.add('missions',function(L){
 'use strict';
-var KEY='booz-missions-v1',S={stars:0,active:[],next:{}};
-try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){}
+var KEY='booz-missions-v1',S={stars:0,active:[],next:{},round:1,unlocks:0,doneIds:[]};
+var saved={};
+try{saved=JSON.parse(localStorage.getItem(KEY)||'{}');Object.assign(S,saved);}catch(e){}
+/* saves from before rounds: stars meant everything was open — keep it */
+if(saved.unlocks==null&&S.stars>0){S.unlocks=3;S.round=Math.max(S.round||1,4);}
+if(!Array.isArray(S.doneIds))S.doneIds=[];
+var UNLOCK_GROUPS=[['Expo','Parul'],['Nadabet','Devka'],['Atal Sarovar']];
+var CAT_LABEL={bell:'Bell',over:'Overtake',rings:'Rings'};
 function keep(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 /* cat: bell | over | rings — one active mission per category, always.
    n: target, get: progress this ride. Tiers cycle within a category. */
@@ -26,7 +35,7 @@ var CATS=['bell','over','rings'];
 var by={};M.forEach(function(m){by[m.id]=m;});
 var RANK=[[0,'Learner'],[5,'City Rider'],[15,'Smooth Rider'],[30,'Street Star'],[60,'Booz Legend']];
 function rank(){var r=RANK[0];RANK.forEach(function(q){if(S.stars>=q[0])r=q;});return r[1];}
-var R={P:null,done:{},list:[],ended:false};
+var R={P:null,done:{},list:[],ended:false,round:S.round||1};
 /* exactly one Bell, one Overtake, one Rings — in that order. An old
    saved set (any other mix) is rebuilt category by category. */
 function fill(){
@@ -56,14 +65,32 @@ document.head.appendChild(css);
 function el(id,parent){var e=document.createElement('div');e.id=id;parent.appendChild(e);return e;}
 var hud=document.getElementById('hud'),pill=el('missPill',hud);
 pill.setAttribute('role','status');
-var btn=document.createElement('button');btn.id='missBtn';btn.setAttribute('aria-label','Missions: pause and show the list');
+var btn=document.createElement('button');btn.id='missBtn';btn.setAttribute('aria-label','Mission round: pause and show the 3 objectives');
 var pb=document.getElementById('pauseBtn');pb.parentNode.insertBefore(btn,pb);
-var sheet=el('missSheet',document.body);sheet.className='hidden';sheet.setAttribute('role','dialog');sheet.setAttribute('aria-label','Missions');
-sheet.innerHTML='<div class="card"><h2>Missions</h2><button id="missClose" aria-label="Close and keep riding">×</button><div id="missList"></div></div>';
+var sheet=el('missSheet',document.body);sheet.className='hidden';sheet.setAttribute('role','dialog');sheet.setAttribute('aria-label','Mission round objectives');
+sheet.innerHTML='<div class="card"><h2 id="missTitle">Round 1 missions</h2><button id="missClose" aria-label="Close and keep riding">×</button><div id="missList"></div></div>';
 var open=false;
-function count(){var n=R.list.filter(function(m){return R.done[m.id];}).length,h='<small>MISSIONS</small>'+n+'/'+R.list.length;if(btn.innerHTML!==h)btn.innerHTML=h;}
+function count(){var n=R.list.filter(function(m){return R.done[m.id];}).length,h='<small>ROUND '+R.round+'</small>'+n+'/3';if(btn.innerHTML!==h)btn.innerHTML=h;}
+function unlockLine(){
+  if(S.unlocks>=3)return '<div class="miss-rank">All spots unlocked — finish all 3 for the next round</div>';
+  return '<div class="miss-rank">Finish all 3 → unlock <b>'+UNLOCK_GROUPS[S.unlocks].join(' + ')+'</b></div>';
+}
+/* the round card on the home menu: the main thing, above the spots */
+function renderHome(){
+  var card=document.getElementById('missionCard');if(!card)return;
+  var done={};S.doneIds.forEach(function(id){done[id]=1;});
+  var objs=list().map(function(m){
+    var ok=done[m.id];
+    return '<div class="mc-obj'+(ok?' done':'')+'">'+(ok?'✓ ':'○ ')+CAT_LABEL[m.cat]+' ×'+m.n+'</div>';
+  }).join('');
+  var foot=S.unlocks>=3?'All spots unlocked · finish all 3 for the next round':
+    'Finish all 3 → unlock <b>'+UNLOCK_GROUPS[S.unlocks].join(' + ')+'</b>';
+  card.innerHTML='<div class="mc-head"><b>ROUND '+S.round+' · FINISH ALL 3</b><span>★ '+S.stars+'</span></div>'+
+    '<div class="mc-row">'+objs+'</div><div class="mc-foot">'+foot+'</div>';
+}
 function show(){var st=L.state();if(open||(st!=='ride'&&st!=='count'))return;open=true;
-  document.getElementById('missList').innerHTML=rows()+rankLine();sheet.classList.remove('hidden');hold();document.getElementById('missClose').focus({preventScroll:true});}
+  document.getElementById('missTitle').textContent='Round '+R.round+' missions';
+  document.getElementById('missList').innerHTML=rows()+unlockLine()+rankLine();sheet.classList.remove('hidden');hold();document.getElementById('missClose').focus({preventScroll:true});}
 /* opened in the countdown: the ride is held the moment it would start */
 function hold(){if(L.state()==='ride'){L.setPaused(true);document.getElementById('pauseMenu').classList.add('hidden');}}
 function hide(){if(!open)return;open=false;sheet.classList.add('hidden');if(L.state()==='pause')L.setPaused(false);}
@@ -80,33 +107,51 @@ function pump(){if(!q.length){busy=false;return;}busy=true;pill.innerHTML=q.shif
   setTimeout(function(){pill.classList.remove('on');setTimeout(pump,320);},2100);}
 function win(m){
   if(R.done[m.id])return;
-  var was=rank(),first=S.stars===0;
+  var was=rank();
   R.done[m.id]=1;S.stars+=m.s;
-  S.active.splice(S.active.indexOf(m.id),1); /* next ride: next tier, same category */
-  keep();
+  if(S.doneIds.indexOf(m.id)<0)S.doneIds.push(m.id);
+  say('Objective done <b>'+stars(m.s)+'</b>');
+  if(R.list.every(function(x){return R.done[x.id];})){
+    /* all 3 done: round complete, next group of spots unlocks,
+       next tier of each category becomes the new round */
+    var doneRound=R.round,group=UNLOCK_GROUPS[doneRound-1];
+    S.unlocks=Math.max(S.unlocks,Math.min(3,doneRound));
+    S.round=doneRound+1;S.doneIds=[];S.active=[];fill();
+    say('<b>Round '+doneRound+' complete</b>');
+    if(group)say('Unlocked <b>'+group.join(' + ')+'</b>');
+    try{document.dispatchEvent(new Event('booz-round-done'));}catch(e){}
+  }
+  keep();renderHome();count();
   try{document.dispatchEvent(new Event('booz-mission-done'));}catch(e){}
-  say('Mission done <b>'+stars(m.s)+'</b>');
-  if(first)say('<b>New spots unlocked</b>');
   if(rank()!==was)say('New rank: <b>'+rank()+'</b>');
   L.sfx.combo();
 }
 function begin(P){
   fill();keep();
-  R.P=P;R.done={};R.ended=false;R.list=list();
-  q.length=0;count();
+  R.P=P;R.ended=false;R.list=list();R.round=S.round;
+  R.done={};S.doneIds.forEach(function(id){R.done[id]=1;});
+  q.length=0;count();renderHome();
 }
 function end(){
   R.ended=true;
   var crashed=L.crashed(),b=document.getElementById(crashed?'crashBreakdown':'breakdown');
-  var w=document.createElement('section');w.style.paddingTop='10px';w.innerHTML='<div class="pause-label" style="display:block;border:0;margin:0;padding:0 0 2px">MISSIONS</div>'+rows()+rankLine();
+  var allDone=R.list.length&&R.list.every(function(m){return R.done[m.id];});
+  var w=document.createElement('section');w.style.paddingTop='10px';
+  w.innerHTML='<div class="pause-label" style="display:block;border:0;margin:0;padding:0 0 2px">ROUND '+R.round+
+    (allDone?' COMPLETE':' · OBJECTIVES')+'</div>'+rows()+unlockLine()+rankLine();
   [].forEach.call(w.querySelectorAll('div'),function(d){d.style.borderBottom='0';});
   b.appendChild(w);
 }
+fill();keep();
+R.list=list();R.round=S.round;
+S.doneIds.forEach(function(id){R.done[id]=1;});
+count();renderHome();
 var last='';
 return {update:function(dt,t){
   var P=L.P(),st=L.state();
   if(st!==last){
     if(open){if(st==='ride'&&last==='count')hold();else if(st!=='pause')hide();}
+    if(st==='home')renderHome();
     last=L.state();
   }
   if(st==='count'&&P!==R.P)begin(P);

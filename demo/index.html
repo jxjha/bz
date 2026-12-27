@@ -161,6 +161,19 @@ button:active{transform:translateY(1px) scale(.99)}
 .golden-chip .dot{flex:none;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6c9,#ffd700 55%,#c99300);
   box-shadow:0 0 12px rgba(255,215,0,.8)}
 .golden-chip b{color:#ffe27a}
+/* missions are the main loop: round card sits above the spot picker */
+#missionCard{margin-top:10px;padding:10px 12px 9px;border-radius:16px;text-align:left;
+  background:linear-gradient(135deg,rgba(240,78,18,.30),rgba(53,196,242,.14));
+  border:1px solid rgba(255,154,60,.55)}
+#missionCard .mc-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+#missionCard .mc-head b{font-family:"Archivo Narrow",sans-serif;letter-spacing:.18em;font-size:13px;color:#fff}
+#missionCard .mc-head span{font-weight:900;font-size:13px;color:var(--orange2);white-space:nowrap}
+#missionCard .mc-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px}
+#missionCard .mc-obj{padding:7px 4px;border-radius:11px;text-align:center;font-weight:800;font-size:13px;
+  color:#fff;background:rgba(20,10,30,.45);border:1px solid rgba(255,255,255,.14);white-space:nowrap}
+#missionCard .mc-obj.done{background:var(--orange);border-color:var(--orange);color:#fff}
+#missionCard .mc-foot{margin-top:7px;font-size:12px;font-weight:700;color:var(--muted)}
+#missionCard .mc-foot b{color:#fff}
 /* Category carousels (locations, scooters, modes, colours, sensitivity):
    up to 3 items fill the row; from the 4th item on, cards size to fit
    exactly 3.5 across so half of the next card peeks in and it is obvious
@@ -251,8 +264,9 @@ button:active{transform:translateY(1px) scale(.99)}
 .home-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:11px}
 .mini-btn{height:38px;padding:0 14px;border-radius:12px;background:rgba(255,255,255,.08);
   border:1px solid var(--line);font-weight:800;font-size:13px;color:var(--ink)}
-/* PWA install bar: only shown when install is actually possible
-   (beforeinstallprompt on Chromium, Add-to-Home-Screen on iOS) */
+/* PWA install bar: shown on phones until installed or dismissed;
+   the button installs directly when the browser offers it, else it
+   opens the simple both-OS instructions sheet */
 #installBar{display:none;align-items:center;gap:10px;margin-top:11px;padding:9px 10px 9px 12px;
   border-radius:16px;background:linear-gradient(90deg,rgba(240,78,18,.28),rgba(53,196,242,.18));
   border:1px solid var(--line);text-align:left}
@@ -263,18 +277,16 @@ button:active{transform:translateY(1px) scale(.99)}
 #installBtn{flex:none;height:40px;padding:0 16px;border-radius:12px;background:var(--orange);
   color:#fff;font-weight:900;font-size:13.5px;box-shadow:0 6px 18px rgba(240,78,18,.45)}
 #installDismiss{flex:none;width:34px;height:40px;border-radius:10px;color:var(--muted);font-size:16px}
-#iosInstall{position:fixed;inset:0;z-index:21;background:rgba(16,8,26,.72);backdrop-filter:blur(8px);
+#installSheet{position:fixed;inset:0;z-index:21;background:rgba(16,8,26,.72);backdrop-filter:blur(8px);
   display:grid;place-items:end center;padding:12px;padding-bottom:calc(var(--safe-b) + 12px)}
-#iosInstall .pass-card{text-align:left}
-#iosInstall h2{margin:2px 0 6px;font-size:28px;font-weight:900;font-style:italic;line-height:1.05}
-#iosInstall ol{margin:14px 0 4px;padding:0;list-style:none;counter-reset:step}
-#iosInstall li{counter-increment:step;display:flex;gap:12px;align-items:flex-start;
-  padding:11px 0;border-top:1px solid rgba(255,205,160,.16);font-size:15px;line-height:1.4}
-#iosInstall li::before{content:counter(step);flex:none;width:28px;height:28px;border-radius:50%;
-  background:var(--orange);color:#fff;font-weight:900;display:grid;place-items:center;font-size:14px}
-#iosInstall li b{color:#fff}
-#iosInstall .ios-note{margin-top:12px;color:var(--muted);font-size:13px;line-height:1.45}
-#closeIosInstall{width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.09);
+#installSheet .pass-card{text-align:left}
+#installSheet h2{margin:2px 0 6px;font-size:28px;font-weight:900;font-style:italic;line-height:1.05}
+#installSheet .os-row{display:flex;gap:12px;align-items:flex-start;
+  padding:12px 0;border-top:1px solid rgba(255,205,160,.16);font-size:15px;line-height:1.45}
+#installSheet .os-row .os{flex:none;width:76px;padding:5px 0;border-radius:99px;text-align:center;
+  background:var(--orange);color:#fff;font-weight:900;font-size:13px}
+#installSheet .os-row b{color:#fff}
+#closeInstallSheet{width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.09);
   font-size:18px;flex:none;color:var(--ink)}
 #challengeInput{flex:1;min-width:0;height:46px;border-radius:14px;border:1px dashed rgba(53,196,242,.55);
   background:rgba(10,44,70,.4);color:#dff4ff;font:600 13px Archivo,sans-serif;padding:0 12px}
@@ -389,8 +401,22 @@ button:active{transform:translateY(1px) scale(.99)}
 <div id="gl" aria-label="3D scooter ride along Sabarmati Riverfront, Ahmedabad, passing Atal Bridge"></div>
 <style>#gl{background:#c98d76 center/cover no-repeat}#gl canvas{opacity:0;transition:opacity .45s}#gl.on canvas{opacity:1}#locRow{min-height:62px}#modelRow{min-height:74px}</style>
 <script>(function(){var S={"atal":"look/img/still_atal.webp?v=78807668","devka":"look/img/still_devka.webp?v=735f02ca","expo":"look/img/still_expo.webp?v=2d3aced2","kankaria":"look/img/still_kankaria.webp?v=ec4cf410","nadabet":"look/img/still_nadabet.webp?v=b415e9da","nagoa":"look/img/still_nagoa.webp?v=23fe325a","parul":"look/img/still_parul.webp?v=f2ecd720","sabarmati":"look/img/still_sabarmati.webp?v=726caedd"},l=(/[?&]level=(\w+)/.exec(location.search)||[])[1];
-window.BOOZ_STILL=S;try{l=l||JSON.parse(localStorage.getItem('booz-ride-v1')||'{}').level;
-if(['sabarmati','kankaria','nagoa'].indexOf(l)<0&&!(JSON.parse(localStorage.getItem('booz-missions-v1')||'{}').stars>0))l='sabarmati';}catch(e){}
+window.BOOZ_STILL=S;
+/* Mission rounds unlock spots in groups: finish all 3 objectives of
+   Round 1 for Expo + Parul, Round 2 for Nadabet + Devka, Round 3 for
+   Atal Sarovar. Saves from before rounds (stars, no unlock count)
+   keep everything they already had open. */
+window.BOOZ_LOC_ROUND={expo:1,parul:1,nadabet:2,devka:2,atal:3};
+window.boozUnlocks=function(){try{
+  var m=JSON.parse(localStorage.getItem('booz-missions-v1')||'{}');
+  return Math.max(m.unlocks||0,(m.unlocks==null&&m.stars>0)?3:0);
+}catch(e){return 0;}};
+window.boozLocOpen=function(id){
+  return ['sabarmati','kankaria','nagoa'].indexOf(id)>=0||
+    window.boozUnlocks()>=(window.BOOZ_LOC_ROUND[id]||99);
+};
+try{l=l||JSON.parse(localStorage.getItem('booz-ride-v1')||'{}').level;
+if(!window.boozLocOpen(l))l='sabarmati';}catch(e){}
 document.getElementById('gl').style.backgroundImage='url('+(S[l]||S.sabarmati)+')';})();</script>
 <div id="grade"></div>
 <div id="speedFx"></div>
@@ -458,6 +484,13 @@ document.getElementById('gl').style.backgroundImage='url('+(S[l]||S.sabarmati)+'
     </div>
     <div id="homeOptions">
       <div class="golden-chip"><span class="dot"></span><span id="goldenHint"></span></div>
+      <div id="missionCard" role="status" aria-label="Mission round progress">
+        <div class="mc-head"><b>ROUND 1 · FINISH ALL 3</b><span>★ 0</span></div>
+        <div class="mc-row">
+          <div class="mc-obj">○ Bell</div><div class="mc-obj">○ Overtake</div><div class="mc-obj">○ Rings</div>
+        </div>
+        <div class="mc-foot">Finish all 3 objectives to unlock new spots</div>
+      </div>
       <div class="carousel" id="locRow" role="group" aria-label="Pick your Booz spot"></div>
       <div class="carousel" id="modelRow" role="group" aria-label="Pick your ride"></div>
       <div class="carousel" id="modeRow" role="group" aria-label="Speed mode">
@@ -489,20 +522,17 @@ document.getElementById('gl').style.backgroundImage='url('+(S[l]||S.sabarmati)+'
   </div>
 </div>
 
-<!-- iOS INSTALL (Safari has no install prompt, so show the steps) -->
-<div id="iosInstall" class="hidden" role="dialog" aria-label="Install BOOZ Ride on your iPhone">
+<!-- INSTALL: simple steps for both phone systems -->
+<div id="installSheet" class="hidden" role="dialog" aria-label="Install BOOZ Ride">
   <div class="pass-card">
     <div class="pass-head">
-      <div><div class="eyebrow">INSTALL · IPHONE</div><h2>Add BOOZ Ride<br>to your Home Screen</h2></div>
-      <button id="closeIosInstall" aria-label="Close install instructions">✕</button>
+      <div><div class="eyebrow">INSTALL</div><h2>Add BOOZ Ride<br>to your Home Screen</h2></div>
+      <button id="closeInstallSheet" aria-label="Close install instructions">✕</button>
     </div>
-    <ol>
-      <li><span>Tap the <b>Share</b> button in Safari's toolbar.</span></li>
-      <li><span>Scroll down and tap <b>Add to Home Screen</b>.</span></li>
-      <li><span>Tap <b>Add</b> — BOOZ Ride opens full screen from its icon, like an app.</span></li>
-    </ol>
-    <p class="ios-note">Opened this inside WhatsApp or Instagram? Tap <b>•••</b> first and choose
-      <b>Open in Safari</b>, then follow the steps above.</p>
+    <div class="os-row"><span class="os">Android</span>
+      <span>Tap <b>Install</b> — or browser menu <b>⋮</b> → <b>Install app</b>.</span></div>
+    <div class="os-row"><span class="os">iOS</span>
+      <span>Tap <b>Share</b> → <b>Add to Home Screen</b> → <b>Add</b>.</span></div>
   </div>
 </div>
 
@@ -562,7 +592,7 @@ document.getElementById('gl').style.backgroundImage='url('+(S[l]||S.sabarmati)+'
 
 <div id="fallback"><div class="box">
   <h2>3D could not start</h2>
-  <p>Your browser blocked WebGL, so the riverfront cannot load. Try opening this page in Chrome or Safari — no install, no login, straight into the ride.</p>
+  <p>Your browser blocked WebGL, so the riverfront cannot load. Try opening this page in another browser — no install, no login, straight into the ride.</p>
 </div></div>
 
 <script>window.BOOZ_V={"crowd.js":"1965a6fc","expo.js":"455b09fc","img/crowd_atlas.webp":"a1c496ca","img/crowd_normal.webp":"24d8b22d","img/grass_arm.webp":"974d3523","img/grass_dif.webp":"62837080","img/grass_nor.webp":"5f6f25b2","img/lane_arm.webp":"a8281f56","img/lane_dif.webp":"8f0a4e86","img/lane_nor.webp":"f269d729","img/palmbark_arm.webp":"784b8c43","img/palmbark_dif.webp":"29458eda","img/palmbark_nor.webp":"5c14c3db","img/pave_arm.webp":"8ee1845d","img/pave_dif.webp":"9c467b68","img/pave_nor.webp":"9cb23708","img/plaster_arm.webp":"48375216","img/plaster_dif.webp":"b397bac2","img/plaster_nor.webp":"97aded93","img/rider_cloth.webp":"2c4ce2af","img/rider_cloth_n.webp":"3a83c9de","img/rider_hair.webp":"6c365e97","img/rider_skin.webp":"2c8e1c24","img/salt_arm.webp":"18c2e125","img/salt_dif.webp":"d8d7ecab","img/salt_nor.webp":"ff0cdbcd","img/sand_arm.webp":"8a0377d6","img/sand_dif.webp":"a91a4ccc","img/sand_nor.webp":"af897c61","img/sky_bld_aux.webp":"79732382","img/sky_bld_color.webp":"e3a19b96","img/sky_evening.webp":"b1eca257","img/sky_evening_s.webp":"9bc4d13c","img/sky_morning.webp":"8dac02e5","img/sky_morning_s.webp":"f3562836","img/still_atal.webp":"78807668","img/still_devka.webp":"735f02ca","img/still_expo.webp":"2d3aced2","img/still_kankaria.webp":"ec4cf410","img/still_nadabet.webp":"b415e9da","img/still_nagoa.webp":"23fe325a","img/still_parul.webp":"f2ecd720","img/still_sabarmati.webp":"726caedd","img/thatch_arm.webp":"ede078c1","img/thatch_dif.webp":"074c5511","img/thatch_nor.webp":"89d42940","img/tree_atlas.webp":"c0a87729","img/wall_arm.webp":"293931a1","img/wall_dif.webp":"3f62d5f7","img/wall_nor.webp":"f4b13f86","img/water_n.webp":"cfb103e2","kit.js":"66a58127","nadabet.js":"20cfb28f","parul.js":"3acbe8bb"};window.BOOZ_LATE=["crowd.js"];</script>
@@ -579,16 +609,18 @@ document.getElementById('gl').style.backgroundImage='url('+(S[l]||S.sabarmati)+'
 <script defer src="look/fuse.js?v=f2cc0029"></script>
 <script defer src="look/route.js?v=ecbeecb1"></script>
 <script defer src="look/festival.js?v=26c44af4"></script>
-<script defer src="look/missions.js?v=d25c78ca"></script>
+<script defer src="look/missions.js?v=4775e193"></script>
 <script>
-/* Sequential location loading: Sabarmati, Kankaria and Nagoa load first,
-   ONE at a time after first paint. The locked spots (Expo, Parul,
-   Nadabet, Devka, Atal) do not load at all until one mission is finished
-   and they unlock — then they queue up the same way. Tapping an unlocked
-   location moves its pending items to the front of the queue. */
+/* Sequential location loading: the open spots load first, ONE at a
+   time after first paint. After those finish, the locked spots and
+   every texture map download quietly in the background, still one at
+   a time at low priority, so a spot unlocked by finishing a mission
+   round opens instantly. Tapping an unlocked location moves its
+   pending items to the front of the queue. Data-saver / 2G connections
+   skip the background phase entirely. */
 (function(){
 var V=window.BOOZ_V||{},S=window.BOOZ_STILL||{};
-function js(f,v){return {src:'look/'+f+(v?'?v='+v:'')};}
+function js(f,v){return {src:'assets/look/'+f+(v?'?v='+v:'')};}
 function still(id){return S[id]?{img:S[id]}:null;}
 var byLoc={
  expo:[js('kit.js',V['kit.js']),js('expo.js',V['expo.js']),still('expo')],
@@ -602,39 +634,76 @@ var byLoc={
 };
 var OPEN=['sabarmati','kankaria','nagoa'];
 var order=OPEN.concat(['expo','parul','nadabet','devka','atal']);
-function unlocked(){try{return JSON.parse(localStorage.getItem('booz-missions-v1')||'{}').stars>0;}catch(e){return false;}}
 var cur=(/[?&]level=(\w+)/.exec(location.search)||[])[1];
 try{cur=cur||JSON.parse(localStorage.getItem('booz-ride-v1')||'{}').level;}catch(e){}
-if(byLoc[cur]&&(OPEN.indexOf(cur)>=0||unlocked()))
+if(byLoc[cur]&&window.boozLocOpen(cur))
   order=[cur].concat(order.filter(function(x){return x!==cur;}));
 var queue=[],seen={};
-function push(item,loc){if(!item)return;var k=item.src||item.img;if(seen[k])return;seen[k]=1;item.loc=loc;queue.push(item);}
-function queueLocs(locs){locs.forEach(function(loc){byLoc[loc].forEach(function(it){push(it,loc);});});}
-queueLocs(unlocked()?order:order.filter(function(x){return OPEN.indexOf(x)>=0;}));
-var busy=false;
+/* modules the look kit fetches itself after first paint: never queue twice */
+(window.BOOZ_LATE||[]).forEach(function(f){
+  seen['assets/look/'+f+(V[f]?'?v='+V[f]:'')]=1;
+});
+function push(item,loc,bg){
+  if(!item)return;var k=item.src||item.img;if(seen[k])return;
+  seen[k]=1;item.loc=loc;item.bg=bg?1:0;queue.push(item);
+}
+function queueLocs(locs,bg){
+  locs.forEach(function(loc){byLoc[loc].forEach(function(it){push(it,loc,bg);});});
+}
+queueLocs(order.filter(function(x){return window.boozLocOpen(x);}));
+var busy=false,seqDone=false,bgQueued=false,bgDone=false;
+function fire(name){try{document.dispatchEvent(new Event(name));}catch(e){}}
+/* after the first spots finish: every remaining location script, still
+   and texture map, one at a time, into the browser cache */
+function queueBackground(){
+  if(bgQueued)return;bgQueued=true;
+  var conn=navigator.connection;
+  if(conn&&(conn.saveData||/2g/.test(conn.effectiveType||''))){
+    bgDone=true;window.__boozBgDone=true;fire('booz-bg-done');return;
+  }
+  queueLocs(order,1);
+  Object.keys(V).forEach(function(f){
+    if(f.indexOf('img/')===0)push({img:'assets/look/'+f+'?v='+V[f]},'bg',1);
+  });
+}
 function next(){
   var item=queue.shift();
-  if(!item){busy=false;window.__boozSeqDone=true;
-    try{document.dispatchEvent(new Event('booz-seq-done'));}catch(e){}
-    return;}
+  if(!item){
+    busy=false;
+    if(!seqDone){
+      seqDone=true;window.__boozSeqDone=true;fire('booz-seq-done');
+      var go=function(){queueBackground();start();};
+      if(window.requestIdleCallback)requestIdleCallback(go,{timeout:6000});
+      else setTimeout(go,2500);
+    }else if(bgQueued&&!bgDone){
+      bgDone=true;window.__boozBgDone=true;fire('booz-bg-done');
+    }
+    return;
+  }
   busy=true;
-  var done=function(){setTimeout(next,60);}; /* yield between locations */
+  var done=function(){setTimeout(next,item.bg?140:60);}; /* yield between files */
   if(item.src){
-    var e=document.createElement('script');e.src=item.src;e.onload=done;e.onerror=done;
+    var e=document.createElement('script');
+    if(item.bg)try{e.fetchPriority='low';}catch(err){}
+    e.src=item.src;e.onload=done;e.onerror=done;
     document.head.appendChild(e);
   }else{
-    var im=new Image();im.onload=done;im.onerror=done;im.src=item.img;
+    var im=new Image();
+    if(item.bg)try{im.fetchPriority='low';}catch(err){}
+    im.onload=done;im.onerror=done;im.src=item.img;
   }
 }
 function start(){if(!busy&&queue.length)next();}
 document.addEventListener('click',function(e){
   var b=e.target&&e.target.closest?e.target.closest('.loc-btn'):null;
   if(!b)return;var loc=b.getAttribute('data-level');
+  if(!window.boozLocOpen(loc))return; /* locked: background order stands */
   var front=queue.filter(function(it){return it.loc===loc;});
   if(front.length){queue=front.concat(queue.filter(function(it){return it.loc!==loc;}));start();}
 },true);
 document.addEventListener('booz-mission-done',function(){
-  queueLocs(order);start(); /* locked spots unlock + load in the background */
+  /* a finished round may have unlocked spots: queue whatever is open now */
+  queueLocs(order.filter(function(x){return window.boozLocOpen(x);}));start();
 });
 /* wait for the deferred core modules (BoozLook) before queueing */
 function arm(){if(window.requestIdleCallback)requestIdleCallback(start,{timeout:2500});
@@ -663,7 +732,7 @@ var MODELS=[
  {id:'lile',name:'Lil E',trait:'EMotorad campus · slim + low',css:'#f04e23',deck:0xf04e23,stem:0x191d22,brace:0xf04e23,fork:0x191d22,accent:0xffffff,maxSpeed:20,accel:9.5,steer:1.1,stable:.8,kmh:20,wheel:.26,slim:true}
 ];
 /* Sabarmati, Kankaria and Nagoa first (open from the start, loaded
-   first); the rest are grey + locked until one mission is finished */
+   first); the rest are grey + locked, unlocking per mission round */
 var OPEN_LOCS={sabarmati:1,kankaria:1,nagoa:1};
 var LOCATIONS=[
  {id:'sabarmati',name:'Sabarmati Riverfront',seal:'SABAR MATI',note:'Stone slabs · sunset pop',playable:true},
@@ -2081,6 +2150,15 @@ scene.add(river);
 })();
 
 /* ================= promenade cross-section (instanced) ================= */
+/* Riverfront stair bays (see ghats below): the retaining wall, its cap
+   and the upper lawn/path open up at these spots, and no lamp or tree
+   stands in the stair mouth. */
+var STAIR_D=[150,300,450,750,900,1050,1200,1350];
+function isStairD(d){return STAIR_D.indexOf(d)>=0;}
+function nearStairD(d,half){
+  for(var i=0;i<STAIR_D.length;i++)if(Math.abs(d-STAIR_D[i])<half)return true;
+  return false;
+}
 var lampPositions=[],treePositions=[];
 (function buildPromenade(){
   var segGeo=new THREE.BoxGeometry(13.4,0.5,10.6);
@@ -2099,10 +2177,12 @@ var lampPositions=[],treePositions=[];
     segs.push(at(0,-0.25));
     bands.push(at(0,-0.23));
     ledges.push(at(6.35,0.06));
-    walls.push(at(-7.6,2.45));
-    caps.push(at(-7.6,5.3));
-    uppers.push(at(-23.5,5.05));
-    paths.push(at(-12.5,5.08));
+    if(!isStairD(d)){ /* stair bay: wall + upper level open for the flight */
+      walls.push(at(-7.6,2.45));
+      caps.push(at(-7.6,5.3));
+      uppers.push(at(-23.5,5.05));
+      paths.push(at(-12.5,5.08));
+    }
     railsTop.push(at(6.85,1.42));
     railsMid.push(at(6.85,0.92));
     for(var pd=0;pd<10;pd+=2){
@@ -2113,7 +2193,7 @@ var lampPositions=[],treePositions=[];
         bars.push(matAt(bp.x,0.82,bp.z,0));
       }
     }
-    if(d>=0&&d<TRACK+40&&((d/10)%3===0)){
+    if(d>=0&&d<TRACK+40&&((d/10)%3===0)&&!isStairD(d)){
       var side=((d/10)%2===0);
       if(side)lampPositions.push(d);else treePositions.push(d);
     }
@@ -2203,13 +2283,18 @@ var lampPositions=[],treePositions=[];
     cages.push(matAt(p.x,0.55,p.z,trackYaw(d)));
   });
   for(var d=-20;d<TRACK+80;d+=16){
-    var lat=-17-rnd()*13,p=trackPos(d+rnd()*8,lat,5.3),s=1.1+rnd()*0.9;
-    upperTrunks.push(matAt(p.x,p.y+1.5*s,p.z,rnd()*3,s,s,s));
-    upperCanopies.push(matAt(p.x,p.y+4.1*s,p.z,rnd()*3,1.5*s,0.85*s,1.5*s));
+    var lat=-17-rnd()*13,pd=d+rnd()*8,p=trackPos(pd,lat,5.3),s=1.1+rnd()*0.9;
+    var spin=rnd()*3,spinC=rnd()*3;
+    if(!(nearStairD(pd,7)&&lat>-23)){ /* keep the stair bay + apron clear */
+      upperTrunks.push(matAt(p.x,p.y+1.5*s,p.z,spin,s,s,s));
+      upperCanopies.push(matAt(p.x,p.y+4.1*s,p.z,spinC,1.5*s,0.85*s,1.5*s));
+    }
     if(rnd()>.55){
-      var p2=trackPos(d+7,-10.5-rnd()*3,5.3);
-      upperTrunks.push(matAt(p2.x,p2.y+1.3,p2.z,rnd()*3,.9,.9,.9));
-      upperCanopies.push(matAt(p2.x,p2.y+3.4,p2.z,rnd()*3,1.25,.7,1.25));
+      var p2=trackPos(d+7,-10.5-rnd()*3,5.3),spin2=rnd()*3,spin2C=rnd()*3;
+      if(!nearStairD(d+7,7)){
+        upperTrunks.push(matAt(p2.x,p2.y+1.3,p2.z,spin2,.9,.9,.9));
+        upperCanopies.push(matAt(p2.x,p2.y+3.4,p2.z,spin2C,1.25,.7,1.25));
+      }
     }
   }
   instanced(new THREE.CylinderGeometry(0.09,0.16,2.4,10),MAT.trunk,trunks).castShadow=true;
@@ -2224,6 +2309,7 @@ var lampPositions=[],treePositions=[];
   bedCols.forEach(function(col,ci){
     var beds=[];
     for(var d=30+ci*90;d<TRACK;d+=360){
+      if(nearStairD(d,9))continue; /* no flower bed floating over a flight */
       var p=trackPos(d,-14.5,5.42);
       beds.push(matAt(p.x,p.y,p.z,trackYaw(d)));
     }
@@ -2231,27 +2317,139 @@ var lampPositions=[],treePositions=[];
   });
 })();
 
-/* ghat stairs from upper level down to promenade, instanced */
+/* Riverfront stairs, from the real Sabarmati photos: a wide bay cut
+   through the retaining wall, twin flights split by a tiered central
+   planter with shrubs, three flights of ten shallow steps with flat
+   landings between, solid cheek parapets whose caps slope with the
+   flight, and thin steel handrails on both sides of each flight.
+   The foot sits flush with the promenade paving (nothing pokes into
+   the ride lane); the top lands on a paved apron in the upper lawn.
+   One extruded profile per part, instanced at every STAIR_D bay. */
 (function ghats(){
-  var steps=[],planters=[],trunks=[],balls=[];
-  for(var d=150;d<TRACK;d+=150){
-    if(Math.abs(d-BRIDGE_D)<70)continue;
-    var yaw=trackYaw(d),cos=Math.cos(yaw),sin=Math.sin(yaw);
-    function local(lx,ly,lz){
-      var p=trackPos(d,0,0);
-      return matAt(p.x+lx*cos+lz*sin,ly,p.z-lx*sin+lz*cos,yaw);
-    }
-    for(var st=0;st<9;st++)steps.push(local(-6.4-st*0.55,0.35+st*0.56,0));
-    [-4.6,4.6].forEach(function(z){
-      planters.push(local(-8.2,0.8,z));
-      trunks.push(local(-8.2,2.0,z));
-      balls.push(local(-8.2,3.35,z));
-    });
+  var FOOT=-6.65,RISE=5.3/30,TREAD=0.33,PER=10,LAND=1.05;
+  var RUN=PER*TREAD,TOTAL=RUN*3+LAND*2; /* 12m of run for the 5.3m wall */
+  var FLIGHT_W=3.75,CHEEK=0.45,BAY=10.4;
+  /* walking-surface segments: x = metres back from the foot, y = height */
+  var segs=[],treads=[],x=0,y=0,f,s;
+  for(f=0;f<3;f++){
+    segs.push([x,y,x+RUN,y+PER*RISE]);
+    for(s=0;s<PER;s++){y+=RISE;treads.push([x,y]);x+=TREAD;}
+    if(f<2){segs.push([x,y,x+LAND,y]);x+=LAND;}
   }
-  var stepIM=instanced(new THREE.BoxGeometry(7.5,0.55,0.95),MAT.ledge,steps);stepIM.castShadow=true;stepIM.receiveShadow=true;
-  instanced(new THREE.BoxGeometry(5.5,1.0,1.6),MAT.grass,planters);
-  instanced(new THREE.CylinderGeometry(0.09,0.14,1.6,10),MAT.trunk,trunks);
-  instanced(new THREE.SphereGeometry(1.05,18,13),std(0x4d7040,.85,0,{kind:'leaf',repeat:[3,2]}),balls).castShadow=true;
+  function profileGeo(points,depth){
+    var sh=new THREE.Shape();
+    sh.moveTo(points[0][0],points[0][1]);
+    for(var i=1;i<points.length;i++)sh.lineTo(points[i][0],points[i][1]);
+    sh.closePath();
+    return new THREE.ExtrudeGeometry(sh,{depth:depth,bevelEnabled:false});
+  }
+  /* solid stepped body: tread/riser profile down to the ground */
+  var bodyPts=[[0,0]],bx=0,by=0;
+  for(f=0;f<3;f++){
+    for(s=0;s<PER;s++){by+=RISE;bodyPts.push([bx,by]);bx+=TREAD;bodyPts.push([bx,by]);}
+    if(f<2){bx+=LAND;bodyPts.push([bx,by]);}
+  }
+  bodyPts.push([TOTAL,0]);
+  var bodyGeo=profileGeo(bodyPts,FLIGHT_W);
+  /* cheek parapet: solid side wall, top sloping with each flight */
+  var cheekPts=[[0,0],[0,0.82]];
+  segs.forEach(function(sg){cheekPts.push([sg[2],sg[3]+0.82]);});
+  cheekPts.push([TOTAL+0.7,6.12],[TOTAL+0.7,0]);
+  var cheekGeo=profileGeo(cheekPts,CHEEK);
+  var stairMat=std(0xcabda3,.94,0,{kind:'stone',repeat:[0.3,0.3]});
+  var cheekMat=std(0xb3a186,.95,0,{kind:'stone',repeat:[0.22,0.22]});
+  var capMat=std(0xc0ae92,.9,0,{kind:'stone',repeat:[2,1]});
+  var nosingMat=std(0x77664f,.95,0,{kind:'stone',repeat:[3,1]});
+  var soilMat=std(0x4a3a28,1,0,{kind:'concrete',repeat:[3,1]});
+  var shrubG=std(0x4d7040,.9,0,{kind:'leaf',repeat:[3,2]});
+  var shrubR=std(0x74313e,.9,0,{kind:'leaf',repeat:[3,2]});
+  var bodies=[],cheeks=[],caps=[],nosings=[],planterCaps=[],soils=[],
+      shrubsGreen=[],shrubsRed=[],rails=[],posts=[],aprons=[],infill=[],sideWalls=[];
+  var planterTiers=[[],[],[]];
+  STAIR_D.forEach(function(d){
+    var yaw=trackYaw(d),cos=Math.cos(yaw),sin=Math.sin(yaw),base=trackPos(d,0,0);
+    /* lat across the track, b along it (forward +), y up */
+    function P(lat,yy,b){return [base.x+lat*cos-b*sin,yy,base.z-lat*sin-b*cos];}
+    function flat(lat,yy,b,sx,sy,sz){
+      var q=P(lat,yy,b);return matAt(q[0],q[1],q[2],yaw,sx,sy,sz);
+    }
+    function profile(b){ /* extruded profile: local x runs back from the foot */
+      var q=P(FOOT,0,b);
+      dummy.position.set(q[0],q[1],q[2]);
+      dummy.rotation.order='XYZ';dummy.rotation.set(0,yaw+Math.PI,0);
+      dummy.scale.set(1,1,1);dummy.updateMatrix();
+      return dummy.matrix.clone();
+    }
+    function slope(x0,y0,x1,y1,b,thick,wide){ /* box laid along a segment */
+      var q=P(FOOT-(x0+x1)/2,(y0+y1)/2,b);
+      dummy.position.set(q[0],q[1],q[2]);
+      dummy.rotation.order='YXZ';
+      dummy.rotation.set(0,yaw,-Math.atan2(y1-y0,x1-x0));
+      dummy.scale.set(Math.hypot(x1-x0,y1-y0),thick,wide);dummy.updateMatrix();
+      return dummy.matrix.clone();
+    }
+    bodies.push(profile(-4.75));bodies.push(profile(1.0));
+    cheeks.push(profile(-5.21));cheeks.push(profile(4.76));
+    /* stone caps riding the cheek tops, then along the apron parapet */
+    [-4.975,4.975].forEach(function(b){
+      segs.forEach(function(sg){caps.push(slope(sg[0],sg[1]+0.85,sg[2],sg[3]+0.85,b,0.09,0.62));});
+      caps.push(slope(TOTAL,6.15,TOTAL+2.6,6.15,b,0.09,0.62));
+      sideWalls.push(flat(FOOT-TOTAL-1.3,3.04,b));
+    });
+    /* dark nosing line on every tread, so the steps read at speed */
+    treads.forEach(function(tr){
+      [-2.875,2.875].forEach(function(b){
+        nosings.push(flat(FOOT-tr[0]-0.02,tr[1]+0.008,b));
+      });
+    });
+    /* tiered central planter: one concrete tier per flight, shrubs on top */
+    for(var f2=0;f2<3;f2++){
+      var px=f2*(RUN+LAND),plen=RUN+(f2<2?LAND:0),ptop=(f2+1)*PER*RISE+0.48;
+      planterTiers[f2].push(flat(FOOT-px-plen/2,ptop/2,0));
+      planterCaps.push(flat(FOOT-px-plen/2,ptop+0.045,0,plen+0.14,0.09,2.1));
+      soils.push(flat(FOOT-px-plen/2,ptop+0.13,0,plen-0.3,0.1,1.62));
+      for(var i=0;i<4;i++){
+        var sx=px+0.55+i*(plen-1.1)/3,sb=(i%2?0.42:-0.42);
+        var m=flat(FOOT-sx,ptop+0.38,sb,0.95,0.62,0.95);
+        if((f2+i)%3===0)shrubsRed.push(m);else shrubsGreen.push(m);
+      }
+    }
+    /* steel handrails: top + mid rail and posts, both sides of each flight */
+    var postKeys={};
+    [-4.62,-1.13,1.13,4.62].forEach(function(b){
+      segs.forEach(function(sg){
+        rails.push(slope(sg[0],sg[1]+0.92,sg[2],sg[3]+0.92,b,0.055,0.055));
+        rails.push(slope(sg[0],sg[1]+0.5,sg[2],sg[3]+0.5,b,0.04,0.04));
+        [0,0.5,1].forEach(function(t){
+          var px2=sg[0]+(sg[2]-sg[0])*t,py=sg[1]+(sg[3]-sg[1])*t;
+          var key=b+'|'+px2.toFixed(2);
+          if(postKeys[key])return;postKeys[key]=1;
+          posts.push(flat(FOOT-px2,py+0.46,b));
+        });
+      });
+    });
+    /* top apron + lawn infill behind it, closing the notch in the upper level */
+    aprons.push(flat(FOOT-TOTAL-1.3,5.05,0));
+    infill.push(flat(-29.875,5.05,0));
+  });
+  dummy.rotation.order='XYZ';dummy.rotation.set(0,0,0);dummy.scale.set(1,1,1);
+  instanced(bodyGeo,stairMat,bodies,true);
+  instanced(cheekGeo,cheekMat,cheeks,true);
+  instanced(new THREE.BoxGeometry(1,1,1),capMat,caps,true);
+  instanced(new THREE.BoxGeometry(0.07,0.035,FLIGHT_W),nosingMat,nosings).receiveShadow=true;
+  planterTiers.forEach(function(list,f3){
+    var plen=RUN+(f3<2?LAND:0),ptop=(f3+1)*PER*RISE+0.48;
+    instanced(new THREE.BoxGeometry(plen,ptop,1.96),cheekMat,list,true);
+  });
+  instanced(new THREE.BoxGeometry(1,1,1),capMat,planterCaps,true);
+  instanced(new THREE.BoxGeometry(1,1,1),soilMat,soils);
+  instanced(new THREE.SphereGeometry(0.5,14,10),shrubG,shrubsGreen,true);
+  instanced(new THREE.SphereGeometry(0.5,14,10),shrubR,shrubsRed,true);
+  instanced(new THREE.BoxGeometry(1,1,1),MAT.rail,rails,true);
+  instanced(new THREE.CylinderGeometry(0.028,0.028,0.92,8),MAT.rail,posts,true);
+  instanced(new THREE.BoxGeometry(2.6,0.5,BAY),MAT.slabDark,aprons).receiveShadow=true;
+  instanced(new THREE.BoxGeometry(17.25,0.5,10.6),MAT.grass,infill).receiveShadow=true;
+  instanced(new THREE.BoxGeometry(2.6,6.08,CHEEK),cheekMat,sideWalls,true);
 })();
 
 
@@ -3027,10 +3225,10 @@ setTimeout(function ambientCrowd(){
         queue(function(){return outfitPerson(idx2,{detail:'far',
           pose:['none','bag','phone','none'][idx2%4]});},d+26,lat,0,0,'walk',dir);
       }
-      if(rnd()>.42){ /* upper level */
+      if(rnd()>.42){ /* upper level; pace clear of the stair bays */
         var idx3=oi++,udir=rnd()>.5?1:-1,ulat=-12.5-rnd()*1.4,upose=rnd()>.6?'phone':'none';
         queue(function(){return outfitPerson(idx3,{detail:'far',pose:upose});},
-          d+12,ulat,5.36,0,'walk',udir);
+          nearStairD(d+12,22)?d+40:d+12,ulat,5.36,0,'walk',udir);
       }
       if(rnd()>.72){ /* elder with a stick, slow lane */
         queue(function(){return outfitPerson(8,{detail:'far',pose:'stick',scale:.94});},
@@ -7272,16 +7470,12 @@ $('goldenMark').style.left=(GOLDEN.d/TRACK*100)+'%';
 $('bridgeMark').style.left=(BRIDGE_D/TRACK*100)+'%';
 var locRow=$('locRow');
 /* Sabarmati, Kankaria and Nagoa first and open; the rest sit grey and
-   locked until one mission is finished (mission stars in storage). */
-function locUnlocked(id){
-  if(OPEN_LOCS[id])return true;
-  try{return JSON.parse(localStorage.getItem('booz-missions-v1')||'{}').stars>0;}
-  catch(e){return false;}
-}
+   locked, unlocking in groups as mission rounds are completed. */
+function locUnlocked(id){return window.boozLocOpen(id);}
 var lockMsgTimer=null;
-function showLockMsg(name){
-  var el=$('lockMsg');
-  el.innerHTML='<b>'+name+'</b> unlocks after you finish one mission';
+function showLockMsg(name,id){
+  var el=$('lockMsg'),round=window.BOOZ_LOC_ROUND[id]||1;
+  el.innerHTML='<b>'+name+'</b> unlocks after Round '+round+' — finish all 3 objectives';
   el.classList.add('on');
   clearTimeout(lockMsgTimer);
   lockMsgTimer=setTimeout(function(){el.classList.remove('on');},2600);
@@ -7293,7 +7487,8 @@ function refreshLocLocks(){
     b.setAttribute('aria-disabled',locked?'true':'false');
     b.querySelector('small').textContent=locked?'LOCKED':b.getAttribute('data-sub');
     b.setAttribute('aria-label',locked?
-      b.getAttribute('data-name')+', locked. Finish one mission to unlock.':
+      b.getAttribute('data-name')+', locked. Finish Round '+(window.BOOZ_LOC_ROUND[id]||1)+
+        ', all 3 objectives, to unlock.':
       'Ride at '+b.getAttribute('data-name').toLowerCase());
   });
 }
@@ -7309,7 +7504,7 @@ document.addEventListener('booz-mission-done',refreshLocLocks);
   b.addEventListener('click',function(){
     initAudio();
     if(!locUnlocked(cfg[0])){ /* grey + not selectable, just the message */
-      showLockMsg(cfg[1].charAt(0)+cfg[1].slice(1).toLowerCase());
+      showLockMsg(cfg[1].charAt(0)+cfg[1].slice(1).toLowerCase(),cfg[0]);
       if(navigator.vibrate)navigator.vibrate([12,40,12]);
       return;
     }
@@ -7687,8 +7882,8 @@ function addCollider(level,d,lat,r,label,half){
   var d;
   /* Sabarmati: tree/lamp line inside the lane edge at lat -4.9, benches
      and bins against the retaining wall, wall piers, start kiosk */
-  for(d=30;d<TRACK+40;d+=60)addCollider('sabarmati',d,-4.9,0.8,'TREE HIT · SLOWED DOWN');
-  for(d=0;d<TRACK+40;d+=60)addCollider('sabarmati',d,-4.9,0.44,'POLE HIT · SLOWED DOWN');
+  for(d=30;d<TRACK+40;d+=60)if(!isStairD(d))addCollider('sabarmati',d,-4.9,0.8,'TREE HIT · SLOWED DOWN');
+  for(d=0;d<TRACK+40;d+=60)if(!isStairD(d))addCollider('sabarmati',d,-4.9,0.44,'POLE HIT · SLOWED DOWN');
   for(d=55;d<TRACK;d+=75){
     if(Math.abs(d-BRIDGE_D)<55)continue; /* builder skips benches by the bridge */
     addCollider('sabarmati',d,-6.18,0.62,'BENCH HIT · SLOWED DOWN',0.85);
@@ -7976,7 +8171,7 @@ function renderPassport(){
     div.className='stamp '+(earned?'earned':'locked');
     div.innerHTML='<div class="seal">'+loc.seal.replace(' ','<br>')+'</div><h3>'+loc.name+'</h3><p>'+
       loc.note+(earned?'<br><b style="color:#7adfff">Stamp earned</b>':
-      !locUnlocked(loc.id)?'<br>Locked — finish one mission to unlock':
+      !locUnlocked(loc.id)?'<br>Locked — finish Round '+(window.BOOZ_LOC_ROUND[loc.id]||1)+' (all 3 objectives) to unlock':
       loc.playable?'<br>Finish the ride to earn it':'<br>Coming soon — ride it in real life first')+'</p>';
     grid.appendChild(div);
   });
@@ -8014,7 +8209,7 @@ window.addEventListener('keydown',function(e){
   if(k==='Enter'&&state==='home')startRide();
   if(state==='home'&&(k==='ArrowUp'||k==='ArrowDown')&&
      $('passportOverlay').classList.contains('hidden')&&
-     $('iosInstall').classList.contains('hidden'))
+     $('installSheet').classList.contains('hidden'))
     moveHomeSheet(k==='ArrowUp'?1:-1);
   if(k==='f'&&(state==='ride'||state==='home'))setFpv(!fpv,true);
 });
@@ -8702,39 +8897,40 @@ else bootAfterPaint();
 <script>
 /* ================= PWA: offline cache + install prompt =================
    Registers the service worker (/sw.js precaches the game shell)
-   and surfaces the install bar only when installing is possible:
-   Chromium's beforeinstallprompt, or Add-to-Home-Screen steps on iOS
-   Safari. Already-installed (standalone) visits never see the bar. */
+   and surfaces the install bar on phones: the button installs
+   directly when the browser offers it, otherwise it opens the
+   simple both-OS instructions. Already-installed (standalone)
+   visits never see the bar. */
 (function(){
   var bar=document.getElementById('installBar'),
       btn=document.getElementById('installBtn'),
       dismiss=document.getElementById('installDismiss'),
-      iosSheet=document.getElementById('iosInstall'),
+      sheet=document.getElementById('installSheet'),
       deferred=null,dismissed=false;
   var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)
                  ||navigator.standalone===true;
-  var isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)
+  var isPhone=/android|iphone|ipad|ipod/i.test(navigator.userAgent)
             ||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   function showBar(){if(!standalone&&!dismissed)bar.classList.add('on');}
   function hideBar(){bar.classList.remove('on');}
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
-    /* register only after sequential location loading has finished, so
-       the (also sequential) offline precache never competes with it */
+    /* register only after the background download has finished, so the
+       (also sequential) offline precache never competes with it */
     var registerSW=function(){setTimeout(function(){
       navigator.serviceWorker.register('sw.js',{scope:'./'});navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(function(){});},15000);};
-    if(window.__boozSeqDone)registerSW();
+    if(window.__boozBgDone)registerSW();
     else{
-      document.addEventListener('booz-seq-done',registerSW,{once:true});
-      setTimeout(registerSW,90000); /* fallback if the queue stalls */
+      document.addEventListener('booz-bg-done',registerSW,{once:true});
+      setTimeout(registerSW,180000); /* fallback if the queue stalls */
     }
   }
   window.addEventListener('beforeinstallprompt',function(e){
     e.preventDefault();deferred=e;showBar();
   });
   window.addEventListener('appinstalled',function(){
-    deferred=null;standalone=true;hideBar();iosSheet.classList.add('hidden');
+    deferred=null;standalone=true;hideBar();sheet.classList.add('hidden');
   });
-  if(isIOS&&!standalone)showBar(); /* iOS: button opens the steps sheet */
+  if(isPhone&&!standalone)showBar();
   btn.addEventListener('click',function(){
     if(deferred){
       var showInstall=deferred.prompt; /* BeforeInstallPromptEvent API */
@@ -8743,16 +8939,16 @@ else bootAfterPaint();
         if(choice&&choice.outcome==='accepted')hideBar();
         deferred=null;
       }).catch(function(){deferred=null;});
-    }else if(isIOS){
-      iosSheet.classList.remove('hidden');
+    }else{
+      sheet.classList.remove('hidden');
     }
   });
   dismiss.addEventListener('click',function(){dismissed=true;hideBar();});
-  document.getElementById('closeIosInstall').addEventListener('click',function(){
-    iosSheet.classList.add('hidden');
+  document.getElementById('closeInstallSheet').addEventListener('click',function(){
+    sheet.classList.add('hidden');
   });
-  iosSheet.addEventListener('click',function(e){
-    if(e.target===iosSheet)iosSheet.classList.add('hidden');
+  sheet.addEventListener('click',function(e){
+    if(e.target===sheet)sheet.classList.add('hidden');
   });
 })();
 </script>
