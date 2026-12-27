@@ -1,0 +1,35 @@
+{
+  "background_color": "#1d1026",
+  "categories": [
+    "games",
+    "entertainment"
+  ],
+  "description": "Ride a Booz scooter through Sabarmati Riverfront, Kankaria Lake, Devka Beach, Atal Sarovar Rajkot and Nagoa Beach Diu at sunset.",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "/icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "/icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "/icon-maskable-512.png",
+      "type": "image/png"
+    }
+  ],
+  "id": "/demo/",
+  "name": "BOOZ Ride — Graphics Preview",
+  "scope": "/demo/",
+  "short_name": "BOOZ Preview",
+  "start_url": "/demo/",
+  "theme_color": "#1d1026"
+}
