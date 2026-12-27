@@ -1,0 +1,15 @@
+{
+  "name": "booz-ride",
+  "private": true,
+  "description": "BOOZ Ride the City: game, coupon API and staff app",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "dev": "node tools/dev-server.js",
+    "test": "node --test tests/*.test.js",
+    "stamp": "python3 tools/stamp-demo.py"
+  },
+  "dependencies": {
+    "pg": "^8.23.1",
+    "qrcode-generator": "^2.0.4"
+  }
+}

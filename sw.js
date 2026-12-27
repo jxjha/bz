@@ -4,7 +4,7 @@
    page itself network-first with a cache fallback, so a repeat visit
    loads fast and keeps working on a flaky connection. Bump VERSION
    whenever the shell changes so old caches are dropped on activate. */
-var VERSION = 'booz-ride-v7';
+var VERSION = 'booz-ride-v8';
 var SHELL = [
   '/assets/three.min.js',
   '/manifest.webmanifest',
@@ -39,6 +39,8 @@ self.addEventListener('fetch', function (event) {
   var req = event.request;
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
+  /* the staff app and the coupon API always come fresh from the server */
+  if (url.origin === self.location.origin && /^\/(api|admin)(\/|$)/.test(url.pathname)) return;
 
   /* The main address forwards to the game at /demo/, which keeps its own
      offline copy. Offline, send the rider there directly. /?classic=1 opens

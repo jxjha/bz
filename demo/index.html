@@ -10,6 +10,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="BOOZ Ride">
+<meta property="og:title" content="BOOZ — Ride the City">
+<meta property="og:description" content="Ride a Booz scooter through Gujarat. Finish the mission, win free ride minutes.">
+<meta property="og:image" content="https://booz-game.vercel.app/icon-512.png">
+<meta property="og:type" content="website">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png">
@@ -299,7 +303,6 @@ button:active{transform:translateY(1px) scale(.99)}
 
 /* finish */
 .win-line{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-#minutesWon{font-size:64px;font-weight:900;font-style:italic;line-height:1;color:var(--orange2)}
 .win-line .win-txt{font-family:"Archivo Narrow",sans-serif;letter-spacing:.2em;font-weight:700;color:var(--muted);font-size:13px}
 .breakdown{margin-top:12px;border-top:1px solid var(--line)}
 .breakdown div{display:flex;justify-content:space-between;padding:7px 2px;font-size:14px;color:var(--muted);
@@ -379,7 +382,6 @@ button:active{transform:translateY(1px) scale(.99)}
   .home-meta{margin-top:8px;font-size:11px;white-space:nowrap}
   .mode-btn{height:50px}
   .loc-btn{height:54px}
-  #minutesWon{font-size:52px}
   #stampGrid{grid-template-columns:1fr 1fr;gap:8px}
 }
 @media (min-width:760px){
@@ -414,8 +416,12 @@ window.boozUnlocks=function(){try{
   var m=JSON.parse(localStorage.getItem('booz-missions-v1')||'{}');
   return Math.max(m.unlocks||0,(m.unlocks==null&&m.stars>0)?3:0);
 }catch(e){return 0;}};
+/* admin mode (demo/play/rewards.js) opens every place; a friend's race link opens the place it was ridden in */
+var adminOn=false,guest=/[?&]s=\w{8}(&|$)/.test(location.search)?l:null;
+try{adminOn=(JSON.parse(localStorage.getItem('booz-admin-v1')||'{}').until||0)>Date.now();}catch(e){}
+window.boozAdmin=function(){return adminOn;};
 window.boozLocOpen=function(id){
-  return ['sabarmati','kankaria','nagoa'].indexOf(id)>=0||
+  return adminOn||id===guest||['sabarmati','kankaria','nagoa'].indexOf(id)>=0||
     window.boozUnlocks()>=(window.BOOZ_LOC_ROUND[id]||99);
 };
 try{l=l||JSON.parse(localStorage.getItem('booz-ride-v1')||'{}').level;
@@ -496,6 +502,7 @@ document.getElementById('gl').style.backgroundImage='url('+(S[l]||S.sabarmati)+'
       </div>
       <button id="rideBtn">RIDE ▸</button>
       <div class="home-row">
+        <button class="mini-btn" id="couponBtn"><span>Coupons</span></button>
         <button class="mini-btn" id="passportBtn">Passport</button>
         <button class="mini-btn" id="ghostBtn" aria-expanded="false">Ghost</button>
       </div>
@@ -554,14 +561,8 @@ document.getElementById('gl').style.backgroundImage='url('+(S[l]||S.sabarmati)+'
 <div class="sheet hidden" id="finishSheet">
   <div class="card" id="finishCard">
     <div class="eyebrow" id="finishEyebrow">DOCKED · BOOZ SPOT · SABARMATI RIVERFRONT</div>
-    <div class="win-line"><div id="minutesWon">10</div>
-      <div class="win-txt">DEMO RIDE<br>MINUTES WON</div></div>
+    <div id="rewardBox"></div>
     <div class="breakdown" id="breakdown"></div>
-    <div class="code-box">
-      <div style="flex:1;min-width:0"><div class="code" id="demoCode">DEMO-BOOZ-0000</div>
-      <div class="code-meta" id="codeMeta"></div></div>
-      <div class="demo-tag">DEMO</div>
-    </div>
     <div class="stamp-earned"><div class="stamp-seal" id="finishSeal">SABAR<br>MATI</div>
       <div id="stampText"></div></div>
     <input id="nameInput" maxlength="14" placeholder="Name for poster" autocomplete="off" aria-label="Your name"
@@ -583,6 +584,7 @@ document.getElementById('gl').style.backgroundImage='url('+(S[l]||S.sabarmati)+'
     <div class="eyebrow" id="crashEyebrow">RIDE OVER</div>
     <div class="crash-title">Ride over.</div>
     <div class="crash-reason" id="crashReason"></div>
+    <div id="rewardCrash"></div>
     <div class="breakdown" id="crashBreakdown"></div>
     <div class="crash-rule"><b>People end the ride</b> — sitting, standing, walking or riding. Cones, trees, poles and walls only slow you down and cost <b>150 pts</b> — ring the bell and give everyone room.</div>
     <div class="finish-actions">
@@ -623,7 +625,9 @@ document.getElementById('gl').style.backgroundImage='url('+(S[l]||S.sabarmati)+'
 <script defer src="look/fuse.js?v=f2cc0029"></script>
 <script defer src="look/route.js?v=ecbeecb1"></script>
 <script defer src="look/festival.js?v=26c44af4"></script>
-<script defer src="look/missions.js?v=brief1"></script>
+<script defer src="play/i18n.js?v=724dfd73"></script>
+<script defer src="look/missions.js?v=bfb1e6dc"></script>
+<script defer src="play/rewards.js?v=4f8c85dd"></script>
 <script>
 /* Sequential location loading: the open spots load first, ONE at a
    time after first paint. After those finish, the locked spots and
@@ -634,14 +638,14 @@ document.getElementById('gl').style.backgroundImage='url('+(S[l]||S.sabarmati)+'
    skip the background phase entirely. */
 (function(){
 var V=window.BOOZ_V||{},S=window.BOOZ_STILL||{};
-function js(f,v){return {src:'assets/look/'+f+(v?'?v='+v:'')};}
+function js(f,v){return {src:'look/'+f+(v?'?v='+v:'')};}
 function still(id){return S[id]?{img:S[id]}:null;}
 var byLoc={
  expo:[js('kit.js',V['kit.js']),js('expo.js',V['expo.js']),still('expo')],
  kankaria:[still('kankaria')],
  sabarmati:[still('sabarmati')],
  parul:[js('kit.js',V['kit.js']),js('parul.js',V['parul.js']),still('parul')],
- nagoa:[js('nagoa.js','77234c9b'),still('nagoa')],
+ nagoa:[still('nagoa')], /* its module is part of the core set; loading it twice would build it twice */
  nadabet:[js('kit.js',V['kit.js']),js('nadabet.js',V['nadabet.js']),still('nadabet')],
  devka:[still('devka')],
  atal:[still('atal')]
@@ -655,7 +659,7 @@ if(byLoc[cur]&&window.boozLocOpen(cur))
 var queue=[],seen={};
 /* modules the look kit fetches itself after first paint: never queue twice */
 (window.BOOZ_LATE||[]).forEach(function(f){
-  seen['assets/look/'+f+(V[f]?'?v='+V[f]:'')]=1;
+  seen['look/'+f+(V[f]?'?v='+V[f]:'')]=1;
 });
 function push(item,loc,bg){
   if(!item)return;var k=item.src||item.img;if(seen[k])return;
@@ -677,7 +681,7 @@ function queueBackground(){
   }
   queueLocs(order,1);
   Object.keys(V).forEach(function(f){
-    if(f.indexOf('img/')===0)push({img:'assets/look/'+f+'?v='+V[f]},'bg',1);
+    if(f.indexOf('img/')===0)push({img:'look/'+f+'?v='+V[f]},'bg',1);
   });
 }
 function next(){
@@ -779,16 +783,17 @@ function todayStr(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)
 function hashStr(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return Math.abs(h);}
 var dayHash=hashStr('booz-golden-'+todayStr());
 var GOLDEN={d:240+(dayHash%1020),lat:((dayHash>>4)%61)/10-3};
+/* The lucky draw is promised only where the server said today that Golden is on (saved by play/rewards.js after a win). */
+function goldenHere(){try{var g=JSON.parse(localStorage.getItem('booz-golden-at-v1'));return boozAdmin()||(g.day===new Date().toDateString()&&g.at.indexOf(LEVEL)>=0);}catch(e){return boozAdmin();}}
 function goldenHintText(){
   var lm=landmarkD(),lmName=XL?XL.lmName:isUnity()?'Narmada bridge':isDevka()?'Devka jetty':isAtal()?'musical fountain':isNagoa()?'parasail bay':isKankaria()?'Nagina Wadi causeway':'Atal Bridge';
   var zone=GOLDEN.d<lm-90?'before '+lmName:
            GOLDEN.d<lm+90?'at '+lmName:'past '+lmName;
-  return 'Golden scooter · '+zone+' · <b>+10 DEMO min</b>';
+  return 'Golden scooter · '+zone+' · <b>'+(goldenHere()?'lucky draw':'+500 points')+'</b>';
 }
 
 /* ================= save ================= */
-var save={name:'',color:1,model:'gov1',best:0,stamps:[],rewardDate:'',rewardCode:'',rewardMinutes:0,
-          goldenDate:'',tilt:false,sens:'normal',fpv:false,modeIdx:1,level:'sabarmati'};
+var save={name:'',color:1,model:'gov1',best:0,stamps:[],tilt:false,sens:'normal',fpv:false,modeIdx:1,level:'sabarmati'};
 try{var raw=localStorage.getItem('booz-ride-v1');if(raw)save=Object.assign(save,JSON.parse(raw));}catch(e){}
 /* colour list is now blue/orange/white: map an old saved index across */
 if(save.colorV!==2){save.color=[1,0,2,1,1][save.color]!=null?[1,0,2,1,1][save.color]:1;save.colorV=2;}
@@ -7518,7 +7523,7 @@ document.addEventListener('booz-mission-done',refreshLocLocks);
 [['sabarmati','SABARMATI','RIVERFRONT'],['kankaria','KANKARIA','LAKE LOOP'],
  ['nagoa','NAGOA','BEACH · DIU'],['expo','EXPO','GANDHINAGAR'],
  ['parul','PARUL','UNIVERSITY'],['nadabet','NADABET','SALT DESERT'],
- ['devka','DEVKA','BEACH'],['atal','ATAL','SAROVAR']].forEach(function(cfg){
+ ['devka','DEVKA','BEACH'],['atal','ATAL','SAROVAR']].concat(window.boozAdmin()?[['unity','UNITY','STATUE']]:[]).forEach(function(cfg){
   var b=document.createElement('button');
   b.className='loc-btn';b.setAttribute('data-level',cfg[0]);
   b.setAttribute('data-name',cfg[1]);b.setAttribute('data-sub',cfg[2]);
@@ -7542,7 +7547,7 @@ refreshLocLocks();
 var _levelParam=new URLSearchParams(location.search).get('level');
 var _startLevel=_levelParam||save.level||'sabarmati';
 if(_startLevel!=='unity'&&!locUnlocked(_startLevel))_startLevel='sabarmati';
-setLevel(_startLevel==='unity'&&_levelParam!=='unity'?'sabarmati':_startLevel,false);
+setLevel(_startLevel==='unity'&&_levelParam!=='unity'&&!window.boozAdmin()?'sabarmati':_startLevel,false);
 var modelRow=$('modelRow');
 /* picker order left to right by top speed: slowest first, fastest last
    (MODELS itself stays put — traffic plans index into it) */
@@ -7730,6 +7735,7 @@ function parseChallenge(code){
   }catch(e){return null;}
 }
 function loadGhost(data,announce){
+  data.name=String(data.name||'').replace(/[<>&"']/g,'').slice(0,14)||'Rider';
   ghostData=data;setGhostMesh();
   if(announce)toast('GHOST LOADED','BEAT '+(data.name||'YOUR FRIEND').toUpperCase()+' · '+data.score.toLocaleString());
 }
@@ -7851,6 +7857,7 @@ function escapeHtml(s){return String(s).replace(/[&<>"']/g,function(c){
    see hitObject + the scenery colliders below it. */
 function crashRide(reasonHtml){
   if(state!=='ride'||finished||gameOver)return;
+  if(window.boozNoCrash&&boozNoCrash())return; /* admin switch */
   gameOver=true;finished=true;state='finish'; /* scooter rolls to a stop, camera follows */
   P.hits++;P.combo=1;P.cleanTime=0;P.slowT=0;
   P.speed*=0.16;shake=reduced?0:0.9;
@@ -7871,7 +7878,7 @@ function crashRide(reasonHtml){
     '<div><span>Photo rings</span><b>'+P.rings+'/8</b></div>'+
     (P.objectHits?'<div><span>Object hits</span><b>'+P.objectHits+' · −'+P.penaltyPts+' pts</b></div>':'')+
     '<div><span>Best</span><b>'+save.best.toLocaleString()+'</b></div>';
-  window._lastRun={score:finalScore,time:P.time,minutes:0,code:'',rings:P.rings,
+  window._lastRun={score:finalScore,time:P.time,rings:P.rings,
     golden:P.golden,dock:0,crashed:true};
   setTimeout(function(){
     if(!gameOver)return; /* restarted before the sheet landed */
@@ -8055,22 +8062,6 @@ function finishRide(){
   var dockPts=dockPrecision*4;P.score+=dockPts;
   var timeBonus=Math.max(0,Math.round((100-P.time)*14));P.score+=timeBonus;
   var finalScore=Math.round(P.score);
-  var minutes=Math.min(20,5+P.rings+Math.floor(finalScore/900)+(dockPrecision>=85?3:0));
-  if(P.golden)minutes+=10;
-  var today=todayStr(),already=save.rewardDate===today,code,codeMinutes,note='';
-  if(already){
-    code=save.rewardCode;codeMinutes=save.rewardMinutes;
-    if(P.golden&&save.goldenDate!==today){
-      save.goldenDate=today;save.rewardMinutes+=10;codeMinutes=save.rewardMinutes;
-      note='Golden Scooter bonus added to today’s code.';
-    }else note='Today’s minutes already claimed — this run was for glory. New code tomorrow.';
-  }else{
-    var suffix=('0000'+(hashStr(today+finalScore+(save.name||''))%10000)).slice(-4);
-    code='DEMO-BOOZ-'+suffix;codeMinutes=minutes;
-    save.rewardDate=today;save.rewardCode=code;save.rewardMinutes=minutes;
-    if(P.golden)save.goldenDate=today;
-    note='Demo code for the pitch build — Booz has not approved real rewards yet.';
-  }
   var stampId=XL?LEVEL:isUnity()?'unity':isDevka()?'devka':isAtal()?'atal':isNagoa()?'nagoa':isKankaria()?'kankaria':'sabarmati';
   var newStamp=save.stamps.indexOf(stampId)<0;
   if(newStamp)save.stamps.push(stampId);
@@ -8082,7 +8073,6 @@ function finishRide(){
       '<div><span>Ghost race vs '+escapeHtml(ghostData.name)+'</span><b style="color:#2ee6a8">YOU WIN</b></div>':
       '<div><span>Ghost race vs '+escapeHtml(ghostData.name)+'</span><b style="color:#ff9a7a">'+(ghostData.score-finalScore).toLocaleString()+' pts behind</b></div>';
   }
-  $('minutesWon').textContent=codeMinutes;
   $('breakdown').innerHTML=
     '<div><span>Score</span><b>'+finalScore.toLocaleString()+'</b></div>'+
     '<div><span>Time · '+(XL?XL.finish:isUnity()?'Valley to statue plaza':isDevka()?'Namo Path to Sunset Point':isAtal()?'Full Atal Sarovar loop':isNagoa()?'Headland to Sunrise Headland':isKankaria()?'Full Kankaria loop':'Atal Bridge crossed')+'</span><b>'+P.time.toFixed(1)+'s</b></div>'+
@@ -8090,20 +8080,14 @@ function finishRide(){
     (P.overtakes?'<div><span>Clean overtakes</span><b>'+P.overtakes+'</b></div>':'')+
     (P.objectHits?'<div><span>Object hits</span><b>'+P.objectHits+' · −'+P.penaltyPts+' pts</b></div>':'')+
     '<div><span>Docking precision</span><b>'+dockPrecision+'% · +'+dockPts+'</b></div>'+
-    '<div><span>Golden Scooter</span><b>'+(P.golden?'FOUND · +10 min':'Still hiding')+'</b></div>'+
+    '<div><span>Golden Scooter</span><b>'+(P.golden?'FOUND · +500':'Still hiding')+'</b></div>'+
     ghostLine;
-  $('demoCode').textContent=code;
-  var expiry=new Date(Date.now()+48*3600*1000);
-  $('codeMeta').innerHTML='Demo ride-minutes code · expires '+
-    expiry.toLocaleDateString(undefined,{day:'numeric',month:'short'})+' '+
-    expiry.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})+
-    '<br>Show at a Booz Spot once Booz approves the real offer.';
   var stampName=XL?XL.stamp:isUnity()?'Statue of Unity':isDevka()?'Devka Beach':isAtal()?'Atal Sarovar':isNagoa()?'Nagoa Beach':isKankaria()?'Kankaria':'Sabarmati';
   $('stampText').innerHTML=newStamp?
     '<b>'+stampName+' stamp earned.</b><br><span style="color:var(--muted)">'+save.stamps.length+' of 9 in your Booz Passport.</span>':
     '<b>'+stampName+' stamp already in your Passport.</b><br><span style="color:var(--muted)">'+save.stamps.length+' of 9 collected.</span>';
-  $('finishNote').textContent=note;
-  window._lastRun={score:finalScore,time:P.time,minutes:codeMinutes,code:code,
+  $('finishNote').textContent='';
+  window._lastRun={score:finalScore,time:P.time,
     rings:P.rings,golden:P.golden,dock:dockPrecision};
   setTimeout(function(){
     $('hud').classList.remove('on');
@@ -8114,7 +8098,7 @@ function finishRide(){
 
 /* ================= poster: Atal Bridge truss + kite panels ================= */
 function makePoster(){
-  var run=window._lastRun||{score:0,time:0,minutes:0,code:'DEMO-BOOZ-0000',rings:0,golden:false,dock:0};
+  var run=window._lastRun||{score:0,time:0,rings:0,golden:false,dock:0};
   var c=document.createElement('canvas');c.width=1080;c.height=1920;var g=c.getContext('2d');
   var grad=g.createLinearGradient(0,0,0,1920);
   grad.addColorStop(0,'#6f8ab6');grad.addColorStop(.34,'#a8a3b8');grad.addColorStop(.55,'#d9a08e');
@@ -8164,13 +8148,13 @@ function makePoster(){
   g.font='900 72px Archivo, Arial';
   g.fillText((save.name||'Rider').toUpperCase()+' · '+model.name.toUpperCase(),540,565);
   g.fillStyle='#ffe1a8';g.font='italic 900 205px Archivo, Arial';
-  g.fillText(run.minutes+' MIN',540,775);
+  g.fillText(run.score.toLocaleString(),540,775);
   g.fillStyle='#fff';g.font='700 44px Archivo, Arial';
-  g.fillText('WON · SCORE '+run.score.toLocaleString()+' · '+run.time.toFixed(1)+'s',540,850);
+  g.fillText('POINTS · '+run.time.toFixed(1)+' SECONDS',540,850);
   if(run.golden){g.fillStyle='#ffd700';g.font='900 50px Archivo, Arial';
     g.fillText('★ GOLDEN SCOOTER FOUND ★',540,930);}
   g.fillStyle='rgba(255,255,255,.95)';g.font='700 40px Archivo, Arial';
-  g.fillText(run.code+'  (DEMO)',540,1852);
+  g.fillText('PLAY FREE: '+location.host.toUpperCase(),540,1852);
   g.fillStyle='#ffe3c2';g.font='600 33px Archivo, Arial';
   g.fillText('Beat my ghost. Ride it for real at the Booz Spot.',540,1902);
   return c;
@@ -8181,7 +8165,7 @@ function sharePoster(){
     try{file=new File([blob],'booz-ride-poster.png',{type:'image/png'});}catch(e){}
     if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
       navigator.share({files:[file],title:'BOOZ Ride the City',
-        text:'I won '+(window._lastRun?window._lastRun.minutes:0)+' demo ride minutes at '+levelName()+'. Beat my ghost!'})
+        text:'I scored '+(window._lastRun?window._lastRun.score.toLocaleString():0)+' at '+levelName()+'. Beat me: '+location.origin})
         .catch(function(){downloadPoster(blob);});
     }else downloadPoster(blob);
   },'image/png');
@@ -8196,7 +8180,7 @@ function downloadPoster(blob){
 /* ================= passport ================= */
 function renderPassport(){
   var grid=$('stampGrid');grid.innerHTML='';
-  LOCATIONS.filter(function(loc){return !loc.hidden;}).forEach(function(loc){
+  LOCATIONS.filter(function(loc){return !loc.hidden||window.boozAdmin();}).forEach(function(loc){
     var earned=save.stamps.indexOf(loc.id)>=0;
     var div=document.createElement('div');
     div.className='stamp '+(earned?'earned':'locked');
@@ -8326,6 +8310,7 @@ $('crashHomeBtn').addEventListener('click',goHomeFromSheet);
 $('posterBtn').addEventListener('click',sharePoster);
 $('challengeBtn').addEventListener('click',function(){
   var run=window._lastRun||{score:0,time:0};
+  if(window.BoozPlay&&BoozPlay.share(run))return;
   var code=makeChallengeCode(run.score,run.time);
   var text='BOOZ Ride the City — I scored '+run.score.toLocaleString()+' at '+levelName()+' ('+
     run.time.toFixed(1)+'s on the '+model.name+'). Beat my ghost! Paste this code in the game:\n'+code;
@@ -8520,7 +8505,7 @@ function stepRide(dt,t){
     addScore(500,'GOLDEN SCOOTER FOUND');sfx.golden();
     if(navigator.vibrate)navigator.vibrate([50,40,50,40,120]);
     trackPosInto(_v1,GOLDEN.d,GOLDEN.lat,1.6);burstXYZ(_v1.x,_v1.y,_v1.z,120,8,7,0xffd700);
-    toast('GOLDEN SCOOTER!','+10 DEMO BONUS MINUTES');
+    toast('GOLDEN SCOOTER!',goldenHere()?'FINISH THE MISSION FOR THE LUCKY DRAW':'+500 POINTS');
   }
   var nearestCrowd=1e9,crowdPanVal=0;
   obstacles.forEach(function(o){
@@ -8697,7 +8682,7 @@ var LOOK={THREE:THREE,scene:scene,camera:camera,renderer:renderer,MAT:MAT,SURF:S
   makePerson:makePerson,outfitPerson:outfitPerson,animatePerson:animatePerson,
   level:function(){return LEVEL;},tier:function(){return qualityTier;},progress:function(){return P.d/TRACK;},
   playerMesh:function(){return playerMesh;},
-  P:function(){return P;},state:function(){return state;},crashed:function(){return gameOver;},setPaused:setPaused,bounds:wallBounds,
+  loadGhost:loadGhost,model:function(){return model;},levelName:levelName,riderName:function(){return save.name;},P:function(){return P;},state:function(){return state;},crashed:function(){return gameOver;},setPaused:setPaused,bounds:wallBounds,
   addScore:addScore,sfx:sfx,burst:burstXYZ,obstacles:obstacles,rings:rings,GOLDEN:GOLDEN,reduced:reduced,nagoaGroup:nagoaGroup,PATH:PATH,nagoaCamels:[[315,15],[1190,14]]};
 if(/[?&]qa=1/.test(location.search))window.__booz={look:LOOK,shot:function(d,lat,first){
   $('homeSheet').classList.add('hidden');$('masthead').style.display='none';$('hud').classList.add('on');

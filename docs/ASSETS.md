@@ -37,3 +37,12 @@ Hoka palms, coconut palms, bougainvillea, camels, rocks, sea and building fronts
 | `salt_*.webp` | Made for this game (procedural salt crust) | Own work |
 
 Gates, halls, displays, temple, flags, signs and people are original procedural work (`demo/look/kit.js` and one file per place). Reference notes: `docs/reference/`.
+
+## Code libraries
+
+| Library | Used for | Licence |
+|---|---|---|
+| Three.js (`assets/three.min.js`) | 3D graphics | MIT |
+| [jsQR](https://github.com/cozmo/jsQR) 1.4.0 (`admin/jsqr.js`) | Reading QR codes with the phone camera | Apache-2.0 |
+| [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (npm) | Drawing coupon QR codes | MIT |
+| [node-postgres](https://github.com/brianc/node-postgres) (npm) | Database connection | MIT |

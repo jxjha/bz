@@ -4,7 +4,11 @@
 index.html stays the single source of truth: re-run this after every game
 update and the look kit is re-applied. Fails loudly if a hook point moved.
 """
-import hashlib, json, pathlib, re, subprocess
+import hashlib, json, pathlib, re, subprocess, sys
+# demo/index.html has been edited by hand since this script last ran (mission rounds,
+# briefing, locked places, coupons). Building again would throw all of that away.
+if '--overwrite-hand-edits' not in sys.argv:
+    raise SystemExit('Stopped: demo/index.html is now edited directly, and this would overwrite it.\nEdit demo/ and run tools/stamp-demo.py instead.')
 MODULES = ['look', 'light', 'surfaces', 'water', 'trees', 'skyline', 'bridge', 'landmarks', 'rider', 'fuse', 'nagoa', 'route', 'festival', 'missions']
 LATE = ['crowd']  # fetched after the first picture is up
 DEMAND = ['kit']  # with <place>.js, fetched when somebody first opens that place

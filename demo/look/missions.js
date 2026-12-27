@@ -8,7 +8,8 @@
    card is not on the start screen: it fills the briefing sheet shown
    when a round starts (RIDE at its bottom, then the countdown); the
    HUD button opens the full list and
-   pauses the ride. Stars never change score, demo minutes or ghosts.
+   pauses the ride. Stars never change score or ghosts; a finished
+   round is what wins a coupon (demo/play/rewards.js).
    Cost: DOM only, no draw calls. */
 BoozLook.add('missions',function(L){
 'use strict';
@@ -72,8 +73,9 @@ var sheet=el('missSheet',document.body);sheet.className='hidden';sheet.setAttrib
 sheet.innerHTML='<div class="card"><h2 id="missTitle">Round 1 missions</h2><button id="missClose" aria-label="Close and keep riding">×</button><div id="missList"></div></div>';
 var open=false;
 function count(){var n=R.list.filter(function(m){return R.done[m.id];}).length,h='<small>ROUND '+R.round+'</small>'+n+'/3';if(btn.innerHTML!==h)btn.innerHTML=h;}
+function allOpen(){return S.unlocks>=3||!!(window.boozAdmin&&boozAdmin());}
 function unlockLine(){
-  if(S.unlocks>=3)return '<div class="miss-rank">All spots unlocked — finish all 3 for the next round</div>';
+  if(allOpen())return '<div class="miss-rank">All spots unlocked — finish all 3 for the next round</div>';
   return '<div class="miss-rank">Finish all 3 → unlock <b>'+UNLOCK_GROUPS[S.unlocks].join(' + ')+'</b></div>';
 }
 /* the round card in the briefing sheet: full objective lines */
@@ -84,7 +86,7 @@ function renderHome(){
     var ok=done[m.id];
     return '<div class="mc-obj'+(ok?' done':'')+'"><span>'+(ok?'✓ ':'○ ')+m.t+'</span><i>'+stars(m.s)+'</i></div>';
   }).join('');
-  var foot=S.unlocks>=3?'All spots unlocked · finish all 3 for the next round':
+  var foot=allOpen()?'All spots unlocked · finish all 3 for the next round':
     'Finish all 3 → unlock <b>'+UNLOCK_GROUPS[S.unlocks].join(' + ')+'</b>';
   card.innerHTML='<div class="mc-head"><b>ROUND '+S.round+' · FINISH ALL 3</b><span>★ '+S.stars+'</span></div>'+
     '<div class="mc-row">'+objs+'</div><div class="mc-foot">'+foot+'</div>';
