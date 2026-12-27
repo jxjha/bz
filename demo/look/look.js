@@ -15,17 +15,19 @@ function run(m,L){
   try{live.push(m.build(L)||{});}
   catch(e){console.error('look module '+m.name+' skipped:',e);}
 }
-/* prepare every material side by side while the loading ride plays. Drawing
-   waits for it (never longer than 6 s), so nothing stalls one by one later. */
-function warm(L){
-  var open=true,end=function(){if(open){open=false;K.hold--;}};
-  K.hold++;setTimeout(end,6000);
-  try{L.renderer.compileAsync(L.scene,L.camera).then(end,end);}catch(e){end();}
+/* prepare the materials side by side instead of one by one. First those in
+   view, with drawing held (4 s at most; the page shows its still picture);
+   then the rest of the place in the background, so the ride does not stall. */
+function warm(L,all){
+  var open=!all,end=function(){if(open){open=false;K.hold--;if(!all)warm(L,true);}},S=L.scene;
+  var seen={traverse:function(f){S.traverseVisible(f);},traverseVisible:function(){}};
+  if(open){K.hold++;setTimeout(end,4000);}
+  try{L.renderer.compileAsync(all?S:seen,L.camera,S).then(end,end);}catch(e){end();}
 }
+var first=true;
 var K=window.BoozLook={
   hold:0,
   add:function(name,build){var m={name:name,build:build};if(installed)run(m,K.L);else mods.push(m);},
-  left:function(){return pending;},
   ready:function(){return installed&&pending===0&&K.hold===0;},
   install:function(L){
     var T=L.THREE,cache={};
@@ -47,14 +49,15 @@ var K=window.BoozLook={
     };
     /* roots that belong to one location follow that location's visibility */
     L.sabarmati=function(o){o.visible=L.level()==='sabarmati';L.sabarmatiRoots.push(o);L.scene.add(o);return o;};
-    K.L=L;mods.forEach(function(m){run(m,L);});installed=true;warm(L);
+    K.L=L;mods.forEach(function(m){run(m,L);});installed=true;K.hold=1;
     /* big modules the first picture does not need: fetched once it is up */
     var late=window.BOOZ_LATE||[];pending+=late.length;
     if(late.length)requestAnimationFrame(function(){requestAnimationFrame(function(){late.forEach(function(f){
       var e=document.createElement('script'),end=function(){pending--;};
-      e.onload=function(){end();warm(L);};e.onerror=function(){end();console.error('look: missing module '+f);};e.src=ver(f);document.head.appendChild(e);});});});
+      e.onload=function(){end();if(L.state()==='home')warm(L);};e.onerror=function(){end();console.error('look: missing module '+f);};e.src=ver(f);document.head.appendChild(e);});});});
   },
   update:function(dt,t){
+    if(first){first=false;warm(K.L);K.hold--;} /* after the first culling pass */
     for(var i=0;i<live.length;i++)if(live[i].update)live[i].update(dt,t,K.L.progress());
   }
 };

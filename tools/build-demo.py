@@ -30,7 +30,15 @@ sub('<script defer src="/assets/three.min.js"></script>',
         + ';window.BOOZ_LATE=' + json.dumps([m + '.js' for m in LATE]) + ';</script>\n'
         + f'<script defer src="{THREE}"></script>\n'
         + '\n'.join(f'<script defer src="look/{m}.js?v={V[m + ".js"]}"></script>' for m in MODULES))
-sub('<body>\n', '<body>\n' + (ROOT / 'tools/loader.html').read_text(encoding='utf-8'))
+# no loading screen: the menu opens at once over a still of the place, and the
+# live scene fades in over it with its first drawn frame
+i = s.index('<div id="gl"'); j = s.index('</div>', i) + 6
+STILLS = {k[len('img/still_'):-5]: f'look/{k}?v={v}' for k, v in V.items() if k.startswith('img/still_')}
+s = s[:j] + '''
+<style>#gl{background:#c98d76 center/cover no-repeat}#gl canvas{opacity:0;transition:opacity .45s}#gl.on canvas{opacity:1}#locRow{min-height:62px}#modelRow{min-height:74px}</style>
+<script>(function(){var S=''' + json.dumps(STILLS, separators=(',', ':')) + ''',l=(/[?&]level=(\\w+)/.exec(location.search)||[])[1];
+try{l=l||JSON.parse(localStorage.getItem('booz-ride-v1')||'{}').level;}catch(e){}
+document.getElementById('gl').style.backgroundImage='url('+(S[l]||S.sabarmati)+')';})();</script>''' + s[j:]
 # names so modules can find what they replace
 sub("(function atalBridge(){\n  var g=new THREE.Group();","(function atalBridge(){\n  var g=new THREE.Group();g.name='atalBridge';")
 # ?hq=1 keeps full quality on a software renderer (screenshots only)
@@ -55,7 +63,7 @@ if(window.BoozLook&&!/[?&]look=classic/.test(location.search))BoozLook.install(L
 sub("    updateCulling();\n    if(goldenMesh.visible){",
     "    updateCulling();\n    if(window.BoozLook&&BoozLook.update)BoozLook.update(animDt,tAnim);\n    if(goldenMesh.visible){")
 # hold drawing while the look kit prepares its materials
-sub("      renderer.render(scene,camera);\n      renderErrors=0;", "      if(!(window.BoozLook&&BoozLook.hold))renderer.render(scene,camera);\n      renderErrors=0;")
+sub("      renderer.render(scene,camera);\n      renderErrors=0;", "      if(!(window.BoozLook&&BoozLook.hold)){renderer.render(scene,camera);$('gl').classList.add('on');}\n      renderErrors=0;")
 # bell mission: count each person or rider who hears the bell once per ride
 sub("if(o.person&&o.d>P.d&&o.d<P.d+42){o.yieldT=2.6;o.alert=1;}",
     "if(o.person&&o.d>P.d&&o.d<P.d+42){o.yieldT=2.6;o.alert=1;(P.rung=P.rung||new Set()).add(o);}")
