@@ -5,7 +5,7 @@ index.html stays the single source of truth: re-run this after every game
 update and the look kit is re-applied. Fails loudly if a hook point moved.
 """
 import pathlib
-MODULES = ['look', 'light', 'surfaces', 'water', 'trees', 'skyline', 'bridge', 'rider']
+MODULES = ['look', 'light', 'surfaces', 'water', 'trees', 'skyline', 'bridge', 'landmarks', 'rider', 'festival', 'missions']
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 s = (ROOT / 'index.html').read_text(encoding='utf-8')
 
@@ -30,7 +30,9 @@ var LOOK={THREE:THREE,scene:scene,camera:camera,renderer:renderer,MAT:MAT,SURF:S
   trackPos:trackPos,trackYaw:trackYaw,MAX_ANISO:MAX_ANISO,SOFTWARE_GL:SOFTWARE_GL,
   sunHalo:sunHalo,dust:dust,sabarmatiRoots:sabarmatiRoots,treePositions:treePositions,lampPositions:lampPositions,
   level:function(){return LEVEL;},tier:function(){return qualityTier;},progress:function(){return P.d/TRACK;},
-  playerMesh:function(){return playerMesh;}};
+  playerMesh:function(){return playerMesh;},
+  P:function(){return P;},state:function(){return state;},crashed:function(){return gameOver;},bounds:wallBounds,
+  addScore:addScore,sfx:sfx,burst:burstXYZ,obstacles:obstacles,rings:rings,GOLDEN:GOLDEN,reduced:reduced};
 if(/[?&]qa=1/.test(location.search))window.__booz={look:LOOK,shot:function(d,lat,first){
   $('homeSheet').classList.add('hidden');$('masthead').style.display='none';$('hud').classList.add('on');
   fpv=!!first;state='count';P.d=d;P.lat=lat||0;P.speed=0;updateHUD();placePlayer(1);
@@ -40,6 +42,13 @@ if(window.BoozLook&&!/[?&]look=classic/.test(location.search))BoozLook.install(L
 /* ================= main loop ================= */""")
 sub("    updateCulling();\n    if(goldenMesh.visible){",
     "    updateCulling();\n    if(window.BoozLook&&BoozLook.update)BoozLook.update(animDt,tAnim);\n    if(goldenMesh.visible){")
+# bell mission: count each person or rider who hears the bell once per ride
+sub("if(o.person&&o.d>P.d&&o.d<P.d+42){o.yieldT=2.6;o.alert=1;}",
+    "if(o.person&&o.d>P.d&&o.d<P.d+42){o.yieldT=2.6;o.alert=1;(P.rung=P.rung||new Set()).add(o);}")
+sub("r.yieldT=2.8;r.yieldSide=r.lat>=P.lat?1:-1;\n    }",
+    "r.yieldT=2.8;r.yieldSide=r.lat>=P.lat?1:-1;(P.rung=P.rung||new Set()).add(r);\n    }")
+# first person: the dashboard screen was mounted upside down
+sub("screen.rotation.set(-Math.PI/2+0.5,0,Math.PI);","screen.rotation.set(-Math.PI/2+0.5,0,0);")
 # the demo is its own installable app, never touching the live game's cache
 import re
 s, n = re.subn(r"(register\()'/sw\.js'(,\s*\{scope:)'/'", r"\1'sw.js'\2'./'", s)

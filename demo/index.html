@@ -534,7 +534,10 @@ button:active{transform:translateY(1px) scale(.99)}
 <script defer src="look/trees.js"></script>
 <script defer src="look/skyline.js"></script>
 <script defer src="look/bridge.js"></script>
+<script defer src="look/landmarks.js"></script>
 <script defer src="look/rider.js"></script>
+<script defer src="look/festival.js"></script>
+<script defer src="look/missions.js"></script>
 <script>
 (function(){
 "use strict";
@@ -7811,11 +7814,11 @@ function ringBell(){
   initAudio();sfx.bell();
   if(playerMesh)playerMesh.userData.bellAnim=1;
   obstacles.forEach(function(o){
-    if(o.person&&o.d>P.d&&o.d<P.d+42){o.yieldT=2.6;o.alert=1;}
+    if(o.person&&o.d>P.d&&o.d<P.d+42){o.yieldT=2.6;o.alert=1;(P.rung=P.rung||new Set()).add(o);}
   });
   traffic.forEach(function(r){
     if(r.d>P.d&&r.d<P.d+38&&Math.abs(r.lat-P.lat)<3.2){
-      r.yieldT=2.8;r.yieldSide=r.lat>=P.lat?1:-1;
+      r.yieldT=2.8;r.yieldSide=r.lat>=P.lat?1:-1;(P.rung=P.rung||new Set()).add(r);
     }
   });
 }
@@ -8222,7 +8225,9 @@ var LOOK={THREE:THREE,scene:scene,camera:camera,renderer:renderer,MAT:MAT,SURF:S
   trackPos:trackPos,trackYaw:trackYaw,MAX_ANISO:MAX_ANISO,SOFTWARE_GL:SOFTWARE_GL,
   sunHalo:sunHalo,dust:dust,sabarmatiRoots:sabarmatiRoots,treePositions:treePositions,lampPositions:lampPositions,
   level:function(){return LEVEL;},tier:function(){return qualityTier;},progress:function(){return P.d/TRACK;},
-  playerMesh:function(){return playerMesh;}};
+  playerMesh:function(){return playerMesh;},
+  P:function(){return P;},state:function(){return state;},crashed:function(){return gameOver;},bounds:wallBounds,
+  addScore:addScore,sfx:sfx,burst:burstXYZ,obstacles:obstacles,rings:rings,GOLDEN:GOLDEN,reduced:reduced};
 if(/[?&]qa=1/.test(location.search))window.__booz={look:LOOK,shot:function(d,lat,first){
   $('homeSheet').classList.add('hidden');$('masthead').style.display='none';$('hud').classList.add('on');
   fpv=!!first;state='count';P.d=d;P.lat=lat||0;P.speed=0;updateHUD();placePlayer(1);

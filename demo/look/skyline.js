@@ -281,7 +281,7 @@ L.sabarmati(root);chunks=B=null;
 function dusk(k){k=Math.max(0,Math.min(1,k));mat.emissiveIntensity=.2+1.5*k;mat.envMapIntensity=.62-.17*k;}
 function update(dt,t,p){
   if(!root.visible)return;
-  var k=Math.max(0,Math.min(1,(p-.45)/.55));dusk(k*k*(3-2*k));
+  var k=Math.max(0,Math.min(1,(p-.45)/.55));dusk(Math.max(k*k*(3-2*k),L.night||0));
   /* hide chunks once the fog leaves under ~2% of them, whatever fog is set */
   var d=p*L.TRACK,fg=L.scene.fog,SEE=(fg&&fg.density?Math.min(1500,2/fg.density):1100)+CH/2;
   for(var i=0;i<meshes.length;i++)meshes[i].visible=Math.abs(meshes[i].userData.d-d)<SEE; /* past this the fog has it */

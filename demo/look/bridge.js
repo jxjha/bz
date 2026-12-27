@@ -1,6 +1,6 @@
 /* Atal Pedestrian Bridge, rebuilt from reference photos: rhombic tube of
-   crossed steel members, widest at the deck, leaning in to twin top chords
-   and to a lattice keel below; tensioned kite fabrics high in each bay;
+   crossed steel members, widest at the deck, leaning in to one ridge
+   chord above and one keel chord below; tensioned kite fabrics high in each bay;
    V-shaped piers; coloured light washing the steel after sunset.
    Span is compressed to the game's river width (real: 300 m).
    Cost: 5 draw calls, about 30k triangles, no textures. */
@@ -16,8 +16,8 @@ function V(x,y,z){return new T.Vector3(x,y,z);}
 function a(x){return Math.sin(Math.max(0,Math.min(1,(x-X0)/(X1-X0)))*PI);}
 function dy(x){return 8.6+3.4*a(x);}
 function deck(x,s){return V(x,dy(x),s*(3.3+1.2*a(x)));}
-function top(x,s){return V(x,dy(x)+3.7+2.7*a(x),s*(1.5+.5*a(x)));}
-function keel(x,s){return V(x,dy(x)-.9-1.5*Math.pow(1-Math.pow(a(x),2),.8)*Math.min(1,a(x)*4),s*1.25);}
+function top(x,s){return V(x,dy(x)+3.7+2.7*a(x),s*.16);}
+function keel(x,s){return V(x,dy(x)-.9-1.5*Math.pow(1-Math.pow(a(x),2),.8)*Math.min(1,a(x)*4),s*.16);}
 var mats=[],up=V(0,1,0),o=new T.Object3D();
 function tube(p,q,r){var d=q.clone().sub(p),l=d.length();
   o.position.copy(p).add(q).multiplyScalar(.5);o.quaternion.setFromUnitVectors(up,d.normalize());
@@ -57,7 +57,7 @@ for(i=0;i<=N;i++){x=X(i);
 var caps=[];
 [.34,.68].forEach(function(t){var x=X0+(X1-X0)*t;
   [-1,1].forEach(function(s){[-1,1].forEach(function(d){
-    var q=keel(x+d*7.4,s);tube(V(x+d*.7,-1.2,s*1.1),q,.36);});});caps.push(x);});
+    var q=keel(x+d*7.4,s);q.z=s*.9;q.y+=.25;tube(V(x+d*.7,-1.2,s*1.1),q,.36);});});caps.push(x);});
 var duskU={value:0},timeU={value:0};
 var steel=new T.MeshStandardMaterial({color:0xe9e7e2,roughness:.46,metalness:0,envMapIntensity:.9});
 steel.onBeforeCompile=function(m){m.uniforms.uDk=duskU;m.uniforms.uTm=timeU;
