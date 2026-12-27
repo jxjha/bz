@@ -22,9 +22,42 @@ BoozLook.add('rider',function(L){
   var bin=atob(D.b64),buf=new Uint8Array(bin.length);
   for(var i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);
   buf=buf.buffer;D.b64=null;
+  /* ---------- build: broader, taller man. Rest joints move, and every vertex
+     follows its bones through the same blend weights, so cloth, skin and
+     accessories stay together. Hands (grips) and feet (deck) stay put. ---------- */
+  var BUILD={tall:1.06,wide:1.20,deep:1.17,neck:1.26,head:1.18,arm:1.30,fore:1.24,thigh:1.15,shin:1.20,hand:1.10,foot:1.10};
+  var J0=D.jp.map(function(p){return new V3(p[0],p[1],p[2]);}),J1=J0.map(function(p){return p.clone();}),A=[];
+  (function(){
+    var c=J0[ID.chest],y0=J0[ID.footL].y,k,n;
+    for(k=0;k<NB;k++){n=D.bones[k];if(/^(hand|foot)/.test(n))continue;
+      var p=J1[k];p.y=y0+(p.y-y0)*BUILD.tall;
+      p.x=c.x+(p.x-c.x)*(/^(clav|uarm|farm)/.test(n)?BUILD.wide:/^thigh/.test(n)?1.10:1);}
+    var next={uarmL:'farmL',farmL:'handL',uarmR:'farmR',farmR:'handR',thighL:'shinL',shinL:'footL',thighR:'shinR',shinR:'footR'};
+    for(k=0;k<NB;k++){n=D.bones[k];var m=new T.Matrix4(),s=1;
+      if(next[n]){ /* limb: turn and stretch along the bone, thicken across it */
+        s=/^uarm/.test(n)?BUILD.arm:/^farm/.test(n)?BUILD.fore:/^thigh/.test(n)?BUILD.thigh:BUILD.shin;
+        var e=ID[next[n]],d=J0[e].clone().sub(J0[k]),f=J1[e].clone().sub(J1[k]),st=f.length()/d.length();
+        d.normalize();f.normalize();
+        var q=new Q4().setFromUnitVectors(d,f),a=st-s,xx=[d.x,d.y,d.z],r=[];
+        for(var i=0;i<3;i++)for(var j=0;j<3;j++)r.push((i===j?s:0)+a*xx[i]*xx[j]);
+        m.makeRotationFromQuaternion(q).multiply(new T.Matrix4().set(r[0],r[1],r[2],0,r[3],r[4],r[5],0,r[6],r[7],r[8],0,0,0,0,1));
+      }else if(n==='head')m.makeScale(BUILD.head,BUILD.head,BUILD.head);
+      else if(n==='neck')m.makeScale(BUILD.neck,BUILD.tall,BUILD.neck);
+      else if(/^hand/.test(n))m.makeScale(BUILD.hand,BUILD.hand,BUILD.hand);
+      else if(/^foot/.test(n))m.makeScale(BUILD.foot,1,BUILD.foot);
+      else m.makeScale(BUILD.wide,BUILD.tall,BUILD.deep);
+      A.push(m.premultiply(new T.Matrix4().makeTranslation(J1[k].x,J1[k].y,J1[k].z)).multiply(new T.Matrix4().makeTranslation(-J0[k].x,-J0[k].y,-J0[k].z)));}
+  })();
+  function reshape(p,si,sw){
+    var v=new V3(),o=new V3(),h=new V3();
+    for(var i=0,n=p.length/3;i<n;i++){v.fromArray(p,i*3);o.set(0,0,0);var t=0;
+      for(var j=0;j<4;j++){var w=sw[i*4+j];if(w){o.addScaledVector(h.copy(v).applyMatrix4(A[si[i*4+j]]),w);t+=w;}}
+      o.multiplyScalar(1/t).toArray(p,i*3);}
+  }
   function geo(m){
     var g=new T.BufferGeometry(),n=m.n,q=new Uint16Array(buf,m.p,n*3),p=new Float32Array(n*3);
     for(var i=0;i<n*3;i++)p[i]=q[i]/65535*2.4+(i%3===0?-.6:i%3===1?-.1:-1.5);
+    reshape(p,new Uint8Array(buf,m.s,n*4),new Uint8Array(buf,m.w,n*4));
     var u=new Uint16Array(buf,m.u,n*2),uv=new Uint16Array(n*2);
     for(i=0;i<n*2;i++)uv[i]=i&1?65535-u[i]:u[i];
     var c=new Uint8Array(buf,m.c,n*4),rgb=new Uint8Array(n*3),fl=new Uint8Array(n);
@@ -73,7 +106,7 @@ BoozLook.add('rider',function(L){
   var root=new T.Group();root.name='boozRider';
   var B=[],J=[],inv=[];
   for(i=0;i<NB;i++){
-    var b=new T.Bone(),p=D.jp[i];b.name=D.bones[i];b.position.set(p[0],p[1],p[2]);
+    var b=new T.Bone(),p=J1[i].toArray();b.name=D.bones[i];b.position.copy(J1[i]);
     root.add(b);B.push(b);J.push(new V3(p[0],p[1],p[2]));
     inv.push(new T.Matrix4().makeTranslation(-p[0],-p[1],-p[2]));
   }

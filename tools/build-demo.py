@@ -5,7 +5,7 @@ index.html stays the single source of truth: re-run this after every game
 update and the look kit is re-applied. Fails loudly if a hook point moved.
 """
 import pathlib
-MODULES = ['look', 'light', 'surfaces', 'water', 'trees', 'skyline', 'bridge', 'landmarks', 'rider', 'festival', 'missions']
+MODULES = ['look', 'light', 'surfaces', 'water', 'trees', 'skyline', 'bridge', 'landmarks', 'rider', 'crowd', 'festival', 'missions']
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 s = (ROOT / 'index.html').read_text(encoding='utf-8')
 
