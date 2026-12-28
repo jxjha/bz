@@ -642,7 +642,19 @@ var real=[
 'play/i18n.js?v=fabf151c',
 'look/missions.js?v=83807695',
 'play/rewards.js?v=f391d251'
-],cartoon=real;
+],cartoon=[
+'/assets/three.min.js?v=91787256',
+'look/toon/palette.js?v=b5ca9974',
+'look/toon/core.js?v=2c889708',
+'look/look.js?v=5aa2d6af',
+'look/path.js?v=1350cecb',
+'look/toon/sky.js?v=591c1119',
+'look/festival.js?v=b1f6ee64',
+'look/night.js?v=7bcf2ba6',
+'play/i18n.js?v=fabf151c',
+'look/missions.js?v=83807695',
+'play/rewards.js?v=f391d251'
+];
 (window.BOOZ_TOON?cartoon:real).forEach(function(f){document.write('<script defer src="'+f+'"><\/script>');});
 })();
 </script>
@@ -753,6 +765,8 @@ else arm();
 (function(){
 "use strict";
 function boot(){ /* UI paints first; heavy 3D scene builds just after */
+/* cartoon-real look (demo/look/toon): same world, flat stepped-light materials, no surface textures */
+var TOON=!!(window.BOOZ_TOON&&window.BoozToon),THREE=TOON?window.BoozToon.wrap(window.THREE):window.THREE;
 var errBox=document.getElementById('errBox');
 var PERF=/[?&]perf=1/.test(location.search); /* QA overlay: add ?perf=1 */
 window.addEventListener('error',function(e){
@@ -1262,7 +1276,7 @@ function applyQualityTier(tier){
   qualityTier=tier;
   if(SOFTWARE_GL)return;
   dprScale=[1,1,0.85,0.75][tier];
-  var shadowSize=tier===0?2048:1024;
+  var shadowSize=TOON?(tier<2?1024:512):tier===0?2048:1024;
   if(sunLight&&sunLight.shadow.mapSize.x!==shadowSize){
     sunLight.shadow.mapSize.set(shadowSize,shadowSize);
     if(sunLight.shadow.map){sunLight.shadow.map.dispose();sunLight.shadow.map=null;}
@@ -1273,7 +1287,7 @@ applySize();
 renderer.shadowMap.enabled=!SOFTWARE_GL; /* software rasteriser = lowest quality tier; real GPUs keep soft shadows */
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 if(THREE.SRGBColorSpace!==undefined)renderer.outputColorSpace=THREE.SRGBColorSpace;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.09;
+renderer.toneMapping=TOON?THREE.NoToneMapping:THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.09;
 $('gl').appendChild(renderer.domElement);
 
 scene=new THREE.Scene();
@@ -1322,7 +1336,7 @@ scene.add(skyDome);
 
 /* PMREM environment from a procedural sunset equirect canvas (deferred past load) */
 setTimeout(function envMap(){
-  if(SOFTWARE_GL)return; /* PMREM is costly on a software rasteriser */
+  if(SOFTWARE_GL||TOON)return; /* PMREM is costly on a software rasteriser */
   try{
     var c=document.createElement('canvas');c.width=512;c.height=256;var g=c.getContext('2d');
     var grad=g.createLinearGradient(0,0,0,256);
@@ -1352,7 +1366,7 @@ setTimeout(function envMap(){
 scene.add(new THREE.HemisphereLight(0xf6cfa6,0x5a4032,0.33));
 var sunLight=new THREE.DirectionalLight(0xffb877,3.05);
 sunLight.castShadow=true;
-sunLight.shadow.mapSize.set(SOFTWARE_GL?1024:2048,SOFTWARE_GL?1024:2048);
+sunLight.shadow.mapSize.setScalar(SOFTWARE_GL||TOON?1024:2048);
 sunLight.shadow.camera.left=-17;sunLight.shadow.camera.right=17;
 sunLight.shadow.camera.top=17;sunLight.shadow.camera.bottom=-17;
 sunLight.shadow.camera.near=60;sunLight.shadow.camera.far=190;
@@ -1414,7 +1428,9 @@ function rnd(){rngState=(rngState*1103515245+12345)%2147483648;return rngState/2
 
 /* ================= procedural textures ================= */
 var MAX_ANISO=Math.min(16,renderer.capabilities.getMaxAnisotropy()); /* grazing-angle slabs stay sharp, not mushy */
+var surfaceArt=!TOON; /* the cartoon look draws no stone, paint or paving texture */
 function canvasTex(w,h,draw,rx,ry,linear){
+  if(!surfaceArt)return BoozToon.flat;
   var c=document.createElement('canvas');c.width=w;c.height=h;
   draw(c.getContext('2d'),w,h);
   var t=new THREE.CanvasTexture(c);
@@ -1439,6 +1455,7 @@ function vnoise(u,v,px,py,seed){
   return a+(b-a)*fx+(c-a)*fy+(a-b-c+d)*fx*fy;
 }
 function surfaceMaps(o){
+  if(TOON){var f=BoozToon.flat;return {map:f,normalMap:f,roughnessMap:f,aoMap:f,midRough:.8};}
   var S=o.size||256,H=new Float32Array(S*S),i,x,y;
   /* precompute each octave's lattice grid once — same noise, far faster load */
   var octs=[],amp0=.55,px0=o.px||6,py0=o.py||6;
@@ -1507,6 +1524,7 @@ function surfaceMaps(o){
           midRough:(o.roughLo+o.roughHi)/2};
 }
 function cloneMaps(m,rx,ry){
+  if(TOON)return m;
   function c(t){var n=t.clone();n.repeat.set(rx||1,ry||1);n.needsUpdate=true;return n;}
   return {map:c(m.map),normalMap:c(m.normalMap),roughnessMap:c(m.roughnessMap),
           aoMap:m.aoMap?c(m.aoMap):null,midRough:m.midRough};
@@ -1534,6 +1552,7 @@ var SURF={
    when looking toward the low sun. One shared sun uniform, updated per frame. */
 var backlitShaders=[];
 function addTranslucency(mat,color,strength,power){
+  if(TOON)return mat;
   mat.onBeforeCompile=function(shader){
     shader.uniforms.uSunDir={value:SUN_DIR};
     shader.uniforms.uTransColor={value:new THREE.Color(color)};
@@ -2095,6 +2114,7 @@ var PATH={
   unityBand:pathMat(unityBandTex,1,4),
   unityPlaza:pathMat(retile(unityTex,16,16),16,16)
 };
+surfaceArt=true;
 /* STEP 8: leaf meshes never move locally after build (parents/groups do),
    so freeze their local matrices; dyn-marked meshes re-aim every frame. */
 function freezeLeaves(root){
@@ -8729,7 +8749,7 @@ if(PERF){
 }
 
 /* ---- look kit hook ---- */
-var LOOK={THREE:THREE,scene:scene,camera:camera,renderer:renderer,MAT:MAT,SURF:SURF,TRACK:TRACK,BRIDGE_D:BRIDGE_D,
+var LOOK={toon:TOON,THREE:THREE,scene:scene,camera:camera,renderer:renderer,MAT:MAT,SURF:SURF,TRACK:TRACK,BRIDGE_D:BRIDGE_D,
   SUN_DIR:SUN_DIR,FOG_COLOR:FOG_COLOR,skyDome:skyDome,river:river,sunLight:sunLight,riverFill:riverFill,
   trackPos:trackPos,trackYaw:trackYaw,MAX_ANISO:MAX_ANISO,SOFTWARE_GL:SOFTWARE_GL,
   sunHalo:sunHalo,dust:dust,sabarmatiRoots:sabarmatiRoots,treePositions:treePositions,lampPositions:lampPositions,
