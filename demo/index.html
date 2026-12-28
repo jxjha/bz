@@ -403,6 +403,7 @@ button:active{transform:translateY(1px) scale(.99)}
 </style>
 </head>
 <body>
+<script>var BOOZ_LOOK='real';window.BOOZ_TOON=((/[?&]look=(cartoon|real|classic)\b/.exec(location.search)||[])[1]||BOOZ_LOOK)==='cartoon';</script>
 <div id="gl" aria-label="3D scooter ride along Sabarmati Riverfront, Ahmedabad, passing Atal Bridge"></div>
 <style>#gl{background:#c98d76 center/cover no-repeat}#gl canvas{opacity:0;transition:opacity .45s}#gl.on canvas{opacity:1}#locRow{min-height:62px}#modelRow{min-height:74px}</style>
 <script>(function(){var S={"atal":"look/img/still_atal.webp?v=78807668","devka":"look/img/still_devka.webp?v=735f02ca","expo":"look/img/still_expo.webp?v=2d3aced2","kankaria":"look/img/still_kankaria.webp?v=ec4cf410","nadabet":"look/img/still_nadabet.webp?v=b415e9da","nagoa":"look/img/still_nagoa.webp?v=23fe325a","parul":"look/img/still_parul.webp?v=f2ecd720","resort":"look/img/still_resort.webp?v=93a21f8f","sabarmati":"look/img/still_sabarmati.webp?v=726caedd"},l=(/[?&]level=(\w+)/.exec(location.search)||[])[1];
@@ -618,24 +619,33 @@ document.getElementById('gl').style.backgroundImage='url('+(S[l]||S.sabarmati)+'
 </div></div>
 
 <script>window.BOOZ_V={"crowd.js":"1965a6fc","expo.js":"455b09fc","img/crowd_atlas.webp":"a1c496ca","img/crowd_normal.webp":"24d8b22d","img/grass_arm.webp":"974d3523","img/grass_dif.webp":"62837080","img/grass_nor.webp":"5f6f25b2","img/lane_arm.webp":"a8281f56","img/lane_dif.webp":"8f0a4e86","img/lane_nor.webp":"f269d729","img/palmbark_arm.webp":"784b8c43","img/palmbark_dif.webp":"29458eda","img/palmbark_nor.webp":"5c14c3db","img/pave_arm.webp":"8ee1845d","img/pave_dif.webp":"9c467b68","img/pave_nor.webp":"9cb23708","img/plaster_arm.webp":"48375216","img/plaster_dif.webp":"b397bac2","img/plaster_nor.webp":"97aded93","img/rider_cloth.webp":"2c4ce2af","img/rider_cloth_n.webp":"3a83c9de","img/rider_hair.webp":"6c365e97","img/rider_skin.webp":"2c8e1c24","img/salt_arm.webp":"18c2e125","img/salt_dif.webp":"d8d7ecab","img/salt_nor.webp":"ff0cdbcd","img/sand_arm.webp":"8a0377d6","img/sand_dif.webp":"a91a4ccc","img/sand_nor.webp":"af897c61","img/sky_bld_aux.webp":"79732382","img/sky_bld_color.webp":"e3a19b96","img/sky_evening.webp":"b1eca257","img/sky_evening_s.webp":"9bc4d13c","img/sky_morning.webp":"8dac02e5","img/sky_morning_s.webp":"f3562836","img/still_atal.webp":"78807668","img/still_devka.webp":"735f02ca","img/still_expo.webp":"2d3aced2","img/still_kankaria.webp":"ec4cf410","img/still_nadabet.webp":"b415e9da","img/still_nagoa.webp":"23fe325a","img/still_parul.webp":"f2ecd720","img/still_resort.webp":"93a21f8f","img/still_sabarmati.webp":"726caedd","img/thatch_arm.webp":"ede078c1","img/thatch_dif.webp":"074c5511","img/thatch_nor.webp":"89d42940","img/tree_atlas.webp":"c0a87729","img/wall_arm.webp":"293931a1","img/wall_dif.webp":"3f62d5f7","img/wall_nor.webp":"f4b13f86","img/water_n.webp":"cfb103e2","kit.js":"09a5ed5f","nadabet.js":"20cfb28f","parul.js":"3acbe8bb","resort.js":"4dfee320"};window.BOOZ_LATE=["crowd.js"];</script>
-<script defer src="/assets/three.min.js?v=91787256"></script>
-<script defer src="look/look.js?v=5aa2d6af"></script>
-<script defer src="look/path.js?v=1350cecb"></script>
-<script defer src="look/light.js?v=0329fc4f"></script>
-<script defer src="look/surfaces.js?v=f2c2335f"></script>
-<script defer src="look/water.js?v=6fa56212"></script>
-<script defer src="look/trees.js?v=baf03c00"></script>
-<script defer src="look/skyline.js?v=59c6e681"></script>
-<script defer src="look/bridge.js?v=49950756"></script>
-<script defer src="look/landmarks.js?v=aa8e0076"></script>
-<script defer src="look/rider.js?v=f9ceec37"></script>
-<script defer src="look/fuse.js?v=f2cc0029"></script>
-<script defer src="look/route.js?v=bb40a62a"></script>
-<script defer src="look/festival.js?v=b1f6ee64"></script>
-<script defer src="look/night.js?v=7bcf2ba6"></script>
-<script defer src="play/i18n.js?v=fabf151c"></script>
-<script defer src="look/missions.js?v=83807695"></script>
-<script defer src="play/rewards.js?v=f391d251"></script>
+<script>
+/* One of two looks is loaded: the photo-real one or the cartoon-real one (demo/look/toon).
+   ?look=cartoon and ?look=real pick by hand, BOOZ_LOOK is what everybody else gets. */
+(function(){
+var real=[
+'/assets/three.min.js?v=91787256',
+'look/look.js?v=5aa2d6af',
+'look/path.js?v=1350cecb',
+'look/light.js?v=0329fc4f',
+'look/surfaces.js?v=f2c2335f',
+'look/water.js?v=6fa56212',
+'look/trees.js?v=baf03c00',
+'look/skyline.js?v=59c6e681',
+'look/bridge.js?v=49950756',
+'look/landmarks.js?v=aa8e0076',
+'look/rider.js?v=f9ceec37',
+'look/fuse.js?v=f2cc0029',
+'look/route.js?v=bb40a62a',
+'look/festival.js?v=b1f6ee64',
+'look/night.js?v=7bcf2ba6',
+'play/i18n.js?v=fabf151c',
+'look/missions.js?v=83807695',
+'play/rewards.js?v=f391d251'
+],cartoon=real;
+(window.BOOZ_TOON?cartoon:real).forEach(function(f){document.write('<script defer src="'+f+'"><\/script>');});
+})();
+</script>
 <script>
 /* Sequential location loading: the open spots load first, ONE at a
    time after first paint. After those finish, the locked spots and
