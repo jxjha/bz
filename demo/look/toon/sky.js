@@ -53,6 +53,38 @@ var sky=new T.Group(),o=new T.Object3D(),seed=5;function r(){seed=(seed*16807)%2
 });
 sky.name='toon-clouds';scene.add(sky);
 
+/* skyline: two layers of flat paper cut-outs on the horizon, one shape set per
+   place. They turn a little as the ride moves on, the near layer more. */
+function ring(kind,layer,mask){
+  var A=[],K=[],I=[],n=0,a=0,R=layer?800:840,q=layer*37+kind.length*11+3,rr=function(){q=(q*16807+11)%2147483647;return q/2147483647;};
+  function col(x,h){A.push(Math.cos(x)*R,-14,Math.sin(x)*R,Math.cos(x)*R,h,Math.sin(x)*R);K.push(layer,layer);n+=2;}
+  function quad(x0,h0,x1,h1){var b=n;col(x0,h0);col(x1,h1);I.push(b,b+1,b+2,b+1,b+3,b+2);}
+  while(a<Math.PI*2){
+    var w,h,open=mask(a);
+    if(kind==='city'){w=.012+rr()*.030;h=layer?10+rr()*rr()*46:22+rr()*rr()*70;if(!open)quad(a,h,a+w,h);if(rr()>.72&&!open)quad(a+w*.3,h+5+rr()*5,a+w*.55,h+5+rr()*5);}
+    else{w=.02;var f=function(x){return kind==='hills'?(layer?9:20)+(layer?7:15)*Math.sin(x*3+layer*2)+(layer?4:9)*Math.sin(x*7+1+layer):
+        kind==='dunes'?(layer?4:8)+(layer?3:5)*Math.sin(x*5+layer)+2*Math.sin(x*13):
+        /* trees */ (layer?11:17)+(layer?6:8)*Math.abs(Math.sin(x*(layer?31:19)))+4*Math.sin(x*5+layer);};
+      if(!open)quad(a,Math.max(1,f(a)),a+w,Math.max(1,f(a+w)));}
+    a+=w;
+  }
+  return [A,K,I];
+}
+var HZ={sabarmati:['city','trees'],kankaria:['city','trees'],nagoa:['hills','trees'],devka:['city','trees'],atal:['city','trees'],expo:['city','trees'],parul:['hills','trees'],nadabet:['dunes','dunes'],unity:['hills','hills'],resort:['hills','trees']};
+var SEA={nagoa:function(a){return Math.abs(a-Math.PI*1.5)<1.15;},devka:function(a){return Math.abs(a-Math.PI)<1.45;}};
+var hu={uA:{value:V()},uB:{value:V()},uRot:{value:new T.Vector2()}};for(var hk in U)hu[hk]=U[hk];
+var hmat=new T.ShaderMaterial({fog:false,depthWrite:false,side:T.DoubleSide,uniforms:hu,
+  vertexShader:'attribute float aL;varying float vL;varying vec3 vD;uniform vec2 uRot;void main(){float a=aL>0.5?uRot.y:uRot.x;vec3 p=position;p.xz=mat2(cos(a),sin(a),-sin(a),cos(a))*p.xz;vL=aL;vD=p;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.0);}',
+  fragmentShader:'varying float vL;varying vec3 vD;uniform vec3 uA,uB;\n'+L.skyGLSL+'void main(){vec3 hz=toonHaze(uLow,uWarm,uToSun,vD.xz);vec3 c=mix(uA,uB,vL);c=mix(c,vec3(0.13,0.14,0.34),uNight*0.8);c=mix(c,c*vec3(0.92,0.72,0.86),uDusk*0.6);gl_FragColor=vec4(mix(hz,c,mix(0.42,0.66,vL)*smoothstep(-14.0,16.0,vD.y+8.0)),1.0);}'});
+var horizon=new T.Mesh(new T.BufferGeometry(),hmat),rings={};horizon.frustumCulled=false;horizon.renderOrder=-8;horizon.name='toon-horizon';scene.add(horizon);
+function skyline(id){
+  if(!rings[id]){var h=HZ[id]||HZ.sabarmati,mask=SEA[id]||function(){return false;},a=ring(h[0],0,mask),b=ring(h[1],1,mask),o1=a[0].length/3,g=new T.BufferGeometry();
+    g.setAttribute('position',new T.Float32BufferAttribute(a[0].concat(b[0]),3));g.setAttribute('aL',new T.Float32BufferAttribute(a[1].concat(b[1]),1));
+    g.setIndex(a[2].concat(b[2].map(function(i){return i+o1;})));rings[id]=g;}
+  horizon.geometry=rings[id];
+  var f=B.of(id).far;B.setVec(hu.uB.value,f[0],f[0],0);B.setVec(hu.uA.value,f[1],f[1],0);
+}
+
 /* ---- one sun, one sky light ---- */
 var hemi=null;scene.traverse(function(q){if(q.isHemisphereLight)hemi=q;});
 L.riverFill.visible=false;
@@ -63,20 +95,23 @@ var ca=new T.Color(),cb=new T.Color();
 function mixc(c,a,b,k){c.set(a);if(k>0)c.lerp(cb.set(b),k);return c;}
 function hexmix(a,b,k){return ((a>>16)+((b>>16)-(a>>16))*k<<16)|((a>>8&255)+((b>>8&255)-(a>>8&255))*k<<8)|((a&255)+((b&255)-(a&255))*k);}
 var lamps=L.MAT.lampHead,glows=[],shown='',N=B.NIGHT;
-L.sabarmatiRoots.forEach(function(q){if(q.isPoints&&q.material.blending===T.AdditiveBlending)glows.push(q.material);});
+function glowing(q){if((q.isPoints||q.isSprite)&&q.material.blending===T.AdditiveBlending&&glows.indexOf(q.material)<0){q.material.userData.full=q.material.opacity;glows.push(q.material);}}
+L.sabarmatiRoots.forEach(glowing);Object.keys(L.groups).forEach(function(k){L.groups[k].traverse(glowing);});
 if(L.dust){L.dust.material.size*=.5;L.dust.material.opacity=.3;}
 L.moods={};
 function look(P,k,n){
   var a=P.a,b=P.b,q=[0,1,2,3].map(function(i){return hexmix(hexmix(a.sky[i],b.sky[i],k),N.sky[i],n);});
   B.setVec(U.uTop.value,q[0],q[0],0);B.setVec(U.uMid.value,q[1],q[1],0);B.setVec(U.uLow.value,q[2],q[2],0);B.setVec(U.uWarm.value,q[3],q[3],0);
+  /* halfway between day and dusk two clean colours average to grey: put the colour back */
+  var sat=1+1.5*k*(1-k)*(1-n);[U.uTop,U.uMid,U.uLow].forEach(function(u){var v=u.value,l=v.x*.3+v.y*.59+v.z*.11;v.set(l+(v.x-l)*sat,l+(v.y-l)*sat,l+(v.z-l)*sat);});
   B.setVec(U.uCloud.value,hexmix(0xffffff,0xffe2c8,k),0x6f74b4,n);B.setVec(U.uCloudLow.value,hexmix(hexmix(0xd9e8f6,q[1],.25),hexmix(0xf2a7a0,q[1],.3),k),0x3a3f80,n);
-  fog.color.set(q[2]);B.packHaze(fog,q[3],S,dens);U.uHaze.value=dens;
+  fog.color.setRGB(Math.max(0,Math.min(1,U.uLow.value.x)),Math.max(0,Math.min(1,U.uLow.value.y)),Math.max(0,Math.min(1,U.uLow.value.z)),T.SRGBColorSpace);B.packHaze(fog,q[3],S,dens);U.uHaze.value=dens;
   mixc(sun.color,hexmix(a.sun,b.sun,k),N.sun,n);sun.intensity=(a.si+(b.si-a.si)*k)*(1-n)+N.si*n;
   mixc(hemi.color,hexmix(a.up,b.up,k),N.up,n);mixc(hemi.groundColor,hexmix(a.down,b.down,k),N.down,n);hemi.intensity=(a.hi+(b.hi-a.hi)*k)*(1-n)+N.hi*n;
 }
 return {update:function(dt,t,p){
   var id=L.level(),P=B.of(id);
-  if(id!==shown){shown=id;S.set(P.sun[0],P.sun[1],P.sun[2]).normalize();U.uToSun.value.set(S.x,S.z).normalize();dens=P.haze;}
+  if(id!==shown){shown=id;S.set(P.sun[0],P.sun[1],P.sun[2]).normalize();U.uToSun.value.set(S.x,S.z).normalize();dens=P.haze;skyline(id);}
   var k=Math.max(0,Math.min(1,(p-.12)/.80));k=k*k*(3-2*k);
   if(L.duskOverride!=null)k=L.duskOverride;
   L.dusk=(id==='nagoa'||id==='parul')&&L.duskOverride==null?0:k; /* mornings: lamps stay off */
@@ -84,8 +119,9 @@ return {update:function(dt,t,p){
   look(P,k,n);
   if(L.sunHalo&&L.sunHalo.visible)L.sunHalo.visible=false;
   L.riverFill.visible=false;
-  sky.position.copy(L.camera.position);
-  lamps.emissiveIntensity=.3+1.4*Math.max(L.dusk,n);
-  for(var i=0;i<glows.length;i++)glows[i].opacity=.05+.55*Math.max(L.dusk,n);
+  sky.position.copy(L.camera.position);horizon.position.copy(L.camera.position);
+  hu.uRot.value.set(p*.06,p*.14);
+  var lit=Math.max(L.dusk,n);lamps.emissiveIntensity=.3+1.4*lit;
+  for(var i=0;i<glows.length;i++){var gm=glows[i];gm.opacity=gm.userData.full*(gm.size<1?.45+.55*lit:.10+.75*lit);}
 }};
 });

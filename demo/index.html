@@ -648,7 +648,8 @@ var real=[
 'look/toon/core.js?v=2c889708',
 'look/look.js?v=5aa2d6af',
 'look/path.js?v=1350cecb',
-'look/toon/sky.js?v=591c1119',
+'look/toon/sky.js?v=4a3dfebb',
+'look/toon/ground.js?v=11b945b8',
 'look/festival.js?v=b1f6ee64',
 'look/night.js?v=7bcf2ba6',
 'play/i18n.js?v=fabf151c',
@@ -4534,7 +4535,7 @@ var kankariaTrainCars=[],kankariaTrainD=345,kankariaBalloon=null,kankariaJets=[]
   var lake=new THREE.Mesh(new THREE.CircleGeometry(K_R-7.4,34),
     new THREE.MeshStandardMaterial({color:0x1f5f56,roughness:.15,metalness:.08,
       emissive:0x0a2e2a,emissiveIntensity:.55,envMapIntensity:1.3}));
-  lake.rotation.x=-Math.PI/2;lake.position.y=-1.15;G.add(lake);
+  lake.rotation.x=-Math.PI/2;lake.position.y=-1.15;lake.name='water';G.add(lake);
   /* ---- Nagina Wadi island: off-centre toward the north shore, elongated,
      dense trees, historic sandstone pavilion + ghat steps to the water ---- */
   var island=new THREE.Group();
@@ -5227,7 +5228,7 @@ var UNITY_STATUE_D=1615; /* route distance of the statue centre */
 
   /* ---- ground: Narmada under everything, mainland + island lawns ---- */
   var water=new THREE.Mesh(new THREE.PlaneGeometry(1100,2100),waterMat);
-  water.rotation.x=-Math.PI/2;water.position.set(40,-1.7,-780);G.add(water);
+  water.rotation.x=-Math.PI/2;water.position.set(40,-1.7,-780);water.name='water';G.add(water);
   var mainland=new THREE.Mesh(new THREE.PlaneGeometry(330,820),MAT.grass);
   mainland.rotation.x=-Math.PI/2;mainland.position.set(-78,-0.52,-250);
   mainland.receiveShadow=true;G.add(mainland);
@@ -5725,7 +5726,7 @@ var devkaPeople=[],devkaCarousel=null,devkaTrain=null,devkaJets=[],
 
   /* ---- sea (left), black sand, rocks, landward lawn ---- */
   var sea=new THREE.Mesh(new THREE.PlaneGeometry(900,2200),seaMat);
-  sea.rotation.x=-Math.PI/2;sea.position.set(-505,-1.55,-760);G.add(sea);
+  sea.rotation.x=-Math.PI/2;sea.position.set(-505,-1.55,-760);sea.name='water';G.add(sea);
   var glint=new THREE.Mesh(new THREE.PlaneGeometry(150,2100),
     new THREE.MeshBasicMaterial({color:0xffb877,transparent:true,opacity:.16,
       depthWrite:false,blending:THREE.AdditiveBlending}));
@@ -5894,7 +5895,7 @@ var devkaPeople=[],devkaCarousel=null,devkaTrain=null,devkaJets=[],
     std(0xd9b98c,.85,0,{kind:'stone',repeat:[6,1]}));
   basin.position.y=0.55;basin.castShadow=true;fountain.add(basin);
   var basinWater=new THREE.Mesh(new THREE.CircleGeometry(8.1,28),seaMat);
-  basinWater.rotation.x=-Math.PI/2;basinWater.position.y=1.05;fountain.add(basinWater);
+  basinWater.rotation.x=-Math.PI/2;basinWater.position.y=1.05;basinWater.name='water';fountain.add(basinWater);
   var jetCols=[0x35c4f2,0xff5a7a,0xffd34d,0x2ee6a8,0xb18cff];
   for(var ji=0;ji<9;ji++){
     var ja=ji/8*Math.PI*2,jr=ji===0?0:4.6;
@@ -6202,7 +6203,7 @@ var atalPeople=[],atalJets=[],atalBoats=[],atalCabins=[],atalLasers=[],
   var lake=new THREE.Mesh(new THREE.CircleGeometry(K_R-7.4,56),
     new THREE.MeshStandardMaterial({color:0x175e63,roughness:.14,metalness:.08,
       emissive:0x082e33,emissiveIntensity:.55,envMapIntensity:1.35}));
-  lake.rotation.x=-Math.PI/2;lake.position.y=-1.15;G.add(lake);
+  lake.rotation.x=-Math.PI/2;lake.position.y=-1.15;lake.name='water';G.add(lake);
 
   /* ---- ring promenade: pale slabs, teal lotus band, lake railing ---- */
   var segs=[],bands=[],ledges=[],kerbs=[],edgeStrips=[],pinStripes=[],
@@ -6708,7 +6709,7 @@ var nagoaPeople=[],nagoaParasail=null,nagoaJetSkis=[],nagoaBanana=null,
 
   /* ---- sea, sand crescent, landward lawn: arc segment bands ---- */
   var sea=new THREE.Mesh(new THREE.PlaneGeometry(2600,2600),seaMat);
-  sea.rotation.x=-Math.PI/2;sea.position.set(0,-1.55,0);G.add(sea);
+  sea.rotation.x=-Math.PI/2;sea.position.set(0,-1.55,0);sea.name='water';G.add(sea);
   var sandSegs=[],wetSegs=[],lawnSegs=[],glints=[],foamSegs=[[],[],[]];
   for(var d=-70;d<1580;d+=10){
     sandSegs.push(at(d+5,17,-0.78));
@@ -8690,8 +8691,9 @@ function updateCulling(){
 }
 /* freeze every static world subtree built synchronously above; dynamic
    roots (and anything spawned in later batches) keep live matrices */
+var dynRoots;
 (function freezeStaticWorld(){
-  var dyn=new Set([skyDome,playerBlob,dust,streaks,points,sunHalo,riverMist,
+  var dyn=dynRoots=new Set([skyDome,playerBlob,dust,streaks,points,sunHalo,riverMist,
     birdFlock,goldenMesh,goldenRing,goldenGlow]);
   kites.forEach(function(k){dyn.add(k.g);});
   obstacles.forEach(function(o){dyn.add(o.mesh);});
@@ -8749,7 +8751,7 @@ if(PERF){
 }
 
 /* ---- look kit hook ---- */
-var LOOK={toon:TOON,THREE:THREE,scene:scene,camera:camera,renderer:renderer,MAT:MAT,SURF:SURF,TRACK:TRACK,BRIDGE_D:BRIDGE_D,
+var LOOK={toon:TOON,dyn:dynRoots,groups:{kankaria:kankariaGroup,unity:unityGroup,devka:devkaGroup,atal:atalGroup,nagoa:nagoaGroup},THREE:THREE,scene:scene,camera:camera,renderer:renderer,MAT:MAT,SURF:SURF,TRACK:TRACK,BRIDGE_D:BRIDGE_D,
   SUN_DIR:SUN_DIR,FOG_COLOR:FOG_COLOR,skyDome:skyDome,river:river,sunLight:sunLight,riverFill:riverFill,
   trackPos:trackPos,trackYaw:trackYaw,MAX_ANISO:MAX_ANISO,SOFTWARE_GL:SOFTWARE_GL,
   sunHalo:sunHalo,dust:dust,sabarmatiRoots:sabarmatiRoots,treePositions:treePositions,lampPositions:lampPositions,
